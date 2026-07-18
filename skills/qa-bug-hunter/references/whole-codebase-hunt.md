@@ -59,7 +59,10 @@ warm start, never a verdict — every reported finding is still freshly reproduc
      `pending · scanning · done · skipped-low-risk · blocked`. This ledger is the resume point and the
      coverage record.
 
-4. **Deep-scan each partition in its own context (in waves).** Dispatch one subagent per partition.
+4. **Deep-scan each partition in its own context (in waves).** Dispatch one subagent per partition —
+   **prefer the plugin's `partition-scanner` agent type** (it has the confirm-vs-suspect discipline,
+   read-only rule, and findings format baked into its system prompt, so the brief stays short); fall
+   back to a general-purpose subagent carrying the full brief below if that type isn't available.
    **Don't fan out all at once** — run in **waves of a few (e.g. 3–5)**, merging each wave's summaries
    (step 6 collation) before launching the next, and mark `scanning → done` in the ledger as you go.
    If subagents aren't available, process partitions sequentially: scan one, write its summary, drop it

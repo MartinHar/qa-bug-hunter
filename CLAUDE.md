@@ -17,6 +17,9 @@ entirely in prose, so wording is load-bearing.
 - **Try the plugin in one session:** `claude --plugin-dir /path/to/qa-bug-hunter`.
 - **Apply changes mid-session:** edits to `skills/qa-bug-hunter/SKILL.md` take effect immediately;
   changes to other components (hooks, references, manifests) need `/reload-plugins`.
+- **Bump the version for a release:** `scripts/bump-version.sh patch|minor|major` (or an explicit
+  `X.Y.Z`) — updates `plugin.json` and both `marketplace.json` version fields in sync and re-runs the
+  structural checks. Add a matching `CHANGELOG.md` entry.
 - **Structural checks (free, no tokens):** `bash evals/check-structure.sh` — version parity, reference
   links resolve, eval scenarios wired. A local `.git/hooks/pre-push` hook runs this on every `git push`
   and aborts on failure (bypass with `git push --no-verify`). Local only — there is no CI.
@@ -34,7 +37,7 @@ knowledge vault and bug-hunt artifacts are written elsewhere (see below), never 
 
 ## Architecture
 
-The plugin has four parts, layered by how the runtime loads them:
+The plugin has six parts, layered by how the runtime loads them:
 
 1. **Manifests** (`.claude-plugin/`) — `plugin.json` is the plugin manifest; `marketplace.json`
    defines a local single-plugin marketplace pointing at `./`. Keep `name`, `version`, `description`,
@@ -55,11 +58,20 @@ The plugin has four parts, layered by how the runtime loads them:
 3. **References** (`skills/qa-bug-hunter/references/*.md`) — loaded on demand from SKILL.md, not all
    at once; this is the token strategy. SKILL.md stays short and points to a reference for each phase
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
-   `backend-`/`frontend-bug-patterns`, `repro-execution`, `auth-and-sessions`, `ui-verification`,
-   `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a reference and link
+   `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `repro-execution`,
+   `auth-and-sessions`, `ui-verification`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a reference and link
    it from SKILL.md rather than growing SKILL.md.
 
-4. **Optional hook** (`hooks/`) — `guard-readonly.py` hard-blocks Write/Edit/MultiEdit/NotebookEdit
+4. **Command** (`commands/hunt.md`) — `/qa-bug-hunter:hunt [target]`, a deterministic entry point
+   that invokes the skill and treats its argument as the scope answer. It adds no behavior of its
+   own — keep it a thin pointer to the skill so the two never drift.
+
+5. **Agent** (`agents/partition-scanner.md`) — the subagent type the whole-codebase pipeline's
+   deep-scan step prefers (see `references/whole-codebase-hunt.md` step 4). Its system prompt bakes
+   in the read-only rule, confirm-vs-suspect discipline, and the structured findings record; edits
+   to those rules in SKILL.md must be mirrored here.
+
+6. **Optional hook** (`hooks/`) — `guard-readonly.py` hard-blocks Write/Edit/MultiEdit/NotebookEdit
    outside `qa-bug-hunt/`. It is **disabled by default**: the registration file is
    `hooks/hooks.json.disabled` and is only active when renamed to `hooks.json`. It is deliberately off
    because a Claude Code hook is session-global — enabling it would block *all* writes for the whole

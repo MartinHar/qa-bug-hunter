@@ -165,6 +165,8 @@ For the concrete catalog of high-yield bug classes and what to inspect/grep for 
 - **Frontend / UI / client state:** `references/frontend-bug-patterns.md`
 - **Security (read when the surface handles external input, auth, URLs/paths, file access,
   serialization, or secrets):** `references/security-bug-patterns.md`
+- **Performance (read when the surface has loops over query results, list endpoints, caches,
+  hot paths, or user-sized input):** `references/performance-bug-patterns.md`
 
 If the target calls (or is called by) **another service** and a bug may cross that boundary, you can't
 verify it from this repo alone. Follow `references/cross-service.md`: ask the user for that service's

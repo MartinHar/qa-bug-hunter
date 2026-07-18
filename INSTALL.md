@@ -110,11 +110,14 @@ Anthropic's `claude-community` marketplace, that pipeline re-runs validation + s
    ```bash
    git checkout -b my-change
    ```
-2. **Bump the version in both manifests** (keep them in sync), using
-   [semver](https://semver.org/) — patch for fixes, minor for new behavior, major for breaking changes:
-   - `.claude-plugin/plugin.json` → `"version"`
-   - `.claude-plugin/marketplace.json` → both the marketplace `metadata.version` and the plugin
-     entry's `version`
+2. **Bump the version everywhere it lives**, using [semver](https://semver.org/) — patch for fixes,
+   minor for new behavior, major for breaking changes:
+   ```bash
+   scripts/bump-version.sh patch   # or minor / major / an explicit X.Y.Z
+   ```
+   This updates `.claude-plugin/plugin.json` and both version fields in
+   `.claude-plugin/marketplace.json` in sync, then re-runs the structural checks. Add a matching
+   entry to `CHANGELOG.md` (the script reminds you if it's missing).
 3. **Validate:**
    ```bash
    claude plugin validate ./

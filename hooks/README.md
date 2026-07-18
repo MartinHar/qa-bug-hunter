@@ -12,7 +12,35 @@ your source. **Do not enable it for normal development:** a Claude Code hook is 
 active it blocks *every* file write outside `qa-bug-hunt/` for the whole session — including your own
 feature/fix work — regardless of whether the bug-hunter skill is in use.
 
-## Enable
+## Recommended: a dedicated hunt session (no rename, nothing left enabled)
+
+Because the rename below flips the guard on for *every* session until you rename it back, the safer
+pattern is a one-off session that carries the hook in its own settings file — your normal sessions
+stay untouched:
+
+```bash
+cat > "${TMPDIR:-/tmp}/qa-hunt-settings.json" <<EOF
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command",
+            "command": "python3 $HOME/.claude/plugins/<path-to>/qa-bug-hunter/hooks/guard-readonly.py" }
+        ]
+      }
+    ]
+  }
+}
+EOF
+claude --settings "${TMPDIR:-/tmp}/qa-hunt-settings.json"
+```
+
+Point the `command` at wherever this plugin is checked out or installed (any absolute path to
+`hooks/guard-readonly.py` works). When that session ends, nothing is left enabled anywhere.
+
+## Enable persistently (rename)
 
 Rename the registration file and reload:
 

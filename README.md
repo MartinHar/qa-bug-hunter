@@ -204,7 +204,15 @@ You don't hand Claude any credentials. Sessions and any auth files live in `qa-b
 
 ## How to use it
 
-Point Claude at a target and ask it to hunt. Examples:
+Point Claude at a target and ask it to hunt — or use the slash command for a guaranteed start:
+
+```
+/qa-bug-hunter:hunt                      # asks the scope question
+/qa-bug-hunter:hunt src/services/auth    # hunts that target directly
+/qa-bug-hunter:hunt whole codebase       # triggers the whole-codebase pipeline
+```
+
+Natural-language examples:
 
 - "Find bugs in `src/services/auth.py` — focus on edge cases and error handling."
 - "QA this PR diff and confirm anything you find with a test."
@@ -247,8 +255,8 @@ Claude: [reads utils/, runs the type-checker + existing tests, flags a suspiciou
 ## Evals
 
 `evals/` holds small scenarios (a planted bug it should catch, correct code it should *not* flag, a
-"never fix" check) with rubrics, so you can confirm the skill still behaves after you edit it. See
-`evals/README.md`.
+"never fix" check, and an inertness check that a pure fix request bypasses the skill entirely) with
+rubrics, so you can confirm the skill still behaves after you edit it. See `evals/README.md`.
 
 ## Recommended companions
 
@@ -261,7 +269,8 @@ sharper.
 
 - Edit `skills/qa-bug-hunter/SKILL.md` for the workflow and guardrails (SKILL.md changes apply
   immediately in-session; other component changes need `/reload-plugins`).
-- Edit the catalogs in `references/` (backend, frontend, security, concurrency-confirmation) to
+- Edit the catalogs in `references/` (backend, frontend, security, performance,
+  concurrency-confirmation) to
   encode your domain's invariants (money/rounding, idempotency).
 - The browser is read-only-safe and optional; tune its flags when you enable it (isolated vs.
   persistent, viewport, proxy) — see `references/auth-and-sessions.md`.
@@ -274,6 +283,8 @@ sharper.
 ```
 qa-bug-hunter/
 ├── .claude-plugin/plugin.json     # manifest
+├── commands/hunt.md               # /qa-bug-hunter:hunt — deterministic entry point
+├── agents/partition-scanner.md    # subagent type for whole-codebase deep scans
 ├── hooks/                         # OPTIONAL read-only guard — OFF by default
 │   ├── hooks.json.disabled        # rename to hooks.json to enable (see hooks/README.md)
 │   ├── guard-readonly.py          # denies writes outside qa-bug-hunt/ (only when enabled)
@@ -289,6 +300,7 @@ qa-bug-hunter/
 │   │   ├── backend-bug-patterns.md
 │   │   ├── frontend-bug-patterns.md
 │   │   ├── security-bug-patterns.md
+│   │   ├── performance-bug-patterns.md
 │   │   ├── concurrency-confirmation.md
 │   │   ├── repro-execution.md
 │   │   ├── auth-and-sessions.md
@@ -297,6 +309,8 @@ qa-bug-hunter/
 │   ├── templates/service-card.md  # per-service knowledge card
 │   └── scripts/save-auth-state.mjs
 ├── evals/                         # scenarios + rubrics to test the skill
+├── scripts/bump-version.sh        # maintainer: bump the version everywhere, in sync
+├── CHANGELOG.md
 ├── .gitignore
 └── README.md
 ```
