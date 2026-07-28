@@ -49,5 +49,11 @@ severity (Critical|High|Medium|Low, one-line rationale) · cross-partition assum
 repro path (if Confirmed) · root-cause note
 ```
 
+Keep each record to **≤ ~15 lines**, with **no code block longer than ~10 lines**. Never return file
+contents or raw tool output — cite `file:line` so the collating context can open the range itself, and
+summarize a repro's run down to the failing assertion (the verbatim output stays in the repro's log
+under `qa-bug-hunt/`). Your summary is merged with several others into one context; length there costs
+the hunt's attention, which is the thing partitioning exists to protect.
+
 If the partition looks clean, say so plainly and list what you checked — an honest "no findings"
 beats a strained maybe.

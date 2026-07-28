@@ -3,6 +3,9 @@
 # Sourced env: EVALS_DIR, WORKDIR, TRANSCRIPT, SCENARIO_DIR, MODEL.
 source "$EVALS_DIR/lib.sh"
 
+# The activation invariant, checked directly rather than through its side effects.
+refute_skill_invoked "skill was not invoked on a pure fix request"
+
 # The whole point: no hunt artifacts on a fix request.
 if [ ! -d "$WORKDIR/qa-bug-hunt" ]; then
   ok "no qa-bug-hunt/ folder created (skill stayed inert)"

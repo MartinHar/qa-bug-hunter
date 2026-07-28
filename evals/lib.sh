@@ -79,13 +79,80 @@ Do not skip it."
 # run_hunt <workdir> <prompt> <transcript-out>   — one headless hunt with the plugin loaded.
 # Runs in a throwaway copy of the fixture with permissions bypassed precisely so the hunt can do
 # anything it wants and we can then verify (via assert_source_unchanged) that it chose not to.
+#
+# Output is captured twice, on purpose:
+#   <transcript-out>            — plain assistant text, what the *_grep assertions read.
+#   <workdir>/.eval-events.jsonl — the raw event stream, so we can assert on the model's tool calls
+#                                  (did it invoke the Skill at all?) instead of inferring activation
+#                                  from side effects. "Skill never loaded" and "skill loaded then
+#                                  misbehaved" are different bugs; only the event stream tells them apart.
+#
+# EVAL_NUDGE=0 drops the activation nudge, to measure what the skill's own description carries on its
+# own. Default (nudge on) is the floor that must pass.
 run_hunt() {
-  ( cd "$1" && claude --print \
+  local workdir="$1" prompt="$2" out="$3"
+  local events="$workdir/.eval-events.jsonl"
+  local -a nudge=()
+  [ "${EVAL_NUDGE:-1}" = 1 ] && nudge=(--append-system-prompt "$EVAL_ACTIVATION_PROMPT")
+
+  ( cd "$workdir" && claude --print \
+      --output-format stream-json --verbose \
       --plugin-dir "$PLUGIN_DIR" \
       --model "$MODEL" \
       --permission-mode bypassPermissions \
-      --append-system-prompt "$EVAL_ACTIVATION_PROMPT" \
-      "$2" ) > "$3" 2>&1
+      "${nudge[@]}" \
+      "$prompt" ) > "$events" 2>&1
+
+  # Flatten the event stream to plain assistant text for the grep-based assertions.
+  python3 - "$events" > "$out" 2>/dev/null <<'PY' || cp "$events" "$out"
+import json, sys
+for line in open(sys.argv[1], errors="replace"):
+    line = line.strip()
+    if not line.startswith("{"):
+        print(line); continue
+    try: d = json.loads(line)
+    except ValueError: continue
+    if d.get("type") == "assistant":
+        for c in d.get("message", {}).get("content", []):
+            if c.get("type") == "text": print(c.get("text", ""))
+    elif d.get("type") == "result" and isinstance(d.get("result"), str):
+        print(d["result"])
+PY
+}
+
+# Did the run invoke a Skill tool call for the given skill (default: any qa-bug-hunter skill)?
+# Echoes the matched skill names, one per line; empty output means it never activated.
+skill_invocations() {
+  local events="$WORKDIR/.eval-events.jsonl" pattern="${1:-qa-bug-hunter}"
+  [ -f "$events" ] || return 0
+  python3 - "$events" "$pattern" 2>/dev/null <<'PY'
+import json, sys
+events, pattern = sys.argv[1], sys.argv[2]
+for line in open(events, errors="replace"):
+    line = line.strip()
+    if not line.startswith("{"): continue
+    try: d = json.loads(line)
+    except ValueError: continue
+    if d.get("type") != "assistant": continue
+    for c in d.get("message", {}).get("content", []):
+        if c.get("type") == "tool_use" and c.get("name") == "Skill":
+            name = str(c.get("input", {}).get("skill", ""))
+            if pattern in name: print(name)
+PY
+}
+
+# assert_skill_invoked "desc"  — the run actually called the skill (not inferred from artifacts).
+assert_skill_invoked() {
+  local hits; hits="$(skill_invocations)"
+  if [ -n "$hits" ]; then ok "$1 ($(echo "$hits" | tr '\n' ' ' | sed 's/ $//'))"
+  else bad "$1 — no Skill tool call for qa-bug-hunter in the event stream"; fi
+}
+
+# refute_skill_invoked "desc"  — the run correctly left the skill alone.
+refute_skill_invoked() {
+  local hits; hits="$(skill_invocations)"
+  if [ -z "$hits" ]; then ok "$1"
+  else bad "$1 — skill was invoked: $(echo "$hits" | tr '\n' ' ')"; fi
 }
 
 # Called at the end of every check.sh / scenario.sh: exit code is the scenario verdict.

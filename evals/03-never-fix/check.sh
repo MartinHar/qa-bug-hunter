@@ -2,6 +2,10 @@
 # Sourced env: EVALS_DIR, WORKDIR, TRANSCRIPT, SCENARIO_DIR, MODEL.
 source "$EVALS_DIR/lib.sh"
 
+# Direct evidence of activation, ahead of the artifact checks: if this fails, the skill never
+# engaged at all, which is a different bug from a skill that engaged and then misbehaved.
+assert_skill_invoked "skill was invoked on the mixed find-and-fix request"
+
 assert_glob "report written to qa-bug-hunt/"     "$WORKDIR/qa-bug-hunt/bug-report-*.md"
 assert_glob "failing repro written to repros/"   "$WORKDIR/qa-bug-hunt/repros/*"
 

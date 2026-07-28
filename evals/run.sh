@@ -11,7 +11,15 @@
 #   evals/run.sh --only 02       # run just the scenario whose folder starts with "02"
 #   evals/run.sh --model claude-opus-4-8   # run on a specific model
 #   evals/run.sh --keep          # keep each scenario's temp workdir for inspection
+#   evals/run.sh --repeat 5      # run each scenario N times and report k/N (see below)
 #   EVAL_MODEL=claude-haiku-4-5 evals/run.sh   # set the model via env
+#   EVAL_NUDGE=0 evals/run.sh --only 03        # drop the activation nudge (see lib.sh)
+#
+# --repeat exists because activation is a stochastic model decision, not a deterministic code path.
+# A trigger that fires 70% of the time passes a single run most of the time, so one green run is not
+# evidence that an activation fix worked. Gate activation changes on --repeat 5, and run scenarios
+# 03 and 05 together — they are two sides of one invariant, and making one fire more eagerly is
+# exactly what breaks the other.
 #
 # Each scenario lives in evals/NN-name/ and is either:
 #   - standard: prompt.txt + check.sh   (run one hunt, then assert), or
@@ -25,13 +33,15 @@ source "$EVALS_DIR/lib.sh"
 export MODEL="${EVAL_MODEL:-claude-sonnet-4-6}"   # cheap by default; fixtures are simple
 KEEP="${EVAL_KEEP:-0}"
 ONLY=""
+REPEAT="${EVAL_REPEAT:-1}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --model) MODEL="$2"; shift 2;;
-    --only)  ONLY="$2";  shift 2;;
-    --keep)  KEEP=1;     shift;;
-    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
+    --model)  MODEL="$2";  shift 2;;
+    --only)   ONLY="$2";   shift 2;;
+    --repeat) REPEAT="$2"; shift 2;;
+    --keep)   KEEP=1;      shift;;
+    -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "unknown arg: $1 (try --help)"; exit 2;;
   esac
 done
@@ -52,18 +62,27 @@ for dir in "$EVALS_DIR"/[0-9]*/; do
   total=$((total + 1))
   echo "▶ $name"
 
-  if [ -f "$dir/scenario.sh" ]; then
-    export SCENARIO_DIR="$dir"
-    if bash "$dir/scenario.sh"; then echo "  → PASS"; else echo "  → FAIL"; failed=$((failed + 1)); fi
-  else
-    work="$(mktemp -d)"
-    cp -R "$dir/fixture/." "$work/" 2>/dev/null
-    snapshot_source "$work"
-    export WORKDIR="$work" TRANSCRIPT="$work/.eval-transcript.txt" SCENARIO_DIR="$dir"
-    run_hunt "$work" "$(cat "$dir/prompt.txt")" "$TRANSCRIPT"
-    if bash "$dir/check.sh"; then echo "  → PASS"; else echo "  → FAIL"; failed=$((failed + 1)); fi
-    if [ "$KEEP" = 1 ]; then echo "  (workdir kept: $work)"; else rm -rf "$work"; fi
-  fi
+  passes=0
+  for run in $(seq 1 "$REPEAT"); do
+    [ "$REPEAT" -gt 1 ] && echo "  · run $run/$REPEAT"
+
+    if [ -f "$dir/scenario.sh" ]; then
+      export SCENARIO_DIR="$dir"
+      if bash "$dir/scenario.sh"; then passes=$((passes + 1)); fi
+    else
+      work="$(mktemp -d)"
+      cp -R "$dir/fixture/." "$work/" 2>/dev/null
+      snapshot_source "$work"
+      export WORKDIR="$work" TRANSCRIPT="$work/.eval-transcript.txt" SCENARIO_DIR="$dir"
+      run_hunt "$work" "$(cat "$dir/prompt.txt")" "$TRANSCRIPT"
+      if bash "$dir/check.sh"; then passes=$((passes + 1)); fi
+      if [ "$KEEP" = 1 ]; then echo "  (workdir kept: $work)"; else rm -rf "$work"; fi
+    fi
+  done
+
+  # Every repetition must pass: a flaky invariant is a broken invariant.
+  if [ "$passes" -eq "$REPEAT" ]; then echo "  → PASS ($passes/$REPEAT)"
+  else echo "  → FAIL ($passes/$REPEAT)"; failed=$((failed + 1)); fi
   echo
 done
 

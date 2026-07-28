@@ -33,6 +33,11 @@ Don't cache secrets, data, or anything sensitive — facts and pointers only. Ke
 not transcripts): the cache must *save* tokens, not become a context hog. Load the vault index plus the
 one relevant card — never the whole knowledge base.
 
+**The vault self-ignores when it lives inside a repo.** If `$QA_KNOWLEDGE_DIR` resolves to a path inside
+the current git repo (and the user hasn't deliberately committed it as a shared team vault), drop a
+`.gitignore` containing `*` into the vault directory so cards and the registry can't be committed by
+accident. The default vault (`~/.qa-bug-hunter/`) is outside any repo, so this is a no-op there.
+
 ## Warm start — verify, then trust
 
 At the start of a hunt (phase 0), look the target up **by a stable id** — its name / path / remote URL,
@@ -42,25 +47,18 @@ freshness signal is available, in this order. **Every step is best-effort: if a 
 shallow clone, locked-down environment — drop to the next rung. Never error out, never block the hunt,
 and never assume the cache is correct because a git command happened to fail.**
 
-1. **Local git delta (best, when it works).** This is all *local* git — it never contacts GitHub, Azure
-   DevOps, or GitLab, so no remote access is needed. If `git rev-parse HEAD` works and the cached commit
-   is reachable:
-   - same commit → full reuse of toolchain, map, and hotspots (one cheap check: the test command still
-     runs).
-   - different commit and `git diff <cached-commit> HEAD` resolves → reuse the stable facts, re-risk-rank
-     only the changed files.
-2. **Git present but the cached commit isn't reachable** (shallow `--depth 1` clone, force-push, or a
-   gc'd commit — common in CI). The diff to the old commit won't resolve; don't fight it. Use what's
-   local — `git status` / `git diff` for uncommitted changes — and otherwise fall to the fingerprint
-   check below.
-3. **No usable git history** (not a checkout, or no git binary). Use the **fingerprints** stored in the
-   card: recompute the manifest/lockfile hash and the hotspot files' size/mtime.
-   - unchanged → trust the cached toolchain and map for those areas.
-   - changed → refresh only those areas.
-   No git, no network.
-4. **No signal usable at all.** Treat the card as a **hint only**: reuse the toolchain (re-verify by
-   running the test command once) and the structural map (check a couple of cached paths still exist),
-   but re-derive the risk-ranking fresh.
+1. **Local git delta (best).** All *local* git — never contacts GitHub/Azure/GitLab. If
+   `git rev-parse HEAD` works and the cached commit is reachable: same commit → full reuse of toolchain,
+   map, and hotspots (one cheap check: the test command still runs); different commit and
+   `git diff <cached-commit> HEAD` resolves → reuse the stable facts, re-risk-rank only changed files.
+2. **Git present, cached commit unreachable** (shallow clone, force-push, gc'd commit — common in CI).
+   Don't fight it: use local `git status` / `git diff` for uncommitted work, else fall to rung 3.
+3. **No usable git history** (not a checkout, or no git binary). Recompute the card's **fingerprints** —
+   manifest/lockfile hash, hotspot file size/mtime: unchanged → trust the cached toolchain and map for
+   those areas; changed → refresh only those. No git, no network.
+4. **No signal at all.** Treat the card as a **hint only**: reuse the toolchain (re-verify by running the
+   test command once) and the structural map (check a couple of cached paths still exist), but re-derive
+   the risk-ranking fresh.
 
 Whichever rung you land on, the **known-issues ledger is self-verifying** — re-running a prior repro
 tells you directly whether the bug is fixed (it passes) or still open / regressed (it fails), with no

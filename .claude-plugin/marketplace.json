@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Marketplace for the QA Bug Hunter plugin.",
-    "version": "1.8.0"
+    "version": "1.9.0"
   },
   "plugins": [
     {
       "name": "qa-bug-hunter",
       "source": "./",
       "description": "Finds, reproduces, and confirms bugs in frontend or backend code and reports them with evidence — read-only on your codebase (it never fixes). Confirms via the project's own unit tests; an optional Playwright MCP, enabled on demand, handles UI verification.",
-      "version": "1.8.0",
+      "version": "1.9.0",
       "author": {
         "name": "Martin Harutyunyan",
         "url": "https://github.com/MartinHar"

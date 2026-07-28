@@ -48,6 +48,14 @@ of the tree.
    installed. A type error, lint warning, or red test is high-signal and costs a fraction of the tokens
    of reading source. Triage that output first, then spend reading budget on the logic and edge cases
    the tools can't see.
+   **Never read raw tool output into context.** A full `tsc`, `eslint`, or test-suite dump on a real
+   repo is thousands of tokens of mostly-noise. Redirect it to a file under `qa-bug-hunt/signals/`
+   (`npx tsc --noEmit > qa-bug-hunt/signals/tsc.txt 2>&1`), then read only a **digest**: total count
+   plus the top offenders by file
+   (`cut -d'(' -f1 qa-bug-hunt/signals/tsc.txt | sort | uniq -c | sort -rn | head -20`, or the runner's
+   own summary line). Open the full text only in ranges, for the specific files you're about to hunt.
+   The same rule applies to `git log`, dependency listings, and coverage reports: aggregate first, read
+   ranges second, never paste whole outputs.
    When the suite is **already red before you've touched anything**, triage each failure before
    treating it as a lead: re-run it twice and check for order/time/network dependence, then classify
    it — **flaky** (intermittent: note it, don't chase), **known-failing** (pre-dates the scope:
@@ -71,13 +79,10 @@ of the tree.
 
 ## Repeat hunts start warm
 
-A repeat hunt on the same target shouldn't re-pay the discovery cost. Reuse the cached **toolchain**
-(test/run/lint commands), **map**, and **risk hotspots** from the knowledge base instead of
-re-deriving them, and re-run prior **repros as a regression checklist** rather than re-discovering
-known issues — a known-open bug is noted, not re-investigated from scratch. On a single scope this just
-means a warmer phase 0; for the whole codebase it becomes a full incremental re-scan of only what
-changed. This is one of the larger levers on repeat runs. See `knowledge-base.md` (and
-`whole-codebase-hunt.md` for the incremental whole-repo version).
+A repeat hunt shouldn't re-pay the discovery cost: reuse the cached toolchain, map, and hotspots, and
+re-run prior repros as a regression checklist instead of re-discovering known issues. One of the larger
+levers on repeat runs — the procedure lives in `knowledge-base.md` (and `whole-codebase-hunt.md` for the
+incremental whole-repo version).
 
 ## Why quality doesn't drop
 

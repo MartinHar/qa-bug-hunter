@@ -12,9 +12,8 @@ Before mapping from scratch, check the knowledge base (`knowledge-base.md`). If 
 with a cached **map, dependency graph, and partition risk-ranking**, reuse them and run *incrementally*
 instead of re-scanning everything:
 
-- Resolve what changed since the card's commit with a **local** `git diff <cached-commit> HEAD`
-  (local only — no remote access). Fall back to the card's file fingerprints, or to a full pass, if
-  git can't answer (see `knowledge-base.md` for the rungs).
+- Resolve what changed since the card's commit using the staleness rungs in `knowledge-base.md` (local
+  git diff, else fingerprints, else a full pass).
 - **Deep-scan only the changed partitions** (step 4) and any partition whose risk inputs moved.
 - **Re-run the seam pass (step 5) only for contracts the changed files touch** — walk the cached
   dependency graph outward from the changed nodes.
@@ -43,6 +42,11 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    bug-fix commits, and markers (`rg -n "TODO|FIXME|HACK|XXX"`). High signal, low cost — this seeds the
    whole hunt and tells you where bugs already cluster. Keep each signal **indexed by file** so step 4
    can hand each subagent only the signals for its slice.
+   **Write every tool's raw output to `qa-bug-hunt/signals/<tool>.txt` and read only a digest** — the
+   count plus the top offending files (`… | sort | uniq -c | sort -rn | head -20`). A full type-checker
+   or test dump on a repo this size is thousands of tokens of noise in the one context that has to last
+   the whole run; subagents get the per-file slice from the file, not the dump from your context. See
+   `scope-and-tokens.md`.
 
 3. **Partition, size, and risk-rank.** Split the repo into coherent partitions (by module/package/
    layer) and rank each by risk from the signals above: complexity, churn, money/auth/concurrency/
@@ -91,6 +95,12 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    appended to `qa-bug-hunt/findings/<partition>.md`:
    `id · location (file:line) · precondition→expected→actual · status (Confirmed|Suspected) ·
    severity · cross-partition assumptions · repro path (if Confirmed) · root-cause note`.
+
+   **Cap what comes back.** Each finding is **≤ ~15 lines**, with **no code block longer than ~10
+   lines** and no pasted file contents or full tool output — cite `file:line` and let the collating
+   context open the range if it needs to. Repro output is summarized to the failing assertion, with the
+   verbatim run kept in the repro's own log under `qa-bug-hunt/`. Waves of 3–5 collate into the main
+   context, so an uncapped return re-creates exactly the bloat partitioning exists to prevent.
 
 5. **Cross-cutting / seam pass — walk the graph, don't guess.** The bugs partitions miss live at the
    boundaries. Drive this pass from the **dependency/call graph** (step 1), not just from self-reported
