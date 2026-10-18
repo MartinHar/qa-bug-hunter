@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "qa-bug-hunter",
   "displayName": "QA Bug Hunter",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Finds, reproduces, and confirms bugs in frontend or backend code and reports them with evidence — read-only on your codebase (it never fixes). Confirms via the project's own unit tests; an optional Playwright MCP, enabled on demand, handles UI verification.",
   "author": {
     "name": "Martin Harutyunyan",

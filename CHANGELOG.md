@@ -3,6 +3,16 @@
 All notable changes to the QA Bug Hunter plugin. Versions follow [semver](https://semver.org/):
 patch for fixes, minor for new behavior, major for breaking changes.
 
+## 1.10.0 — 2026-10-18
+
+- **"In short" line on every finding.** Each finding in the report now opens with an `In short:` row —
+  one or two plain-language sentences, written for a junior developer, describing what goes wrong from
+  the user's point of view with no file paths or jargon (e.g. *the FAQ answers "Yes, 14 days…" to
+  everyone, even though the page's buttons correctly stop offering a trial once it has been used*).
+  Defined in `references/bug-report-format.md` (template + rule); SKILL.md phase 5 states it inline with a
+  skeleton and a bad-vs-good example, since the first runs showed models skipping the reference's order.
+- Eval 01 asserts the `In short` line exists and comes before Status.
+
 ## 1.9.0 — 2026-07-28
 
 **Fixes a broken activation invariant.** On a mixed "find the bug in X and fix it" request the skill

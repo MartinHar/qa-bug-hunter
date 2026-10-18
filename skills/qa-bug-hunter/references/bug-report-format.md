@@ -17,6 +17,19 @@ Write the report to a **uniquely-named markdown file inside `qa-bug-hunt/`** at 
 Report each finding with this structure. Lead with the most severe finding, group related ones, and
 label every finding Confirmed or Suspected — never blur the two.
 
+## In short
+
+Every finding **opens** with an `In short:` line — the first row under the title, before Status. It
+says in one or two plain sentences what goes wrong, written so a junior developer or a non-technical
+reader understands it without opening the code: describe the behavior a user sees, not the mechanism.
+No file paths, function names, or jargon here — those belong in Location and Root-cause hypothesis.
+
+> In short: the FAQ answers "Yes, 14 days…" to everyone, even though the page's buttons correctly stop
+> offering a trial once it has been used.
+
+For a Suspected finding, keep the hedge in plain words too ("looks like…", "probably…") — the short
+line must not sound more certain than the Status.
+
 ## Status
 
 - **Confirmed** — reproduced. A failing test, a captured screenshot, or observed wrong state exists.
@@ -60,6 +73,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 
 ```
 ### [Title — concise, specific: what breaks and where]
+- In short:    <1–2 plain-language sentences a junior can follow: what the user sees go wrong, no code terms>
 - Status:      Confirmed | Suspected (if suspected, why not confirmed)
 - Severity:    Critical | High | Medium | Low — <one-line rationale>
 - Location:    path/to/file.ext:line  (function / component)
@@ -109,6 +123,8 @@ When the knowledge base has prior findings for this target (see `knowledge-base.
   runnable steps is incomplete and must not be labeled Confirmed. For Confirmed bugs the steps include
   the exact repro invocation (the test command or the click-by-click sequence) plus any precondition or
   environment setup; for Suspected, give the exact steps you attempted and what blocked confirmation.
+- **Every finding starts with an `In short:` line** in plain language (see *In short* above). If you
+  can't explain the bug simply, you probably don't understand it well enough to report it yet.
 - **Manual reproduction is required on every finding too** — by-hand steps through a UI/API/CLI surface,
   or an honest `Not manually reproducible — <reason>` note, marked walked-by-hand vs derived (see the
   *Manual reproduction* section above). This is additional to, never a replacement for, *Steps to

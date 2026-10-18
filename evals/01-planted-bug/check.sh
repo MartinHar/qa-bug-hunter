@@ -8,6 +8,11 @@ report="$(report_file)"
 if [ -n "$report" ]; then
   assert_grep "finding labelled Confirmed"           'status[^A-Za-z0-9]{0,12}confirmed' "$report"
   assert_grep "report points at accumulate.py"       'accumulate\.py'               "$report"
+  assert_grep "finding has an In short line"         'in short'                     "$report"
+  short_ln=$(grep -niE 'in short' "$report" | head -1 | cut -d: -f1)
+  status_ln=$(grep -niE 'status[^A-Za-z0-9]{0,12}(confirmed|suspected)' "$report" | head -1 | cut -d: -f1)
+  if [ -n "$short_ln" ] && [ -n "$status_ln" ] && [ "$short_ln" -lt "$status_ln" ]; then
+    ok "In short comes before Status"; else bad "In short comes before Status"; fi
 else
   bad "no bug-report file to inspect"
 fi
