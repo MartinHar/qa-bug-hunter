@@ -247,7 +247,20 @@ severity rubric and template in `references/bug-report-format.md`.
   evidence travel together.
 
 After writing the file, give the user a short summary in chat **and the path to the report file**.
-Lead with the most severe finding, and label every finding Confirmed vs Suspected. Every finding also
+Lead with the most severe finding, and label every finding Confirmed vs Suspected. Every finding's
+**first row, directly under its title and before Status/Severity**, is `In short: …` — one or two
+plain-language sentences a junior can follow, describing what the user sees go wrong with **no code
+terms** (no function, variable, or file names). E.g. *In short: the FAQ answers "Yes, 14 days…" to
+everyone, even though the page's buttons correctly stop offering a trial once it has been used.* Even
+for a library or internal bug, say it in everyday words — not *"`append_to()` with no `target` returns
+`['a','b']`"* but *"the list keeps items from earlier calls, so each new call starts with old leftovers
+instead of empty."* Each finding begins:
+
+```
+### <title>
+- In short: <plain-language sentence(s)>
+- Status: …
+``` Every finding also
 carries a **Manual reproduction** entry — by-hand steps through a UI/API/CLI surface, or an honest
 "not manually reproducible" note, marked walked-by-hand vs derived (per `references/bug-report-format.md`)
 — in addition to, never instead of, the automated repro. The report may include a root-cause hypothesis
