@@ -225,6 +225,10 @@ end-to-end flows. For these, escalate in cost order — **cheapest tool that can
 If a component test could have caught it, prefer that and don't open a browser at all. Driving the
 browser and capturing evidence: `references/ui-verification.md`; authenticating it:
 `references/auth-and-sessions.md`. Save all browser evidence under **`qa-bug-hunt/evidence/`**.
+Every UI finding's screenshots are **marked**: a thin red outline and a numbered badge on the element
+that proves the bug, with the explanations in a legend under the image. Nothing written may cover
+the app. Take one shot per claim, and open each image to check it before you use it. The helper is
+`scripts/qa-mark.mjs`; the rules are in `references/ui-verification.md` → *Marked screenshots*.
 
 The Playwright MCP is **off by default**, so non-UI hunts load no browser tools. When you decide you
 need it and it isn't connected, **provision it yourself** (your action, not the user's decision) — run

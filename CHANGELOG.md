@@ -3,6 +3,26 @@
 All notable changes to the QA Bug Hunter plugin. Versions follow [semver](https://semver.org/):
 patch for fixes, minor for new behavior, major for breaking changes.
 
+## 1.11.0 — 2026-12-09
+
+- **Marked screenshots for every UI finding, and the marks never hide the bug.** Browser evidence is
+  no longer a plain screenshot. The page gets only a thin red outline drawn just outside the element
+  that proves the bug, plus a small numbered badge. The badge's spot is checked to be empty with
+  `elementsFromPoint`. Every explanation goes in a legend strip under the image, with a title bar
+  above, so no written note covers a label or value. New helper `scripts/qa-mark.mjs`:
+  `mark()`/`snap()` composes the legend and returns `warn` (a badge on content, a box out of view,
+  overlapping boxes), which must be empty. `references/ui-verification.md` → *Marked screenshots*
+  holds the rules:
+  - box the proof tightly;
+  - name the checkable values in each legend line;
+  - one shot per claim, with the source of truth for comparison bugs;
+  - at most 4 badges per shot;
+  - a five-point look-before-use check, which includes "nothing the bug depends on is covered" and
+    "the right record is on screen". The first real run picked a template's copy and briefly hid a
+    real bug.
+
+  SKILL.md phase 4 and the report template's Evidence line point to it.
+
 ## 1.10.0 — 2026-10-18
 
 - **"In short" line on every finding.** Each finding in the report now opens with an `In short:` row —

@@ -90,7 +90,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 - Expected:    what should happen
 - Actual:      what happens instead
 - Confirmed via: unit test | Playwright CLI | Playwright MCP — which tool proved it
-- Evidence:    repro test (`./repros/<test>`) + verbatim output / screenshot (`./evidence/<file>`) / console + network errors / logs
+- Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshot(s) for UI findings (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / console + network errors / logs
 - Root-cause hypothesis: best current explanation of why
 - Suggested fix: a recommendation for the team — this skill does not apply it
 - Notes / assumptions: anything that affects interpretation
