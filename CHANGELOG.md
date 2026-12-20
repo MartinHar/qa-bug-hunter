@@ -17,6 +17,11 @@ patch for fixes, minor for new behavior, major for breaking changes.
 - **"Act as a real end user"** in every browser test.
 - **Every report opens with "Tested / not tested"**, and every hunt writes a report, even a clean one.
 - **Asks for missing tokens, logins, or addresses** in one message, and points to the `.env` file.
+- **Credentials come only from your file or your own login**, never from running processes, the environment,
+  or anywhere else on the computer.
+- **Saved locations are shown at the start of every hunt**, and a missing one is reported, never silently
+  replaced with another copy.
+- **Fewer false alarms:** unclear wording in a comment is no longer reported as a bug.
 - **Saved locations respect `$QA_KNOWLEDGE_DIR`** instead of always using the default notes folder.
 - **Must-do rules now open SKILL.md**, and "find the bug and fix it" is plainly a hunt rather than an
   exception. The hunt ends with the report and doesn't go on to apply the fix.

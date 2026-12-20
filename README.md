@@ -180,10 +180,10 @@ You can also say "continue without", and those parts are listed as not tested.
 **We use it on ourselves.** A hunt on this repository confirmed 18 issues, 10 of them reproduced with
 failing scripts. One was a test of our own that passed even when nothing had run.
 
-> **Ask for the hunt and the fix separately.** The plugin is designed never to edit your code, but in our
-> current tests a combined request like *"find the bug and fix it"* can still lead Claude to apply the fix.
-> We're working on it. Until then, ask only for the hunt, or turn on the
-> [read-only hook](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md) for a hard block on file edits.
+> **It reports, it doesn't fix.** Even if you write *"find the bug and fix it"*, it's built to stop at the report
+> and leave your code unchanged. Ask for the fix in a new message. This is an instruction Claude follows, not a
+> technical lock. If you need a hard block on file edits, turn on the
+> [read-only hook](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md).
 
 ## Where things are saved
 
