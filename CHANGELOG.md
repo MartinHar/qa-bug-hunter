@@ -5,9 +5,19 @@ for new features, and the first one for changes that could break how you use it.
 
 ## 1.15.0 — 2026-12-20
 
-- **In-depth security is now a separate check** that runs only when you ask for it, in a helper of its own and after the
-  normal report is saved. Claude's safeguards sometimes pause security work, and this keeps your other results. Every
-  hunt still checks who can see or change what.
+**In short:** in-depth security is now a check you ask for, kept apart from the rest of the hunt.
+
+### Changed
+- **In-depth security runs only when you ask,** for example *"check this for security problems"*. It starts after the
+  normal report is saved, in a helper of its own. Claude's safeguards sometimes pause security work, and this way the
+  report you already have is kept.
+- **Normal hunts no longer look for** unsafe input or login-token mistakes by themselves. They still check whether one user
+  can see or change another user's data, and the report says that in-depth security wasn't tested.
+- **Large projects are always split** between helpers, even when they're only just over the limit.
+
+### For maintainers
+- New eval 17: a normal hunt stays out of the security check. Eval 08 now checks that the helper is used. Eval 15 uses a
+  realistic project of about 4,900 lines.
 
 ## 1.14.1 — 2026-12-20
 

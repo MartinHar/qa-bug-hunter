@@ -52,6 +52,7 @@ Or use one command:
 /qa-bug-hunter:hunt src/checkout       # one folder
 /qa-bug-hunter:hunt recent changes     # what you (or your AI) just changed
 /qa-bug-hunter:hunt whole codebase     # everything; slowest and uses the most tokens
+/qa-bug-hunter:hunt src/auth for security problems     # adds the in-depth security check
 ```
 
 Or just ask in your own words:
@@ -245,8 +246,20 @@ that tracker, so give it read access only where you can.
 
 It picks what fits your code, so a small hunt doesn't check everything on this list.
 
-**In-depth security is a separate check.** Every hunt looks at who can see or change what. For the rest, ask: *"Check this
-repo for security problems"*. It runs after the normal report is saved, in a helper of its own.
+### The in-depth security check
+
+Every hunt checks whether one user can see or change another user's data. The deeper check runs **only when you ask**:
+
+> Check this repo for security problems.
+
+1. The normal report is saved first.
+2. A separate helper then looks for unsafe input, login and token mistakes, and secrets left in code. It proves what it
+   finds with small, harmless tests on your own computer.
+3. Its findings are added to the same report.
+
+Claude has safeguards that sometimes stop security work, even on your own code. If that happens, the report you already
+have stays, and it says that the security check was paused. When you don't ask for this check, the report lists it under
+*Not tested*.
 
 ## Cost and speed
 
@@ -266,6 +279,7 @@ A hunt uses tokens like any other Claude Code work. What you ask it to check mak
 
   It uses the latest version you have of each. The final report is written by the model you're using. To change this, just
   say so: *"use only Sonnet"* or *"keep it cheap"*.
+- **The security check** starts one more helper, so it adds to the cost.
 - **Repeat hunts** are usually lighter, because the hunter already knows the project.
 
 ## Where things are saved

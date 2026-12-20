@@ -106,7 +106,7 @@ and `~/.qa-bug-hunter/` in your home folder.
 ## Copying only the skill
 
 You can copy the folder `skills/qa-bug-hunter` into `~/.claude/skills/` instead of installing the plugin. It works, but
-you don't get the `/qa-bug-hunter:hunt` command or the helper for large projects, and you have to update it by hand. Use
+you don't get the `/qa-bug-hunter:hunt` command or the helpers for large projects and security checks, and you have to update it by hand. Use
 it only where plugins aren't allowed. Before copying a newer version, delete the old folder.
 
 ## Extra protection: block edits to your code
@@ -122,6 +122,8 @@ The hunter is told never to change your code. If you want Claude's file tools bl
 | It fixed the code instead of hunting | Start with `/qa-bug-hunter:hunt`, or write "find bugs in…" |
 | It can't log in | Check the names in your `.env` file, and whether the token has expired |
 | It says a folder is missing | Tell it where the folder is now; it remembers the new place |
+| The report says in-depth security wasn't tested | That check runs only when you ask. Write "check this for security problems" |
+| The security check was paused | Claude's safeguards stopped it. The rest of your report is still valid. See [the security check](README.md#the-in-depth-security-check) |
 | A feature in the README is missing | You may have an older version: [update](#update), or install from GitHub |
 | It says it needs a browser tool | A few screen bugs can only be checked with one. The hunter uses a browser tool if Claude Code already has it connected |
 

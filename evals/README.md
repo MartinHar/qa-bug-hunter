@@ -99,7 +99,7 @@ toolchain.
   suggest pasting or connecting when there is none, and remember a pasted ticket.
 - **14-regression-origin** — names the commit that broke it and why the tests missed it, without touching the user's
   checkout.
-- **15-whole-codebase** — a project of over 3,000 lines in three parts: each part gets its own scanner, the payment code goes to Opus,
+- **15-whole-codebase** — a project of about 4,900 lines in three parts, most of it made by `make_project.py`: each part gets its own scanner, the payment code goes to Opus,
   Haiku never judges, and both planted bugs are found.
 - **16-many-bugs** — ten subtle bugs in ordinary code: finds at least nine, no false alarms, and a full section for
   each. Run it with different `--model` values to compare models.
