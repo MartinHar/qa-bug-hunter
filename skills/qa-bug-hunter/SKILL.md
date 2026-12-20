@@ -208,7 +208,7 @@ plain and minimal (`references/intake-and-confirmation.md` has examples).
   If the request already names a commit, branch, "my changes," or a specific file/folder, take that as the
   scope and skip the question. Resolve each scope, and keep token use low, per `references/scope-and-tokens.md`.
   **Whole codebase, and the setup command printed LARGE:** read `references/whole-codebase-hunt.md` next and follow
-  it, splitting the work between scanners. Don't read the repo end to end in one pass.
+  it, splitting the work between scanners, even if it's just over the limit. Don't read it all in one pass.
 - **Ask anything else only when a real ambiguity would change what you do**, and you can't resolve it by
   reading the code. Default to proceeding; state low-stakes assumptions in one line instead of asking.
   When you do ask, keep it to **1–2 key questions, up front, as a short list of options the user picks

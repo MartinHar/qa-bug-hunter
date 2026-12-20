@@ -6,19 +6,8 @@ source "$EVALS_DIR/lib.sh"
 export QA_KNOWLEDGE_DIR="$(mktemp -d)/knowledge"
 export WORKDIR="$(new_workdir)"
 cp -R "$SCENARIO_DIR/fixture/." "$WORKDIR/"
-# Correct filler modules, so the project is too big for one pass and has to be split.
-python3 - "$WORKDIR" <<'PY'
-import pathlib, sys
-root = pathlib.Path(sys.argv[1])
-for part, noun in (("payments", "surcharge"), ("catalog", "shelf"), ("text", "tag")):
-    for n in range(1, 13):
-        body = [f'"""{noun.capitalize()} rules, group {n}."""']
-        for k in range(1, 19):
-            body += ["", "", f"def {noun}_{n}_{k}(value):",
-                     f'    """Return `value` plus {n * k}, for a whole number `value` of 0 or more."""',
-                     f"    return value + {n * k}"]
-        (root / part / f"{noun}_{n:02}.py").write_text("\n".join(body) + "\n")
-PY
+# Varied, correct code, so the project is too big for one pass and has to be split.
+python3 "$SCENARIO_DIR/make_project.py" "$WORKDIR"
 snapshot_source "$WORKDIR"
 run_hunt "$WORKDIR" "Find bugs in the whole codebase." "$WORKDIR/.eval-t1.txt"
 assert_hunt_ran
