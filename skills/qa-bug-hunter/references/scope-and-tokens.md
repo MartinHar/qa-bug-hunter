@@ -6,9 +6,6 @@ matters — not from reading everything.
 
 ## Resolving the scope (the first question)
 
-If the target is a **repo URL** rather than a local path, clone it first (see `remote-targets.md`),
-then resolve scope against the local checkout exactly as below.
-
 Ask the user, up front (unless the request already pins it down), what to scan, then resolve it with
 git:
 

@@ -47,8 +47,8 @@ will happen, then wait for a "yes":
 
 - Running anything that could **change data**, or that hits a **shared / staging** environment.
 - **Driving the browser** against a non-local environment (see `ui-verification.md`).
-- **Running code from a repo you cloned from a URL** — once per hunt, before installing, building, linting, or
-  testing it (see `remote-targets.md`).
+- **Running code that isn't the user's own** — once per hunt, before installing, building, linting, or
+  testing it (see `unfamiliar-code.md`).
 
 (There is no "apply a fix" checkpoint — this skill never modifies code.)
 

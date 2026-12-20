@@ -1,6 +1,6 @@
 ---
 description: Start a QA bug hunt — find, reproduce, and confirm bugs (read-only, never fixes)
-argument-hint: "[target and/or scope — e.g. src/auth, a branch, a commit, 'recent changes', 'whole codebase', or a repo URL]"
+argument-hint: "[target and/or scope — e.g. src/auth, a branch, a commit, 'recent changes', or 'whole codebase']"
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ page doesn't contain its rules, so don't start without it. Follow its methodolog
 Target/scope given as arguments: `$ARGUMENTS`
 
 - If the arguments name a target (file, folder, module, branch, commit, "recent changes",
-  "whole codebase", or a repo URL), take that as the answer to the skill's scope question and skip
+  or "whole codebase"), take that as the answer to the skill's scope question and skip
   asking it.
 - If no arguments were given, begin with the skill's standard scope question.
 
