@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".claude-plugin/icon.png" alt="QA Bug Hunter icon: a pixel-art beetle" width="160">
+  <img src=".claude-plugin/icon.png" alt="QA Bug Hunter icon: a retro pixel bug in sunset colors" width="160">
 </p>
 
 <h1 align="center">QA Bug Hunter</h1>
