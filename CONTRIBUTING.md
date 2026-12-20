@@ -67,7 +67,8 @@ See [evals/README.md](evals/README.md) for the scenarios.
 1. Work on a branch.
 2. Set the version: `scripts/bump-version.sh patch` for fixes, `minor` for new behavior, `major` for breaking changes. It
    updates every file that holds the version.
-3. In `CHANGELOG.md`, rename *Unreleased* to the new version and date. Write it for users.
+3. Add the version to `CHANGELOG.md` in a few plain lines for users: what's new, changed, and fixed. Move versions older
+   than the last two to one line each. Technical details belong in the commit messages.
 4. Run `claude plugin validate ./`. One warning, about `CLAUDE.md`, is expected.
 5. Run the evals: `evals/run.sh`.
 6. Merge and push:
