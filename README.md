@@ -1,9 +1,97 @@
-# QA Bug Hunter
+<p align="center">
+  <img src=".claude-plugin/icon.png" alt="QA Bug Hunter icon: a retro pixel bug" width="160">
+</p>
 
-A Claude Code plugin that finds, **reproduces**, and confirms bugs in frontend or backend code, then
-writes a report with evidence. It **only runs when you ask it to hunt bugs**, and while it does it is
-**read-only — it never fixes or writes code.** When you're not asking for a bug hunt, it does nothing
-and never blocks normal development, code-writing, or other tools. It contains:
+<h1 align="center">QA Bug Hunter</h1>
+
+<p align="center">
+  <b>Finds bugs in your code, proves they're real, and explains them in plain language.</b><br>
+  A Claude Code plugin for frontend and backend projects, and a great fit for apps built with AI.
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#built-your-app-with-ai">For AI-built apps</a> ·
+  <a href="#what-you-get">What you get</a> ·
+  <a href="#how-it-behaves-the-rules">How it works</a>
+</p>
+
+---
+
+Ask an AI to review code and you often get a long list of maybes. QA Bug Hunter works like a careful QA
+engineer instead: it works out what the code is *supposed* to do, looks where bugs usually hide, and
+**writes a failing test for each bug it suspects**. If it can't prove a bug, it says so.
+
+- **Proof, not guesses.** Every finding is marked **Confirmed** or **Suspected**, with the evidence.
+- **Readable by anyone.** Each finding opens with an *In short* line that needs no coding knowledge.
+- **Works with your stack.** It uses your project's own language and test tools.
+- **Checks real screens too.** When a test can't show a UI bug, it opens a browser and marks the problem
+  on a screenshot.
+- **Remembers.** The next hunt on the same project starts from what it learned and re-checks old bugs.
+- **Reports, doesn't fix.** It's designed to leave your code alone, so you decide what changes.
+
+## Quick start
+
+In Claude Code:
+
+```
+/plugin marketplace add MartinHar/qa-bug-hunter
+/plugin install qa-bug-hunter@qa-bug-hunter
+```
+
+Then start a hunt:
+
+```
+/qa-bug-hunter:hunt src/checkout       # one folder
+/qa-bug-hunter:hunt recent changes     # what you (or your AI) just changed
+/qa-bug-hunter:hunt whole codebase     # everything; slowest and uses the most tokens
+```
+
+Or just ask: *"Find bugs in the login page."*
+
+## Built your app with AI?
+
+This is where QA Bug Hunter is especially useful. AI tools write code quickly, and that code usually looks
+clean and runs fine on the first try. The bugs tend to hide in what nobody tried:
+
+| Common gap in AI-built apps | What the hunter checks |
+|---|---|
+| Only the happy path works | Empty lists, missing values, huge inputs, slow or failed requests |
+| Screens that look protected but aren't | Whether one user can open another user's data |
+| Frontend and backend disagree | Mismatched fields, types, and error handling between the two |
+| Double clicks and retries | Duplicate orders, payments, or records |
+| Tests that pass but prove little | What the code should do, not just whether the tests are green |
+| Code nobody has fully read | Reads the risky parts first and explains problems in plain words |
+
+You don't need to know the codebase, or write code, to use it. A good habit: after each AI coding session,
+run `/qa-bug-hunter:hunt recent changes` before you ship.
+
+## What you get
+
+A report in `qa-bug-hunt/`, with the failing tests saved beside it. A finding looks like this (example,
+shortened):
+
+> ### Trial FAQ shows the wrong answer to returning customers
+> - **In short:** the FAQ answers "Yes, 14 days…" to everyone, even though the page's buttons correctly
+>   stop offering a trial once it has been used.
+> - **Status:** Confirmed
+> - **Severity:** Medium. Returning customers are promised something they can't have.
+> - **Steps to reproduce, expected vs. actual, evidence, likely cause, suggested fix…**
+
+**We use it on ourselves.** A hunt on this repository confirmed 18 issues, 10 of them reproduced with
+failing scripts. One was a test of our own that passed even when nothing had run.
+
+> **Ask for the hunt and the fix separately.** The plugin is designed never to edit your code, but in our
+> current tests a combined request like *"find the bug and fix it"* can still lead Claude to apply the fix.
+> We're working on it. Until then, ask only for the hunt, or turn on the
+> [read-only hook](hooks/README.md) for a hard block on file edits.
+
+---
+
+# How it works in detail
+
+The plugin **only runs when you ask it to hunt bugs**. The rest of the time it does nothing and never
+blocks normal development, code-writing, or other tools. It contains:
 
 - **`qa-bug-hunter` skill** — the methodology: establish intended behavior → risk-rank the code →
   form precise hypotheses → **confirm with a unit test** → (only if a unit test can't see it) verify
@@ -50,7 +138,7 @@ and never blocks normal development, code-writing, or other tools. It contains:
 4. **Everything the run produces goes in `qa-bug-hunt/`** at your project root, and that folder is
    always gitignored.
 
-**It only acts when you ask for a bug hunt, and it never modifies your code.** Outside an explicit
+**It only acts when you ask for a bug hunt, and it is designed never to modify your code.** Outside an explicit
 bug-hunting request it stays out of the way — it won't trigger on, block, or constrain feature work,
 fixes, or other tools. While hunting, the repro tests it writes are its only output and they live
 inside `qa-bug-hunt/`; a report may *recommend* a fix in text, but applying fixes is out of scope. The
@@ -126,7 +214,8 @@ run unique. It references its evidence by relative path so report + evidence tra
 
 What this plugin reads, writes, and runs — so there are no surprises:
 
-- **Read-only on your code.** During a hunt it never modifies application code, even if asked. The only
+- **Read-only on your code.** During a hunt it is designed never to modify application code, even if asked
+  (see the note under [What you get](#what-you-get)). The only
   files it writes in your project are repro tests and run artifacts under `qa-bug-hunt/` (always
   gitignored). An optional, **off-by-default** hook can hard-enforce this (`hooks/`).
 - **Writes outside the workspace (home dir).** It keeps a small knowledge vault at `~/.qa-bug-hunter/`
