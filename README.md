@@ -14,6 +14,7 @@
   <a href="#built-your-app-with-ai">For AI-built apps</a> ·
   <a href="#testing-with-logins-apis-and-databases">Logins and APIs</a> ·
   <a href="#what-you-get">What you get</a> ·
+  <a href="#where-things-are-saved">Where things are saved</a> ·
   <a href="#how-it-behaves-the-rules">How it works</a>
 </p>
 
@@ -183,6 +184,26 @@ failing scripts. One was a test of our own that passed even when nothing had run
 > current tests a combined request like *"find the bug and fix it"* can still lead Claude to apply the fix.
 > We're working on it. Until then, ask only for the hunt, or turn on the
 > [read-only hook](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md) for a hard block on file edits.
+
+## Where things are saved
+
+Everything stays on your computer as plain files you can open, read, or delete.
+
+| What | Where |
+|---|---|
+| **Reports**, one per run with the date and time in the name | `qa-bug-hunt/` in your root folder |
+| The tests and pictures that prove each bug | `qa-bug-hunt/repros/` and `qa-bug-hunt/evidence/` |
+| **Memory:** one file per project, with how it's built, its risky areas, and the bugs found so far | `~/.qa-bug-hunter/knowledge/` |
+| Where your shared folders and `.env` file are (locations and names, never passwords) | `~/.qa-bug-hunter/knowledge/resources.md` |
+
+The memory folder is hidden because its name starts with a dot. To open it:
+
+- **Mac:** `open ~/.qa-bug-hunter/knowledge`
+- **Windows (PowerShell):** `explorer "$HOME\.qa-bug-hunter\knowledge"`
+- **Linux:** `xdg-open ~/.qa-bug-hunter/knowledge`
+
+It's created on your first hunt. The next hunt reads it, looks mainly at what changed, and re-checks old bugs, so
+keep `qa-bug-hunt/repros/`. To make it forget a project, delete that project's file.
 
 ---
 
