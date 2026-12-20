@@ -138,6 +138,12 @@ For screens, the hunter is told to act like a real person, not a script. It star
 what's visible, and tries what people really do: double-clicking a button, going back, refreshing halfway,
 leaving a field empty, or using a phone-size screen. Then it asks: *would a user notice something wrong here?*
 
+### When a bug needs a real browser
+
+Most screen bugs are checked with an automatic test. Some need a browser Claude can control. The hunter uses one if you
+have it connected, and never adds one itself. If it's missing, it tells you, and you can install the official
+**Playwright** plugin: type `/plugin`, open **Discover**, and search for *playwright*.
+
 > **It reports, it doesn't fix.** Even if you write *"find the bug and fix it"*, it's built to stop at the report
 > and leave your code unchanged. Ask for the fix in a new message. This is an instruction Claude follows, not a
 > technical lock. If you need a hard block on file edits, turn on the
@@ -150,7 +156,6 @@ Most hunts need no questions, or just one: what to check. It stops and asks befo
 | Before it… | Why it asks | If you say no |
 |---|---|---|
 | Runs code from a repo it downloaded | That code could do anything on your computer | It only reads the code, and findings stay *Suspected* |
-| Adds a browser tool (Playwright MCP) | It becomes available in all your projects | Bugs that need it stay *Suspected* |
 | Checks your dependencies for known security holes | Your package names and versions go to an outside service | It skips the check. You can choose *always* or *don't ask again* |
 | Changes data, or uses a shared server | Other people may depend on it | It skips that test |
 
@@ -226,9 +231,8 @@ Don't put production credentials in this file. If the folder is itself a git rep
 A ticket often says what the code *should* do. This is optional, and there are two ways:
 
 - **Paste it.** Copy the ticket's description into your request. The hunter remembers it for later hunts on that project.
-- **Connect your tracker:** Jira, GitHub issues, Linear, or another that Claude Code can connect to. The hunter reads the
-  tickets named in your request, branch, commits, and code. For Jira, follow
-  [Atlassian's instructions](https://github.com/atlassian/atlassian-mcp-server), then sign in through `/mcp`.
+- **Connect your tracker.** Claude Code's plugin browser has official plugins for some of them, such as Atlassian (Jira)
+  and Linear. Once yours is connected, the hunter reads the tickets named in your request, branch, commits, and code.
 
 It's told only to read: never to comment on, edit, or create tickets. The connection itself has your own permissions in
 that tracker, so give it read access only where you can.

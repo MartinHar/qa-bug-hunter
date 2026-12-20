@@ -46,7 +46,7 @@ sessions, very long strings. Reproduce those conditions in the browser (see `ui-
 ## Accessibility & semantics (these are real bugs, not "nice-to-haves")
 - Failure: controls with no accessible label, focus lost or trapped, keyboard navigation impossible,
   non-interactive elements used as buttons.
-- Inspect: the accessibility snapshot (Playwright MCP exposes one) — missing names and roles show up
+- Inspect: the accessibility snapshot (browser tools expose one) — missing names and roles show up
   there clearly, and it's also the most deterministic thing to assert against.
 
 ## Display conditions — same page, different user
@@ -68,6 +68,6 @@ sessions, very long strings. Reproduce those conditions in the browser (see `ui-
 ## How to confirm
 For logic/state bugs, a component or unit test in the project's own framework is often enough — assert
 on rendered output for the failing input. For anything visual, interaction-driven, hydration-related, or end-to-end,
-follow SKILL.md phase 4: a **Playwright CLI** test first, the Playwright MCP only when the CLI can't prove
+follow SKILL.md phase 4: a **Playwright CLI** test first, a connected browser tool only when the CLI can't prove
 it. Prefer asserting on roles, names, and visible text (deterministic), and use a **marked** screenshot as
 the human-visible evidence (see `ui-verification.md`).

@@ -371,7 +371,8 @@ stays Suspected.
 **For each Confirmed bug, find two more things, cheaply:**
 - **Why the existing tests missed it:** look at the tests for that code and say it in one line.
 - **Which commit broke it:** on a git checkout with history, when the repro runs in seconds and needs no fresh
-  install, follow `references/regression-origin.md`. It works in a separate clone, never in the user's checkout.
+  install, follow `references/regression-origin.md`. It exports old versions into
+  `qa-bug-hunt/`, and never touches the user's checkout.
 
 ### 4. Escalate to the browser only when a unit test can't see it
 
@@ -382,10 +383,9 @@ end-to-end flows. For these, escalate in cost order — **cheapest tool that can
 1. **Playwright CLI first.** Write a real Playwright test (`@playwright/test`, run headless with
    the Playwright `test` command) as the repro, in `qa-bug-hunt/repros/`. It's deterministic, reusable, and
    cheap — the same "smallest failing test" discipline as phase 3, just at the browser level.
-2. **Playwright MCP only when the CLI isn't enough** — a login you can't script, live DOM exploration,
-   or watching an unknown failure happen to work out the repro. If it's already connected, use it without
-   asking. If it isn't, ask once before adding it (below). Where feasible, codify the result back into a CLI
-   test for the record.
+2. **An interactive browser tool only when the CLI isn't enough** — a login you can't script, live DOM exploration,
+   or watching an unknown failure happen to work out the repro. Use one only if it's already connected. Where
+   feasible, codify the result back into a CLI test for the record.
 
 **Act as a real end user** in every browser test: reach the screen and trigger the bug the way a person
 would, through what's visible on the page, and judge the result by what a person would see
@@ -398,15 +398,11 @@ Every UI finding's screenshots are **marked**: a thin red outline and a numbered
 the bug, explanations in a legend under the image, nothing written over the app. **Take at least two per finding**: the
 bug itself, and what shows it's wrong (the step before, or the same thing working elsewhere). Open each to check it. Recipe: `references/ui-verification.md` → *Marked screenshots*.
 
-The Playwright MCP is **off by default**, so non-UI hunts load no browser tools. When you decide you
-need it and it isn't connected, **ask once before adding it**: *"To check this I need a browser tool, the
-Playwright MCP. Adding it makes it available in all your projects. OK to add it?"* On a yes, add it
-by following its official instructions (https://github.com/microsoft/playwright-mcp), at **user
-scope** and with the storage capability on, then say the connection takes effect after a reload
-(`/reload-plugins` or restart) and continue once it's live. On a no, or if nobody can answer, don't add it:
-leave the finding **Suspected** and list it under *Not tested*. Reproduce against a **local or staging** URL, never production,
-unless explicitly told otherwise — verification can mutate state, so **confirm before driving the
-browser against any non-local environment**.
+**Never add a browser tool yourself.** If you need one and none is connected, leave the finding **Suspected**, list it
+under *Not tested*, and say once: *"To check this I need a browser tool. Optional: install the official **Playwright**
+plugin from Claude Code's plugin browser (`/plugin`, Discover), then ask me again."* Reproduce against a **local or
+staging** URL, never production, unless explicitly told otherwise — verification can mutate state, so **confirm before
+driving the browser against any non-local environment**.
 
 **API, command-line, and other terminal bugs get an image too.** For every Confirmed one, save the real
 output as text in `qa-bug-hunt/evidence/`, then make a marked image of it with the script in `references/terminal-evidence.md`.

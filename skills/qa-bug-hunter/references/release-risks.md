@@ -14,7 +14,7 @@ already exists. Read this when a change touches migrations, stored data, flags, 
 ## Going back
 - A migration with no way down, or one whose way down loses data.
 - New code writes something the old code can't read. After a rollback, the old version meets it.
-- **Confirm:** write with the new serializer, read with the previous version's (from a separate clone, as in
+- **Confirm:** write with the new serializer, read with the previous version's (exported as in
   `regression-origin.md`).
 
 ## Old and new at the same time

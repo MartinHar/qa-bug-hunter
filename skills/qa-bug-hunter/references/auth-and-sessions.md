@@ -1,7 +1,7 @@
 # Authentication & sessions for browser verification
 
-This answers "how does the browser get past login?" when verifying UI bugs with the Playwright MCP.
-(The MCP is off by default — enable it first; see `ui-verification.md`.)
+This answers "how does the browser get past login?" when verifying UI bugs, with Playwright
+tests or with a browser tool the user has connected (`ui-verification.md`).
 
 ## The principle (also the cleanest engineering choice)
 
@@ -15,24 +15,15 @@ If the user keeps a `.env` file with a test login, use that first: `credentials.
 logs in and saves the session as a storage-state file (Option B). Otherwise there are three ways to get an
 authenticated browser, in rough order of how often you'll want them.
 
-## Option A — Persistent profile (default; best for interactive hunting)
+## Option A — The connected browser tool keeps the login
 
-The Playwright MCP runs with a **persistent browser profile by default**. Logged-in state and cookies
-survive between sessions, and each workspace gets its own profile automatically (the profile dir is
-keyed by a workspace hash), so different projects don't collide.
+If the user has a browser tool connected, it usually keeps its own profile, so a login lasts between hunts.
 
-Workflow:
-1. Ask the MCP to navigate to the app's login page.
-2. **The human logs in by hand** in the browser window the MCP opened.
-3. From then on the session persists — later runs in the same workspace start already authenticated.
+1. Open the app's login page with it.
+2. **The human logs in by hand** in that browser window.
+3. Later hunts in the same project normally start logged in. If not, ask them to log in again.
 
-Profile location (override with `--user-data-dir`): macOS `~/Library/Caches/ms-playwright/`,
-Linux `~/.cache/ms-playwright/`, Windows `%USERPROFILE%\AppData\Local\ms-playwright\` — folder
-`mcp-{channel}-{workspace-hash}`. Delete it to force a clean re-login. Note: a persistent profile can
-only be used by one browser at a time, so for parallel runs use `--isolated` or distinct
-`--user-data-dir`s.
-
-Use this when: you're hunting interactively on your own machine and don't mind logging in once.
+Use this when: you're hunting interactively on the user's machine.
 
 ## Option B — Storage state file (best for repeatable / CI / shareable runs)
 
@@ -40,32 +31,22 @@ Capture the authenticated state (cookies + localStorage) to a JSON file once, th
 fresh isolated browser on every run. Repeatable, no persistent profile, and the same artifact works
 in a standalone `playwright test` suite.
 
-Two ways to produce the file:
+To produce the file, use the Playwright CLI. Its `open` command opens a real browser, the human logs in by hand, and
+closing the browser writes the state file. Create `qa-bug-hunt/.auth/` first, then run this wherever Playwright is
+installed:
 
-1. **Via the MCP's storage capability.** With the storage capability on, the MCP exposes a
-   `browser_storage_state` tool. After a manual login (Option A flow), have the MCP save the state to
-   a file under the run folder, e.g. `qa-bug-hunt/.auth/state.json`.
-
-2. **Via the Playwright CLI.** Its `open` command opens a real browser, the human logs in by hand, and
-   closing the browser writes the state file. Create `qa-bug-hunt/.auth/` first, then run this wherever
-   Playwright is installed:
-   ```bash
-   playwright open --save-storage=qa-bug-hunt/.auth/state.json http://localhost:3000
-   ```
-
-Then point the MCP at it by adding these two arguments to its existing configuration:
-```
---isolated --storage-state=./qa-bug-hunt/.auth/state.json
+```bash
+playwright open --save-storage=qa-bug-hunt/.auth/state.json http://localhost:3000
 ```
 
-The state file lives in `qa-bug-hunt/`, which is already gitignored — but never copy it elsewhere,
-since it's a live session. Regenerate it when it expires (re-run the login).
+Load it in the repro with `test.use({ storageState })`. **Reuse the file on later hunts:** check whether it still works
+before asking the user to log in again, and make a new one only when it has expired.
+
+The state file lives in `qa-bug-hunt/`, which is already gitignored — but never copy it elsewhere, since it's a live
+session.
 
 Use this when: you want deterministic, repeatable verification, or to reuse the session in a real
 test suite or CI.
-
-The **same** `state.json` is used by both the Playwright CLI repro (`test.use({ storageState })`) and
-the MCP — capture it once, use it either way.
 
 ## Option C — Token / header auth (APIs and token-based SPAs)
 
