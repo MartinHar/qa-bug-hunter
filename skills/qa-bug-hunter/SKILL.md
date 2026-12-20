@@ -227,12 +227,13 @@ browser and capturing evidence: `references/ui-verification.md`; authenticating 
 `references/auth-and-sessions.md`. Save all browser evidence under **`qa-bug-hunt/evidence/`**.
 Every UI finding's screenshots are **marked**: a thin red outline and a numbered badge on the element
 that proves the bug, with the explanations in a legend under the image. Nothing written may cover
-the app. Take one shot per claim, and open each image to check it before you use it. The helper is
-`scripts/qa-mark.mjs`; the rules are in `references/ui-verification.md` → *Marked screenshots*.
+the app. Take one shot per claim, and open each image to check it before you use it. The
+rules and the recipe are in `references/ui-verification.md` → *Marked screenshots*.
 
 The Playwright MCP is **off by default**, so non-UI hunts load no browser tools. When you decide you
-need it and it isn't connected, **provision it yourself** (your action, not the user's decision) — run
-`claude mcp add playwright -- npx @playwright/mcp@latest --caps=storage`, tell the user you've added it
+need it and it isn't connected, **provision it yourself** (your action, not the user's decision) —
+add it by following its official instructions (https://github.com/microsoft/playwright-mcp), at **user
+scope** and with the storage capability on; tell the user you've added it
 and that the connection takes effect after a reload (`/reload-plugins` or restart), then continue once
 it's live. One-time setup per machine. Reproduce against a **local or staging** URL, never production,
 unless explicitly told otherwise — verification can mutate state, so **confirm before driving the
@@ -264,7 +265,9 @@ instead of empty."* Each finding begins:
 ### <title>
 - In short: <plain-language sentence(s)>
 - Status: …
-``` Every finding also
+```
+
+Every finding also
 carries a **Manual reproduction** entry — by-hand steps through a UI/API/CLI surface, or an honest
 "not manually reproducible" note, marked walked-by-hand vs derived (per `references/bug-report-format.md`)
 — in addition to, never instead of, the automated repro. The report may include a root-cause hypothesis
@@ -292,7 +295,7 @@ These protect the user's environments and data, and they keep findings trustwort
   failure — worse than missing the bug**, because it lies about the working tree. (Writing the knowledge
   vault / resource registry at `$QA_KNOWLEDGE_DIR` — normally outside the repo — is a separate, intended
   write, not target code; see phases 0 and 6.) This is enforced by behavior and scoped to the hunt; the
-  *optional*, off-by-default hook in `hooks/` can hard-enforce it for dedicated hunt sessions, but the
+  *optional*, off-by-default hook (in the plugin's GitHub repo) can hard-enforce it for dedicated hunt sessions, but the
   skill never blocks normal development.
 - **Before reporting, verify you stayed read-only.** As the last step before writing the report, confirm
   you changed no file in the **target project** except under `qa-bug-hunt/` — on a git checkout,

@@ -10,7 +10,8 @@ Write a Playwright **CLI** test as the repro: `@playwright/test`, run headless w
 This is deterministic, reusable, cheap, and doubles as a regression test.
 
 - Detect whether the project already has `@playwright/test` (check `package.json` / `node_modules`). If
-  not, tell the user the one-liner: `npm i -D @playwright/test && npx playwright install chromium`.
+  not, keep it out of their project: set it up inside `qa-bug-hunt/`, following the official guide
+  (https://playwright.dev/docs/intro). Installing it at the project root would edit their manifest and lockfile.
 - Authenticate via the **same storage-state file** the MCP would use (`qa-bug-hunt/.auth/state.json`,
   see `auth-and-sessions.md`) — `test.use({ storageState: '...' })`. CLI and MCP share it.
 - Drive the exact precondition and steps from your hypothesis; assert on the broken state; on failure,
@@ -21,11 +22,12 @@ This is deterministic, reusable, cheap, and doubles as a regression test.
 Escalate to the Playwright MCP for what the CLI can't do blind: a login you can't script, live DOM
 exploration, or watching an unknown failure to form the repro. **You decide this and act on it — don't
 ask the user whether to use the MCP.** The MCP is **off by default**, so it usually isn't connected the
-first time you need it. When that happens, **provision it yourself**:
+first time you need it. When that happens, **provision it yourself**,
+following its official instructions (https://github.com/microsoft/playwright-mcp). Two settings matter:
 
-```bash
-claude mcp add playwright -- npx @playwright/mcp@latest --caps=storage
-```
+- add it at **user scope** — the default scope covers only the current project, so setup would repeat in
+  every repo;
+- turn on the **storage** capability, which saving a login session needs.
 
 Then tell the user you've added the browser and that it connects after a reload (`/reload-plugins` or
 restart), and continue once it's live. This is a **one-time setup per machine** — after the first time
@@ -44,8 +46,9 @@ it interactively, codify it back into a CLI test where feasible. Either way evid
 4. **Observe** with the accessibility snapshot plus the console and network logs. The snapshot is the
    most reliable thing to assert against (roles, names, visible text); console errors and failed
    network requests are often the smoking gun.
-5. **Capture a marked screenshot at the moment of failure:** a red box and a short red note on the
-   element that proves the bug, explanations in a legend under the image (see *Marked screenshots* below). Save it under
+5. **Capture a marked screenshot at the moment of failure:** a red outline and a numbered badge on the
+   element that proves the bug, and the explanation in a legend under the image (see *Marked
+   screenshots* below). Save it under
    `qa-bug-hunt/evidence/` (e.g. `qa-bug-hunt/evidence/<bug-id>-1-<what>.png`) and reference that
    path in the report.
 6. **Close the browser** when done. (In isolated mode, closing discards that session's state — that's
@@ -80,13 +83,23 @@ point at the bug without covering any of it.
   element itself counts as occupied, and semi-transparent layers such as a dialog's backdrop are
   looked through. Never put it on the element or on the element's label.
 
-Use the helper `scripts/qa-mark.mjs` (copy it next to the repro). It does all of the above.
-`m.mark(locator, note)` scrolls the element into view and draws the outline and badge.
-`m.snap(path, title)` takes the screenshot, adds the title and legend, clears the marks, and returns
-`warn`, which lists any badge on content, any box not fully in view, and any box that overlaps
-another. **`warn` must be empty.** If it isn't, re-place or re-scroll, then shoot again. The marks are
-`position: fixed` overlays with `pointer-events: none`, so they never change the layout or catch
-clicks.
+**The recipe.** Write a small helper for this in `qa-bug-hunt/repros/` the first time a run needs it, and
+reuse it for the rest of the run. In order:
+
+1. **Get everything in view first.** Scroll so that every element for this shot is visible, then don't
+   scroll again. If they don't all fit, take separate shots.
+2. **Measure and draw all marks together, right before the shot.** Use each element's
+   `getBoundingClientRect()` and `position: fixed` overlays with `pointer-events: none`, so the layout
+   doesn't change. Marks drawn before a later scroll end up around empty space.
+3. **Keep the marks above pop-ups.** A native modal `<dialog>` covers everything else whatever its
+   `z-index`. Make the overlay container a manual popover (`popover="manual"`, then `showPopover()`) after
+   the dialog opens, so it lands on top.
+4. **Take the screenshot, then remove the marks.**
+5. **Compose the final image on a separate blank page** in its own browser context: title bar, the
+   screenshot, then the legend. Escape the note text. Take the width from the screenshot itself, since
+   the page may have no fixed viewport size.
+6. **Check it, and redo the shot if any of these is true:** an element isn't fully in view, a mark is no
+   longer on its element, a badge sits on content, or two boxes overlap.
 
 **Be accurate.**
 - **Box the proof itself, tightly.** Box the select that shows `8pt`, not the whole card; box the

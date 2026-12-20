@@ -40,21 +40,20 @@ in a standalone `playwright test` suite.
 
 Two ways to produce the file:
 
-1. **Via the MCP's storage capability.** The enable command includes `--caps=storage`, which exposes a
+1. **Via the MCP's storage capability.** With the storage capability on, the MCP exposes a
    `browser_storage_state` tool. After a manual login (Option A flow), have the MCP save the state to
    a file under the run folder, e.g. `qa-bug-hunt/.auth/state.json`.
 
-2. **Via the helper script** `scripts/save-auth-state.mjs` — opens a real browser, you log in by
-   hand, it writes the state file. No credentials touch the script:
+2. **Via the Playwright CLI.** Its `open` command opens a real browser, the human logs in by hand, and
+   closing the browser writes the state file. Create `qa-bug-hunt/.auth/` first, then run this wherever
+   Playwright is installed:
    ```bash
-   # in the target project (needs Playwright: npm i -D @playwright/test && npx playwright install chromium)
-   BASE_URL=http://localhost:3000 OUT=qa-bug-hunt/.auth/state.json node path/to/save-auth-state.mjs
+   npx playwright open --save-storage=qa-bug-hunt/.auth/state.json http://localhost:3000
    ```
 
-Then point the MCP at it by switching the server to isolated mode with the state file:
-```json
-{ "mcpServers": { "playwright": { "command": "npx",
-  "args": ["@playwright/mcp@latest", "--isolated", "--storage-state=./qa-bug-hunt/.auth/state.json"] } } }
+Then point the MCP at it by adding these two arguments to its existing configuration:
+```
+--isolated --storage-state=./qa-bug-hunt/.auth/state.json
 ```
 
 The state file lives in `qa-bug-hunt/`, which is already gitignored — but never copy it elsewhere,
@@ -70,7 +69,7 @@ the MCP — capture it once, use it either way.
 
 For backend/API bugs, "auth" usually means a bearer token or API key — there's no browser involved.
 When a hunt needs one, **never ask the user to paste it into chat.** Have them put it in an environment
-variable (or the plugin's sensitive `userConfig`, stored in the OS keychain) and have repro scripts
+variable (or the OS keychain) and have repro scripts
 read it from the environment, e.g.:
 
 > To reproduce this against staging I need a bearer token for the orders API. Don't paste it here —

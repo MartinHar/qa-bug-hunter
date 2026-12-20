@@ -93,6 +93,6 @@ After reporting, write or refresh the card: toolchain and map (if newly learned 
 hotspots, this run's findings appended to known issues (with repro paths and status), and a fresh
 `refreshed:` stamp at the current commit. Keep it concise.
 
-> If the optional read-only hook (`hooks/`) is enabled it blocks writes outside `qa-bug-hunt/`, so the
+> If the optional read-only hook is enabled it blocks writes outside `qa-bug-hunt/`, so the
 > card update is suppressed in that mode — the warm-start *reading* still works. The hook is off by
 > default.

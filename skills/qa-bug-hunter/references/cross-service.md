@@ -54,20 +54,20 @@ false positive this skill is built to avoid.
 ## The knowledge vault (folder-as-vault — no MCP needed)
 
 Cards live as `<service>.md` under the knowledge dir: `$QA_KNOWLEDGE_DIR` if set, otherwise
-`~/.qa-bug-hunter/knowledge/services/`. It's a plain folder of markdown, so you can open it directly in
+`~/.qa-bug-hunter/knowledge/`. It's a plain folder of markdown, so you can open it directly in
 Obsidian as a vault (graph, backlinks, search) with no MCP or plugin — Obsidian is just your viewer
 over the same files. Reuse a card if it looks current; if the service has changed since the card's
 `refreshed:` line, offer to refresh by re-pointing at the path. Cards are **hints to verify**, not
 ground truth — keep the Confirmed/Suspected discipline; a stale card is a reason to re-check, not to
 trust.
 
-> If the optional read-only hook (`hooks/`) is enabled, it blocks writes outside `qa-bug-hunt/`, so
+> If the optional read-only hook is enabled, it blocks writes outside `qa-bug-hunt/`, so
 > card-caching is suppressed in that mode — the on-demand reading still works, it just won't persist a
 > card. (The hook is off by default.)
 >
 > To let Claude search a large vault via Obsidian's own engine instead of the filesystem, add a
-> filesystem-type Obsidian MCP, opt-in like the browser:
-> `claude mcp add obsidian -- npx @bitbonsai/mcpvault@latest <vault-path>`
+> filesystem-type Obsidian MCP pointed at the vault folder. It is always the user's choice; never add it
+> yourself.
 
 ## Service card template
 

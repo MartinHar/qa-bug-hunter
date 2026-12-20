@@ -56,6 +56,7 @@ sessions, very long strings. Reproduce those conditions in the browser (see `ui-
 
 ## How to confirm
 For logic/state bugs, a component or unit test in the project's own framework is often enough — assert
-on rendered output for the failing input. For anything visual, interaction-driven, hydration-related, or end-to-end, drive the **Playwright MCP** browser
-to reproduce the exact steps and capture a screenshot at the failure point. Prefer asserting on the
-accessibility snapshot (deterministic) and using the screenshot as human-visible evidence.
+on rendered output for the failing input. For anything visual, interaction-driven, hydration-related, or end-to-end,
+follow SKILL.md phase 4: a **Playwright CLI** test first, the Playwright MCP only when the CLI can't prove
+it. Prefer asserting on roles, names, and visible text (deterministic), and use a **marked** screenshot as
+the human-visible evidence (see `ui-verification.md`).

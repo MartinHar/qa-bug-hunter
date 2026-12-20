@@ -55,7 +55,7 @@ reason to re-ask, never a reason to abort the hunt.
 
 ## Suppressed under the read-only hook
 
-Writing the registry is a write outside `qa-bug-hunt/`, so when the optional read-only hook (`hooks/`)
+Writing the registry is a write outside `qa-bug-hunt/`, so when the optional read-only hook
 is enabled the registry **write** is suppressed (consistent with card-caching). Read-first still works.
 The hook is off by default.
 

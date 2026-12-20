@@ -87,9 +87,11 @@ How you update depends on how you added it:
   `/plugin install qa-bug-hunter@qa-bug-hunter` if it doesn't auto-update. Check the version with
   `claude plugin list`.
 - **Single session (method 2):** `git pull` in your clone — each launch uses whatever is on disk.
-- **Personal skills dir (method 3):** re-copy over the old one, then reload:
+- **Personal skills dir (method 3):** replace the old copy, then reload:
   ```bash
-  git -C qa-bug-hunter pull && cp -r qa-bug-hunter/skills/qa-bug-hunter ~/.claude/skills/qa-bug-hunter
+  git -C qa-bug-hunter pull
+  rm -rf ~/.claude/skills/qa-bug-hunter    # copying over an existing folder nests the new one inside it
+  cp -r qa-bug-hunter/skills/qa-bug-hunter ~/.claude/skills/qa-bug-hunter
   ```
   Then `/reload-plugins` in Claude Code, or restart it.
 - **Team repo (method 4):** pull the project's latest, then `/reload-plugins` or restart.
@@ -122,14 +124,20 @@ Anthropic's `claude-community` marketplace, that pipeline re-runs validation + s
    ```bash
    claude plugin validate ./
    ```
-4. **Sanity-check behavior** with the scenarios in [evals/](evals/README.md) (manual — they run in
-   interactive Claude Code sessions).
+4. **Sanity-check behavior** with the scenarios in [evals/](evals/README.md) (`evals/run.sh`
+   runs them headless and spends tokens).
 5. **Merge to `master` and push** (the push is the release):
    ```bash
    git checkout master && git merge --no-ff my-change && git branch -d my-change && git push origin master
    ```
 
-Design notes and implementation plans for past changes live under `docs/superpowers/`.
+6. **Refresh the plugin-directory branch.** `directory` is `master` minus the files the directory rejects
+   (scripts, the hook, evals, maintainer docs). Never edit it by hand; rebuild it after each release:
+   ```bash
+   git checkout directory && git rm -rqf . && git checkout master -- \
+     .claude-plugin skills commands agents README.md CHANGELOG.md LICENSE
+   git commit -m "Directory build from master" && git push origin directory && git checkout master
+   ```
 
 
 Created by **Martin Harutyunyan**.

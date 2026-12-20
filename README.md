@@ -14,9 +14,9 @@ and never blocks normal development, code-writing, or other tools. It contains:
   escalates to a **Playwright MCP** (a real interactive browser) **on its own** — you never have to ask
   for it. The MCP isn't loaded during non-UI hunts (so they carry no browser overhead); the first time
   one is needed the plugin sets it up itself (a one-time step), and after that it's used automatically.
-- **An optional read-only hook** (`hooks/`, **disabled by default**) — for dedicated hunt-only
+- **An optional read-only hook** (**disabled by default**, shipped in the GitHub repo) — for dedicated hunt-only
   sessions, hard-blocks writes outside `qa-bug-hunt/`. Off by default precisely so it never interferes
-  with normal development; see `hooks/README.md` before enabling.
+  with normal development; see [hooks/README.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md) before enabling.
 
 ## How it behaves (the rules)
 
@@ -55,7 +55,7 @@ bug-hunting request it stays out of the way — it won't trigger on, block, or c
 fixes, or other tools. While hunting, the repro tests it writes are its only output and they live
 inside `qa-bug-hunt/`; a report may *recommend* a fix in text, but applying fixes is out of scope. The
 "no code changes" guarantee is behavioral and scoped to the hunt; if you want it hard-enforced for
-dedicated hunt sessions, enable the optional hook (`hooks/README.md`) — it's off by default so it can't
+dedicated hunt sessions, enable the [optional hook](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md) — it's off by default so it can't
 interfere with normal development.
 
 ## Cross-service awareness (on demand)
@@ -70,12 +70,11 @@ continue without. It never guesses across the boundary and never requires a path
 - **Continue without** → anything depending on the unseen service is reported **Suspected**, not
   Confirmed, with an "unverified — needs <service>" note.
 
-Cards are plain markdown under `$QA_KNOWLEDGE_DIR` (default `~/.qa-bug-hunter/knowledge/services/`) —
+Cards are plain markdown under `$QA_KNOWLEDGE_DIR` (default `~/.qa-bug-hunter/knowledge/`) —
 which doubles as an **Obsidian vault** you can open directly (graph/backlinks/search) with no MCP or
 plugin, since it's just a folder of `.md`. Cards are treated as hints to verify, with a `refreshed:`
-date so staleness is visible. (Optional: point Claude at the vault via a filesystem Obsidian MCP —
-`claude mcp add obsidian -- npx @bitbonsai/mcpvault@latest <vault>` — only if you want Obsidian's own
-search; the filesystem path needs nothing.) See `references/cross-service.md`.
+date so staleness is visible. (Optional: point Claude at the vault via a filesystem Obsidian MCP, only if
+you want Obsidian's own search; the filesystem path needs nothing.) See `references/cross-service.md`.
 
 **It also learns across runs.** Each card carries a tool-maintained *hunt profile* — toolchain, map,
 risk hotspots, and a known-issues ledger — that the hunter writes at the end of a run and reads at the
@@ -128,7 +127,7 @@ What this plugin reads, writes, and runs — so there are no surprises:
 
 - **Read-only on your code.** During a hunt it never modifies application code, even if asked. The only
   files it writes in your project are repro tests and run artifacts under `qa-bug-hunt/` (always
-  gitignored). An optional, **off-by-default** hook can hard-enforce this (`hooks/`).
+  gitignored). An optional, **off-by-default** hook can hard-enforce this.
 - **Writes outside the workspace (home dir).** It keeps a small knowledge vault at `~/.qa-bug-hunter/`
   (override with `$QA_KNOWLEDGE_DIR`) — per-codebase cards and a resource registry of local paths you
   give it. It stores **paths and non-sensitive notes only, never secrets or data**. Delete the folder
@@ -141,9 +140,9 @@ What this plugin reads, writes, and runs — so there are no surprises:
 - **Nothing auto-runs on install.** There is no bundled `.mcp.json`, so enabling the plugin starts no
   background processes and no MCP. Browser tooling is pulled in **only during a UI bug hunt, only when
   needed**: the plugin runs the project's own tests and the repro tests it writes, and — when a UI bug
-  can't be proven with the Playwright CLI — it provisions the Playwright MCP itself via `npx`
-  (`claude mcp add playwright …`) and tells you. The optional Obsidian vault MCP
-  (`npx @bitbonsai/mcpvault`) is never auto-run. It always asks before anything that could change data
+  can't be proven with the Playwright CLI — it provisions the Playwright MCP itself,
+  following its official instructions, and tells you. The optional Obsidian vault MCP is never added for
+  you. It always asks before anything that could change data
   or hit a shared/non-local environment.
 
 ## Install
@@ -165,7 +164,7 @@ claude --plugin-dir ./qa-bug-hunter
 
 > This is the way to install today — the plugin isn't in Anthropic's `claude-community` marketplace
 > yet. For other methods (personal skills dir, sharing with a team) and the maintainer release flow,
-> see [INSTALL.md](INSTALL.md). Validate the manifest after edits with `claude plugin validate ./` from
+> see [INSTALL.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md). Validate the manifest after edits with `claude plugin validate ./` from
 > the repo root.
 
 ## The browser (only for UI bugs) — handled for you
@@ -177,14 +176,8 @@ exploration, or watching an unknown failure to form the repro. **The plugin make
 you never have to ask it to use the MCP.**
 
 The MCP isn't loaded during non-UI hunts (zero browser overhead). The first time a hunt actually needs
-it, the plugin runs the setup itself:
-
-```bash
-claude mcp add playwright -- npx @playwright/mcp@latest --caps=storage
-```
-
-It self-installs via `npx` (if the browser binary is missing it runs `npx playwright install
-chromium`). Adding an MCP connects after a reload, so that first time you'll do one `/reload-plugins`
+it, the plugin sets it up itself, following the
+[Playwright MCP's official instructions](https://github.com/microsoft/playwright-mcp), at user scope so every project can use it. Adding an MCP connects after a reload, so that first time you'll do one `/reload-plugins`
 or restart — a **one-time step per machine**. After that the browser stays connected and the plugin
 escalates to it automatically, no setup and no prompts. (For a team, add `-s project` or drop the
 equivalent into the project's `.mcp.json`.)
@@ -196,7 +189,7 @@ You don't hand Claude any credentials. Sessions and any auth files live in `qa-b
 
 - **Interactive:** Claude opens the login page, **you log in by hand**, the session persists.
 - **Repeatable / CI:** capture the session once to `qa-bug-hunt/.auth/state.json` (via the MCP's
-  storage tool or `scripts/save-auth-state.mjs`), then run the MCP with
+  storage tool or `npx playwright open --save-storage=…`), then run the MCP with
   `--isolated --storage-state=./qa-bug-hunt/.auth/state.json`.
 - **APIs / token SPAs:** keep the token in an env var (or a sensitive setting); seed
   token-in-localStorage apps with the MCP's `--init-script`.
@@ -256,13 +249,12 @@ Claude: [reads utils/, runs the type-checker + existing tests, flags a suspiciou
 
 `evals/` holds small scenarios (a planted bug it should catch, correct code it should *not* flag, a
 "never fix" check, and an inertness check that a pure fix request bypasses the skill entirely) with
-rubrics, so you can confirm the skill still behaves after you edit it. See `evals/README.md`.
+rubrics, so you can confirm the skill still behaves after you edit it. See [evals/README.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/evals/README.md).
 
 ## Recommended companions
 
-For real-time diagnostics while hunting, install the official LSP plugins (binaries installed
-separately): `pyright-lsp` (`pip install pyright`) and `typescript-lsp`
-(`npm i -g typescript-language-server typescript`). They make step 2 of the token strategy cheaper and
+For real-time diagnostics while hunting, install the official LSP plugins, `pyright-lsp` and
+`typescript-lsp`, following each one's own setup instructions. They make step 2 of the token strategy cheaper and
 sharper.
 
 ## Customizing
@@ -274,15 +266,17 @@ sharper.
   encode your domain's invariants (money/rounding, idempotency).
 - The browser is read-only-safe and optional; tune its flags when you enable it (isolated vs.
   persistent, viewport, proxy) — see `references/auth-and-sessions.md`.
-- Hard read-only enforcement is **optional and off by default** (`hooks/`), so the plugin never blocks
+- Hard read-only enforcement is **optional and off by default**, so the plugin never blocks
   normal development. The skill is read-only by behavior while hunting; enable the hook only for
-  dedicated hunt sessions — see `hooks/README.md`.
+  dedicated hunt sessions — see [hooks/README.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md).
 
 ## Layout
 
+The full GitHub repo. The plugin-directory version leaves out `hooks/`, `evals/`, and `scripts/`.
+
 ```
 qa-bug-hunter/
-├── .claude-plugin/plugin.json     # manifest
+├── .claude-plugin/                # manifests + icon.png
 ├── commands/hunt.md               # /qa-bug-hunter:hunt — deterministic entry point
 ├── agents/partition-scanner.md    # subagent type for whole-codebase deep scans
 ├── hooks/                         # OPTIONAL read-only guard — OFF by default
@@ -294,9 +288,11 @@ qa-bug-hunter/
 │   ├── references/                # loaded on demand
 │   │   ├── intake-and-confirmation.md
 │   │   ├── scope-and-tokens.md
+│   │   ├── remote-targets.md
 │   │   ├── whole-codebase-hunt.md
 │   │   ├── cross-service.md
 │   │   ├── knowledge-base.md
+│   │   ├── resource-memory.md
 │   │   ├── backend-bug-patterns.md
 │   │   ├── frontend-bug-patterns.md
 │   │   ├── security-bug-patterns.md
@@ -306,8 +302,7 @@ qa-bug-hunter/
 │   │   ├── auth-and-sessions.md
 │   │   ├── ui-verification.md
 │   │   └── bug-report-format.md
-│   ├── templates/service-card.md  # per-service knowledge card
-│   └── scripts/save-auth-state.mjs
+│   └── templates/service-card.md  # per-service knowledge card
 ├── evals/                         # scenarios + rubrics to test the skill
 ├── scripts/bump-version.sh        # maintainer: bump the version everywhere, in sync
 ├── CHANGELOG.md
