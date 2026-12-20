@@ -3,7 +3,7 @@
 What changed in each version, newest first. In a version such as 1.12.0, the last number changes for fixes, the middle one
 for new features, and the first one for changes that could break how you use it.
 
-## Unreleased
+## 1.15.0 — 2026-12-20
 
 - **In-depth security is now a separate check** that runs only when you ask for it, in a helper of its own and after the
   normal report is saved. Claude's safeguards sometimes pause security work, and this keeps your other results. Every
