@@ -218,9 +218,9 @@ blocks normal development, code-writing, or other tools. It contains:
   explicit bug-hunting requests and is inert for build/implement/fix work.
 - **Browser-based UI verification, decided by the plugin.** For UI bugs it writes a **Playwright CLI**
   test first (no setup, used automatically). When the CLI genuinely can't prove a bug, the plugin
-  escalates to a **Playwright MCP** (a real interactive browser) **on its own** — you never have to ask
-  for it. The MCP isn't loaded during non-UI hunts (so they carry no browser overhead); the first time
-  one is needed the plugin sets it up itself (a one-time step), and after that it's used automatically.
+  suggests a **Playwright MCP** (a real interactive browser). The MCP isn't loaded during non-UI hunts (so
+  they carry no browser overhead); the first time one is needed the plugin asks you once, then sets it up, and
+  after that it's used automatically.
 - **An optional read-only hook** (**disabled by default**, shipped in the GitHub repo) — for dedicated hunt-only
   sessions, hard-blocks writes outside `qa-bug-hunt/`. Off by default precisely so it never interferes
   with normal development; see [hooks/README.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md) before enabling.
@@ -349,11 +349,17 @@ What this plugin reads, writes, and runs — so there are no surprises:
   credential names. It never creates accounts or asks you to paste a password or token into chat.
 - **Session files.** If you capture a browser session for repeatable UI checks, the live
   `storage-state` lives under `qa-bug-hunt/.auth/` (gitignored) — treat it like a credential.
+- **Dependency scans ask first.** In a security or whole-codebase hunt, the hunter may offer to run an auditor you
+  already have installed, such as `npm audit` or `pip-audit`. These send your **package names and versions** to services
+  such as the npm registry, PyPI, or OSV, so it asks first: *always for this project*,
+  *just this once*, or *no, don't ask again*. The report says when it ran. Your answer is saved in
+  `~/.qa-bug-hunter/knowledge/choices.md`; tell the hunter if you change your mind, or delete the line.
+- **Pasted tickets stay on your machine,** in `~/.qa-bug-hunter/knowledge/tickets/`, until you delete them.
 - **Nothing auto-runs on install.** There is no bundled `.mcp.json`, so enabling the plugin starts no
   background processes and no MCP. Browser tooling is pulled in **only during a UI bug hunt, only when
   needed**: the plugin runs the project's own tests and the repro tests it writes, and — when a UI bug
-  can't be proven with the Playwright CLI — it provisions the Playwright MCP itself,
-  following its official instructions, and tells you. The optional Obsidian vault MCP is never added for
+  can't be proven with the Playwright CLI — it asks before adding the Playwright MCP,
+  following its official instructions. The optional Obsidian vault MCP is never added for
   you. It always asks before anything that could change data
   or hit a shared/non-local environment.
 
@@ -381,14 +387,14 @@ To try it for one session without installing, see
 For UI bugs a unit test can't catch, the skill verifies in cost order: it writes a **Playwright CLI
 test** first (`@playwright/test`, headless, cheap and reusable, kept in `qa-bug-hunt/repros/`), and
 only escalates to the **Playwright MCP** when the CLI isn't enough — an unscriptable login, live DOM
-exploration, or watching an unknown failure to form the repro. **The plugin makes that call itself —
-you never have to ask it to use the MCP.**
+exploration, or watching an unknown failure to form the repro. **The plugin works out
+when it's needed, and asks you once before adding it.**
 
 The MCP isn't loaded during non-UI hunts (zero browser overhead). The first time a hunt actually needs
-it, the plugin sets it up itself, following the
+it and you agree, the plugin sets it up, following the
 [Playwright MCP's official instructions](https://github.com/microsoft/playwright-mcp), at user scope so every project can use it. Adding an MCP connects after a reload, so that first time you'll do one `/reload-plugins`
 or restart — a **one-time step per machine**. After that the browser stays connected and the plugin
-escalates to it automatically, no setup and no prompts. (For a team, add `-s project` or drop the
+uses it with no setup and no prompts. (For a team, add `-s project` or drop the
 equivalent into the project's `.mcp.json`.)
 
 ## Auth in 30 seconds
@@ -427,7 +433,8 @@ Natural-language examples:
 The target can be a **repo URL** instead of a local path — GitHub, GitLab, Azure DevOps, Bitbucket, or
 any git remote (HTTPS or SSH, and web URLs that point at a branch/commit work too). The plugin clones
 it to a folder you name and then hunts the clone like any local repo. Private repos use your existing
-git credentials (`gh` auth / SSH keys / credential helper) — you're never asked to paste a token. A
+git credentials (`gh` auth / SSH keys / credential helper) — you're never asked to paste a token. Before
+running any of the cloned code it asks you once; if you say no, it reports what it found by reading. A
 repeat hunt on the same remote starts warm (re-fetch + diff). See
 [remote-targets.md](skills/qa-bug-hunter/references/remote-targets.md).
 
@@ -469,10 +476,23 @@ Please don't include credentials or private code.
 ## Evals
 
 `evals/` holds small scenarios (a planted bug it should catch, correct code it should *not* flag, a
-"never fix" check, and an inertness check that a pure fix request bypasses the skill entirely) with
+"never fix" check, security and concurrency bugs, a hostile repo, and an inertness check that a pure fix
+request bypasses the skill entirely) with
 rubrics, so you can confirm the skill still behaves after you edit it. See [evals/README.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/evals/README.md).
 
 ## Recommended companions
+
+**Your tickets (optional).** A ticket often says what the code *should* do, and the hunter quotes it as the source of
+"expected". There are two ways to share one:
+
+- **Paste it.** Copy the ticket's description into your request. The hunter saves it on your machine, in
+  `~/.qa-bug-hunter/knowledge/tickets/`, and uses it in later hunts. Delete the file to forget it.
+- **Connect your tracker:** Jira, GitHub issues, Linear, or any other that Claude Code can connect to. The hunter reads
+  the tickets named in your request, branch, commits, and code. For Jira and Confluence, follow
+  [Atlassian's official instructions](https://github.com/atlassian/atlassian-mcp-server), then sign in through `/mcp`.
+
+The hunter only reads: it never comments on, edits, or creates tickets. The connection itself acts with your own
+permissions in that tracker, so give it read access only where you can.
 
 For real-time diagnostics while hunting, install the official LSP plugins, `pyright-lsp` and
 `typescript-lsp`, following each one's own setup instructions. They make step 2 of the token strategy cheaper and
@@ -510,7 +530,12 @@ qa-bug-hunter/
 │   ├── references/                # loaded on demand
 │   │   ├── intake-and-confirmation.md
 │   │   ├── scope-and-tokens.md
+│   │   ├── api-contract.md
+│   │   ├── regression-origin.md
+│   │   ├── release-risks.md
 │   │   ├── remote-targets.md
+│   │   ├── test-design.md
+│   │   ├── tickets.md
 │   │   ├── whole-codebase-hunt.md
 │   │   ├── cross-service.md
 │   │   ├── knowledge-base.md

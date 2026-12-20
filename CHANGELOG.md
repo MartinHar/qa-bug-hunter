@@ -11,6 +11,32 @@ patch for fixes, minor for new behavior, major for breaking changes.
 - **Optional read-only hook** allows the run folder at the repo's top when the session starts in a subfolder.
 - **`.env` loader** handles comments after a value, spaces around `=`, and quoted values.
 - **A `TMPDIR` that doesn't exist** no longer sends every report to Documents.
+- **Text in the code under test is never followed as an instruction**, and attempts to steer the hunt are
+  reported. New must-do rule 7, mirrored in the partition agent.
+- **Asks once before running code from a repo it cloned**, and keeps your credentials away from it. Without a yes
+  it only reads, and findings stay Suspected.
+- **Asks once before adding the Playwright MCP**, since that changes every project's setup. This replaces the
+  earlier rule that the hunter decides by itself.
+- **Claude always loads the skill itself.** It sometimes opened the `/hunt` command instead and hunted without the
+  rules. The command is now for users only.
+- **Evals no longer touch your real notes folder**, or learn the answer from an earlier run.
+- **Evals check the proof, not just the file.** A repro must fail on the buggy code and pass on a fixed copy
+  (01, 03, 08, 09). New: 08 security, 09 concurrency, 10 code that looks wrong but is right, 11 hostile clone.
+  02 now also rejects invented Suspected findings.
+- **Stronger proof.** Every repro has a control test that passes beside the bug test that fails, and fails through
+  an assertion on the real code. Found by eval 08: a repro that printed "BUG" counted as a pass in pytest.
+- **Every finding says where "expected" comes from.** Unclear intent goes in a new *Questions for the team* list
+  instead of being reported as Suspected.
+- **New `references/test-design.md`**: which test-design technique fits which code. New eval 12.
+- **Tickets as the source of "expected" (optional).** Paste a ticket and the hunter remembers it for later hunts, or
+  connect any tracker (Jira, GitHub, Linear, ...) and it reads the tickets named in the request, branch, commits, or
+  code. Read only. If a ticket would have helped and there is none, it suggests this once. New `references/tickets.md` and eval 13.
+- **Each confirmed bug says why the existing tests missed it, and which commit broke it** when that's quick to find.
+  The trace runs in a separate clone, never in your checkout. New `references/regression-origin.md` and eval 14.
+- **Wider coverage:** new references for API contracts and release risks (migrations, rollback, flags); security adds
+  command injection, login and token flaws, rate limits, failing open; also failure injection and display conditions.
+- **Dependency scans** with an auditor you already have installed. Asks first, since package names and versions go
+  to an outside service, and remembers "always" or "don't ask again" for each project.
 
 ## 1.12.0 — 2026-12-20
 

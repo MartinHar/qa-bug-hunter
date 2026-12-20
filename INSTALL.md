@@ -70,7 +70,7 @@ browser/auth setup are in [README.md](README.md).
 ### Optional pieces (off by default)
 
 - **Browser for UI bugs** — the skill writes a Playwright CLI test first and, when that isn't enough,
-  pulls in the Playwright MCP **itself** (you don't enable it). The first time, it runs the setup and
+  asks before adding the Playwright MCP. The first time, say yes, it runs the setup, and
   you do one `/reload-plugins` to connect it; after that it's automatic.
 - **Hard read-only enforcement** — for dedicated hunt-only sessions, see [hooks/README.md](hooks/README.md).
 - **Resource registry** — hand it a path to your data models / shared repos once and it remembers it

@@ -75,6 +75,56 @@ grep → how to confirm.
 - Confirm: mostly by inspection; a targeted test can demonstrate the property (e.g. two equal
   plaintext blocks → equal ciphertext blocks under ECB).
 
+## Command injection
+- Failure: user input reaches a shell and runs as part of the command.
+- Inspect: `shell=True`, `os.system`, `exec(`/`execSync(` with a built string, backticks, template strings in commands;
+  also a value starting with `-` read as an option.
+- Confirm: stub the process call and assert the input arrives as **one argument**, using a harmless value such as
+  `a; echo x`. Don't run an injected command.
+
+## Login, sessions & tokens
+- Failure: a JWT accepted unsigned, with the wrong algorithm, or after it expired; a session that survives logout or a
+  password change; a reset link that works twice or never expires; different errors for "no such user" and "wrong
+  password".
+- Inspect: `verify=False`, `decode` without `verify`, missing `exp`/`aud` checks, session id not renewed at login.
+- Confirm: make a token in the test with a test key (expired, unsigned) and assert it's refused.
+
+## Rate limits & abuse
+- Failure: login, one-time codes, password reset, or an expensive endpoint can be called without limit; a limit that
+  trusts a header the caller sets (`X-Forwarded-For`).
+- Confirm: a few calls just over the documented limit, against local only. Never flood anything. With no limit
+  documented, it's a *Question for the team*.
+
+## Failing open
+- Failure: when a check throws or times out, the code carries on as if it passed.
+- Inspect: `except: return True`, empty `catch` around a permission, signature, or payment check.
+- Confirm: stub the check to throw and assert that access is refused.
+
+## Vulnerable dependencies
+Run this only when security or the whole codebase is in scope, and a lockfile exists.
+- Use the auditor for the project's package manager **if it's already installed**: `npm audit --package-lock-only`,
+  `pnpm audit`, `pip-audit`, `govulncheck`, `cargo audit`, `osv-scanner`. Never install one, and never run its `fix`.
+- **Check for a saved answer first**, with `R` set to the project:
+  ```bash
+  R="/abs/path/repo"; V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"; A=""   # A=always or A=never to save an answer
+  ID="$(git -C "$R" remote get-url origin 2>/dev/null | sed 's#//[^/@]*@#//#')"; ID="${ID:-$R}"; C="$V/choices.md"; mkdir -p "$V"; touch "$C"
+  if [ -n "$A" ]; then grep -vF "| $ID | dependency-scan |" "$C" > "$C.new"; echo "| $ID | dependency-scan | $A | $(date +%Y-%m-%d) |" >> "$C.new"; mv "$C.new" "$C"; fi
+  grep -F "| $ID | dependency-scan |" "$C" || echo "dependency-scan: no saved answer, ask"
+  ```
+  - `always`: run it without asking.
+  - `never`: skip it without asking, and list it under *Not tested* ("dependencies: you chose not to scan").
+  - **No saved answer:** ask, together with anything else you need, naming the real tool and service:
+    > May I check your dependencies for known vulnerabilities with `npm audit`? It sends your package names and versions
+    > to the npm registry. (a) yes, always for this project   (b) just this once   (c) no, don't ask again
+- **Save only a clear (a) or (c)**, by running the command again with `A=always` or `A=never`. A plain "yes" or "no"
+  counts for this hunt only. If nobody can answer, skip the scan and save nothing.
+- **What the user says now wins.** If they ask for a dependency check in the request, that's a yes for this hunt, even
+  over a saved `never`. If they say they changed their mind, save the new answer.
+- When it ran, say so in *Tested*: "dependencies (npm audit)".
+- In a repo cloned from a URL, only use one that reads the lockfile without installing or building.
+- Report in the *Vulnerable dependencies* table, and check whether the code really uses the affected part. A long list
+  of unreachable advisories is noise.
+
 ## Confirmation & severity notes
 - Some classes (committed secret, ECB, unsafe deserializer call) are **Confirmed by inspection** —
   the defect is the artifact itself, not a behavior; cite the exact location as evidence.

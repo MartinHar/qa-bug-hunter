@@ -20,10 +20,11 @@ This is deterministic, reusable, cheap, and doubles as a regression test.
 ## MCP only when the CLI isn't enough
 
 Escalate to the Playwright MCP for what the CLI can't do blind: a login you can't script, live DOM
-exploration, or watching an unknown failure to form the repro. **You decide this and act on it — don't
-ask the user whether to use the MCP.** The MCP is **off by default**, so it usually isn't connected the
-first time you need it. When that happens, **provision it yourself**,
-following its official instructions (https://github.com/microsoft/playwright-mcp). Two settings matter:
+exploration, or watching an unknown failure to form the repro. If it's connected, use it without asking. It is
+**off by default**, so it usually isn't connected the first time you need it. When that happens, **ask the
+user once before adding it** (wording in SKILL.md phase 4), because it changes their setup for every project.
+If they say no, or nobody can answer, don't add it: the finding stays Suspected. On a yes, follow
+its official instructions (https://github.com/microsoft/playwright-mcp). Two settings matter:
 
 - add it at **user scope** — the default scope covers only the current project, so setup would repeat in
   every repo;
@@ -31,7 +32,7 @@ following its official instructions (https://github.com/microsoft/playwright-mcp
 
 Then tell the user you've added the browser and that it connects after a reload (`/reload-plugins` or
 restart), and continue once it's live. This is a **one-time setup per machine** — after the first time
-the MCP stays connected, and later hunts escalate to it automatically with no setup and no questions.
+the MCP stays connected, and later hunts use it with no setup and no questions.
 (For a team, add the equivalent to the project's `.mcp.json` with `-s project`.) When you've reproduced
 it interactively, codify it back into a CLI test where feasible. Either way evidence goes under
 **`qa-bug-hunt/evidence/`**.

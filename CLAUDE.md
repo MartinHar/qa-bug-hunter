@@ -58,14 +58,15 @@ The plugin has six parts, layered by how the runtime loads them:
 3. **References** (`skills/qa-bug-hunter/references/*.md`) — loaded on demand from SKILL.md, not all
    at once; this is the token strategy. SKILL.md stays short and points to a reference for each phase
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
-   `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `repro-execution`,
+   `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `test-design`, `tickets`, `regression-origin`, `api-contract`, `release-risks`, `repro-execution`,
    `concurrency-confirmation`, `remote-targets`, `resource-memory`, `auth-and-sessions`, `credentials`,
    `ui-verification`, `terminal-evidence`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
    reference and link it from SKILL.md rather than growing SKILL.md.
 
 4. **Command** (`commands/hunt.md`) — `/qa-bug-hunter:hunt [target]`, a deterministic entry point
    that invokes the skill and treats its argument as the scope answer. It adds no behavior of its
-   own — keep it a thin pointer to the skill so the two never drift.
+   own — keep it a thin pointer to the skill so the two never drift. `disable-model-invocation` keeps Claude from
+   opening the command by itself instead of the skill.
 
 5. **Agent** (`agents/partition-scanner.md`) — the subagent type the whole-codebase pipeline's
    deep-scan step prefers (see `references/whole-codebase-hunt.md` step 4). Its system prompt bakes
@@ -84,8 +85,8 @@ The plugin has six parts, layered by how the runtime loads them:
   per-service "cards" as markdown under `$QA_KNOWLEDGE_DIR` (default `~/.qa-bug-hunter/knowledge/`,
   also usable as an Obsidian vault). `templates/service-card.md` is the card template. This lets a
   repeat hunt start "warm." None of this lives in this repo at rest.
-- **Browser verification** is an *optional* Playwright MCP, off by default, enabled on demand
-  (user scope, storage capability) only when a UI bug can't
+- **Browser verification** is an *optional* Playwright MCP, off by default, added on demand after
+  asking the user once (user scope, storage capability) only when a UI bug can't
   be confirmed at the unit level. `playwright open --save-storage` captures a session
   for repeatable runs. The skill ships no scripts: the plugin directory rejects them, so helpers are
   described in prose and written during the hunt.

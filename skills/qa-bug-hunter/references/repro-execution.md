@@ -18,6 +18,19 @@ code. **Deliver it failing (red); never edit the source to make it green** — t
 changing code outside `qa-bug-hunt/` is a read-only violation, not a result. Show it to the user before
 running it, and capture its output verbatim — that output is the evidence.
 
+Include a **control** in the same file: a nearby valid case that passes. Fail through an assertion, never by
+printing or returning a value, and call the real code (the skeleton is in SKILL.md phase 3). With no test
+framework in the project, use the language's built-in one, or a program that exits non-zero when the assertion fails.
+
+**Let the repro take its target from outside**, so the same file can run against an older version later
+(`regression-origin.md`): read the folder from `QA_TARGET`, with the real path as the default. Put `control` and `bug` in
+the test names.
+
+```python
+import os, sys
+sys.path.insert(0, os.environ.get("QA_TARGET", "/abs/path/to/repo"))
+```
+
 ## 3. Where the repro lives — decide by one property
 
 The deciding question is **not the language name** but: *does a test in this project run as a

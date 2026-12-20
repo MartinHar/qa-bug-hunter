@@ -77,6 +77,7 @@ logging in by hand in the browser, is fine too.
   request headers. Catch database connection errors and print only their type, since the message can
   include the full connection string.
 - **Subagents** get the file's path and the names, under the same rules.
+- **A repo cloned from a URL** gets no credentials unless the user agrees for that repo (`remote-targets.md`).
 
 ## Where each kind goes
 

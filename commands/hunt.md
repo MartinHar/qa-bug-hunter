@@ -1,10 +1,11 @@
 ---
 description: Start a QA bug hunt — find, reproduce, and confirm bugs (read-only, never fixes)
 argument-hint: "[target and/or scope — e.g. src/auth, a branch, a commit, 'recent changes', 'whole codebase', or a repo URL]"
+disable-model-invocation: true
 ---
 
-The user has explicitly started a QA bug hunt. Invoke the `qa-bug-hunter` skill now and follow its
-methodology exactly — this command is a deterministic entry point to that skill, nothing more.
+The user has explicitly started a QA bug hunt. **Your first action is to invoke the `qa-bug-hunter` skill**; this
+page doesn't contain its rules, so don't start without it. Follow its methodology exactly — this command is a deterministic entry point to that skill, nothing more.
 
 Target/scope given as arguments: `$ARGUMENTS`
 

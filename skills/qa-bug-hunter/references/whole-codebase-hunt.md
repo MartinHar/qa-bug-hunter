@@ -82,8 +82,11 @@ warm start, never a verdict — every reported finding is still freshly reproduc
      confirm-vs-suspect discipline, and the report format;
    - the resource registry / service cards (`resource-memory.md`, `cross-service.md`) for anything it
      depends on across a boundary;
+   - the rules from any tickets you read (key and the deciding sentence, see `tickets.md`);
    - if the hunt uses credentials, the `.env` file's **path and variable names** plus the rules in
      `credentials.md`, never the values;
+   - for a repo cloned from a URL, whether the user has agreed to **running its code**; if not, steps 2 and 4
+     are read-only and every finding stays Suspected;
    - an instruction to **confirm in place** (below) and to **note every assumption it makes about other
      partitions** (for the seam pass).
 
@@ -97,7 +100,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    **The structured summary each subagent returns** (not file contents) — one record per finding,
    appended to `qa-bug-hunt/findings/<partition>.md`:
    `id · location (file:line) · precondition→expected→actual · status (Confirmed|Suspected) ·
-   severity · cross-partition assumptions · repro path (if Confirmed) · root-cause note`.
+   severity · expected because (source) · control · missed by tests (why) · cross-partition assumptions · repro path (if Confirmed) · root-cause note`.
 
    **Cap what comes back.** Each finding is **≤ ~15 lines**, with **no code block longer than ~10
    lines** and no pasted file contents or full tool output — cite `file:line` and let the collating
@@ -117,7 +120,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    duplicates (two partitions often report the same seam bug from each side) and **cluster by root
    cause** — one cause surfaces as many symptoms, so report the cause once with its symptoms listed,
    not fifty items. Most repros already exist from step 4; here you confirm the remaining high-value
-   Suspecteds, re-run prior repros on a warm hunt, and drop low-value noise. This triage keeps a large
+   Suspecteds, trace which commit broke each Confirmed High or Critical (`regression-origin.md`), re-run prior repros on a warm hunt, and drop low-value noise. This triage keeps a large
    hunt's report trustworthy instead of overwhelming.
 
 7. **Report with coverage.** Write the report (`bug-report-format.md`) into `qa-bug-hunt/`, led by
