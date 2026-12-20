@@ -19,7 +19,7 @@ description: >-
 >
 > 0. **Create the run folder first, and never in a temp folder.** Everything you produce goes in one
 >    `qa-bug-hunt/` folder in the user's root folder, or in Documents if there is no usable root. Use the
->    command in *The working folder* below, which also prints the locations saved on earlier hunts, and give the user the full path of the report at the end.
+>    commands in *The working folder* below, and give the user the full path of the report at the end.
 > 1. **Never edit the project's files.** In the project, write only under `qa-bug-hunt/`. If the user said "find the bug
 >    **and fix it**", do the hunt, put the fix in the report as a recommendation, and tell them: *"I
 >    confirmed and reported the bug. Applying the fix is out of scope for a hunt, so your code is
@@ -34,7 +34,7 @@ description: >-
 >    ## Tested / not tested
 >    - Tested: <a few words per area, and how: unit test, live API, browser>
 >    - Not tested: <a few words per area, and why: no token, out of scope, not reached>
->    - Tickets: <key: read with <tool> | saved copy | not read, tools checked: ...>   (only if the setup command named any)
+>    - Tickets: <key: read with <tool> | saved copy | not read, tools checked: ...>   (only if the setup step named any)
 >    ```
 >
 >    **Finding no bugs is a good result. Never stretch to find one.** It's a bug only if someone using or
@@ -132,50 +132,50 @@ whether they want a hunt, ask, or default to *not* applying this skill.
 
 ## The working folder
 
-Everything the run produces lives in one `qa-bug-hunt/` folder. **First thing, every run**, find or create
-it with this command. Set `S` to the folder the session was started in, or to the target's folder if that's elsewhere:
+Everything the run produces lives in one `qa-bug-hunt/` folder. **First thing, every run**, run these three short
+commands exactly as written; only the paths in the first line of 1 and 3 change. `S` is the folder the session was
+started in, or the target's folder if that's elsewhere. `T` is the file or folder being hunted.
 
 ```bash
-S="/abs/path/where/the/session/started"; T="/abs/path/to/the/file/or/folder/being/hunted"
-S="$(cd "$S" && pwd -P)"; ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/null || echo "$S")"
-[ "$ROOT" = "$HOME" ] && ROOT="$S"
-# Not a usable root: the home folder itself, "/", any temp folder, or a folder that can't be written to.
-TMP_REAL="$(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P || echo /tmp)"
-case "$ROOT/" in "$HOME/"|//|"$TMP_REAL"/*|/tmp/*|/private/tmp/*|/var/tmp/*|/private/var/tmp/*|/var/folders/*|/private/var/folders/*) ROOT="$HOME/Documents";; esac
-[ -w "$ROOT" ] || ROOT="$HOME/Documents"
-H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
-V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"; echo "== Saved locations"; cat "$V/resources.md" 2>/dev/null
+# 1. The run folder: the repo's top, or Documents when there is no usable folder
+S="/abs/path/where/the/session/started"
+ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/null || (cd "$S" && pwd -P))"; [ "$ROOT" = "$HOME" ] && ROOT="$S"
+case "$ROOT/" in "$HOME/"|//|/tmp/*|/private/tmp/*|/var/tmp/*|/var/folders/*|/private/var/*) ROOT="$HOME/Documents";; esac
+[ -w "$ROOT" ] || ROOT="$HOME/Documents"; H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
+echo "== Run folder: $H"
+```
+```bash
+# 2. What the user already told you
+V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"; echo "== Memory folder: $V"; cat "$V/resources.md" 2>/dev/null
 cut -d'|' -f4 "$V/resources.md" 2>/dev/null | sed '1,2d;s/^ *//;s/ *$//' | while IFS= read -r p; do [ -z "$p" ] || [ -e "$p" ] || echo "MISSING: $p"; done
-echo "== Saved tickets (in $V/tickets)"; ls "$V/tickets" 2>/dev/null
-TD="$T"; [ -d "$TD" ] || TD="$(dirname "$T")"
-KEYS="$( { grep -rIhoE --exclude='.*' --exclude-dir={.git,node_modules,.venv,venv,dist,build,qa-bug-hunt} '\b[A-Z][A-Z0-9]{1,9}-[0-9]+\b' "$T"
-  { git -C "$TD" branch --show-current; git -C "$TD" log -20 --format=%s -- "$T"; } | grep -oE '\b[A-Z][A-Z0-9]{1,9}-[0-9]+\b|#[0-9]+\b'; } 2>/dev/null |
-  grep -vE '^(UTF|SHA|ISO|CVE|CWE|RFC|MD|AES|RSA|BASE|GB|HTTP|TLS|X)-' | sort | uniq -c | sort -rn | awk 'NR<=5{print $2}' | xargs)"
-[ -z "$KEYS" ] || echo "== TICKETS: $KEYS -> read each one NOW with a tracker tool, before the code"
-echo "== Credentials: only from a credentials-file above; else ask the user"
-echo "== Memory folder: $V"
+echo "== Saved tickets:"; ls "$V/tickets" 2>/dev/null; echo "== Credentials: only from a credentials-file above; else ask the user"
+```
+```bash
+# 3. Tickets named in the code, and the size
+T="/abs/path/to/the/file/or/folder/being/hunted"; V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"; D="$T"; [ -d "$D" ] || D="$(dirname "$T")"
+{ grep -rIhoE --exclude='.*' --exclude-dir={.git,node_modules,.venv,venv,dist,build,qa-bug-hunt} '\b[A-Z][A-Z0-9]{1,9}-[0-9]+\b' "$T"
+  { git -C "$D" branch --show-current; git -C "$D" log -20 --format=%s -- "$T"; } | grep -oE '\b[A-Z][A-Z0-9]{1,9}-[0-9]+\b|#[0-9]+\b'; } 2>/dev/null |
+  grep -vE '^(UTF|SHA|ISO|CVE|CWE|RFC|MD|AES|RSA|BASE|GB|HTTP|TLS|X)-' | sort | uniq -c | sort -rn | awk 'NR<=5{print $2}' |
+  while read -r k; do [ -f "$V/tickets/$k.md" ] && echo "== TICKET $k: SAVED, read $V/tickets/$k.md" || echo "== TICKET $k: read it NOW with a tracker tool"; done
 N="$(grep -rIc '' --exclude-dir={.git,node_modules,.venv,venv,vendor,dist,build,qa-bug-hunt} --include='*.'{py,js,ts,jsx,tsx,vue,go,rb,php,java,kt,cs,rs,swift,dart,cpp} "$T" /dev/null 2>/dev/null | awk -F: '{n+=$NF} END{print n+0}')"
 [ "$N" -le 3000 ] || echo "== LARGE: $N lines"
-echo "== Run folder"; echo "$H"
 ```
 
-**Copy it exactly: don't shorten or rewrite it. Then read what it prints.** It lists the locations the user has already given
-you, so don't ask for those again, and marks the ones that have gone missing. **If it prints TICKETS, reading them is
-your next action, before you open the code:**
-1. A saved copy is listed: read that file.
+**Don't shorten or rewrite them, and read what they print.** The second lists the locations the user has already given
+you, so don't ask for those again, and marks the ones that have gone missing. **If the third prints TICKET, reading it
+is your next action, before you open the code:**
+1. It says SAVED: read that file.
 2. Otherwise **look through your own tools** for a tracker (names containing `jira`, `atlassian`, `linear`, `issue`;
    search for deferred ones) and call it with the key. For `#123`, `gh issue view 123`. A ticket isn't "not accessible"
    until a tool has failed or you've checked that there is none.
 3. No way to read it: a value only the ticket explains is a question, not a bug. End your final message with: *"I could
    not read `<key>`. Optional: paste it here and I'll remember it."*
 
-- Inside a git repo it's the repo's top folder; in a folder holding several repos, that folder. **The command decides,
-  not you:** use the folder it prints, even under a path like `.cache`.
-- **No usable root** (the home folder itself, a temp folder, or a folder you can't write to):
-  `~/Documents/qa-bug-hunt/`, created if missing. Tell the user that's where it went.
+- **Use the run folder the first command prints,** even under a path like `.cache`. The command decides, not you.
+- If that's in `~/Documents`, tell the user.
 - In Documents, keep saved login sessions in `~/.qa-bug-hunter/.auth/`, since Documents often syncs to the cloud.
 
-Wherever these instructions say `qa-bug-hunt/`, they mean the run folder this command printed.
+Wherever these instructions say `qa-bug-hunt/`, they mean that run folder.
 
 Its `.gitignore` containing `*` keeps the **entire folder** out of git, so it must exist **before** any other file
 there. If `qa-bug-hunt/` is already git-tracked, the ignore won't apply: tell the user and recommend
@@ -208,7 +208,7 @@ plain and minimal (`references/intake-and-confirmation.md` has examples).
   uncommitted work, or the last few commits) · (d) the whole codebase *(slowest, most token-heavy)*.
   If the request already names a commit, branch, "my changes," or a specific file/folder, take that as the
   scope and skip the question. Resolve each scope, and keep token use low, per `references/scope-and-tokens.md`.
-  **Whole codebase, and the setup command printed LARGE:** read `references/whole-codebase-hunt.md` next and follow
+  **Whole codebase, and the setup step printed LARGE:** read `references/whole-codebase-hunt.md` next and follow
   it, splitting the work between scanners, even if it's just over the limit. Don't read it all in one pass.
 - **Ask anything else only when a real ambiguity would change what you do**, and you can't resolve it by
   reading the code. Default to proceeding; state low-stakes assumptions in one line instead of asking.
@@ -272,7 +272,6 @@ Do not read linearly. Go where bugs actually live: boundary and null/empty input
 exception paths, money/precision math, concurrency and idempotency, state and persistence,
 authorization checks, time/timezone/locale handling, and the contracts between layers. Read the
 target function with its callers and tests.
-
 For the catalog of high-yield bug classes, read what fits:
 - **Backend / API / data:** `references/backend-bug-patterns.md`
 - **Frontend / UI / client state:** `references/frontend-bug-patterns.md`
@@ -401,7 +400,6 @@ Write one markdown file inside `qa-bug-hunt/`, using the template in `references
 
 - Filename: `bug-report-<UTC-timestamp>-<slug>.md`, with the timestamp from `date -u +%Y%m%d-%H%M%S` and a short
   kebab-case `<slug>` for the target (e.g. `auth-login`).
-- Reference evidence by relative path (`./evidence/...`, `./repros/...`).
 
 **Then check the report** with its real path in `F`. All four numbers must equal the number of findings. If not, fix the
 report:
@@ -458,7 +456,7 @@ security (ask for a security check)".
 
 ### 6. Update the knowledge base
 
-After reporting, write or refresh this target's card in the **Memory folder the setup command printed**, never a path
+After reporting, write or refresh this target's card in the **Memory folder the setup step printed**, never a path
 from memory (see `references/knowledge-base.md`): toolchain and map if newly learned or changed, updated risk hotspots,
 this run's findings appended to the known-issues ledger (with repro paths and status), and a fresh
 `refreshed:` stamp at the current commit. Keep it concise — facts and pointers, never secrets or data.

@@ -8,7 +8,7 @@ quote. All of this is optional: a hunt works without any ticket.
 Use the first that has it:
 
 1. **Pasted by the user**, in any form: a description, acceptance criteria, a chat decision. Save it (below).
-2. **Saved from an earlier hunt**, in `tickets/` in the knowledge folder. The setup command lists them.
+2. **Saved from an earlier hunt**, in `tickets/` in the knowledge folder. The setup step lists them.
 3. **A connected tracker**, whichever the user has: Jira or Confluence, GitHub or GitLab issues, Linear, Azure
    DevOps, Asana, Notion, or another. For GitHub, `gh issue view <number>` works too if `gh` is already signed in.
 

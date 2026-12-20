@@ -6,7 +6,11 @@ the run goes. So **never read the repo end to end in a single context.** When th
 codebase, follow this pipeline. Each slice gets full attention, coverage is
 tracked, and cross-cutting bugs get a dedicated pass.
 
-**Small project? Skip the helpers.** If the setup command didn't print LARGE (3,000 lines or fewer), read it yourself in one pass, riskiest files first. Still check the contracts between its parts. Everything below is for larger repos.
+**Small project? Skip the helpers.** If the setup step didn't print LARGE (3,000 lines or fewer), read it yourself in one pass, riskiest files first. Still check the contracts between its parts. Everything below is for larger repos.
+
+**Generated or near-identical files?** You may check those with a script that compares each one with its own docs, instead
+of sending them to scanners. Read the files that differ as usual. **Write `coverage.md` either way**, saying how each part
+was checked: by a scanner, by you, or by script.
 
 ## Warm start — a repeat whole-codebase hunt is incremental, not cold
 

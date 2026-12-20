@@ -13,10 +13,13 @@ for new features, and the first one for changes that could break how you use it.
   report you already have is kept.
 - **Normal hunts no longer look for** unsafe input or login-token mistakes by themselves. They still check whether one user
   can see or change another user's data, and the report says that in-depth security wasn't tested.
-- **Large projects are always split** between helpers, even when they're only just over the limit.
+- **Large projects are split** between helpers even when they're only just over the limit. Look-alike files may be checked
+  by a script instead, and the hunter notes which ones.
 
 ### Fixed
 - Reports could land in Documents when a project's path looked like a cache folder.
+- Saved tickets and folders were sometimes overlooked at the start of a hunt. The start is now three short steps instead of
+  one long one.
 - With many bugs at once, some findings were squeezed and lost their source or control line. The hunter now counts these
   lines before it finishes.
 

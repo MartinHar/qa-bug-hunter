@@ -15,7 +15,7 @@ For people who want to understand or edit the plugin. If you only want to use it
 8. **Remember:** save what was learned for next time.
 
 A **whole-codebase** hunt of a project over about 3,000 lines is split into parts, and each part goes to its own helper, so
-attention doesn't fade. The setup command counts the lines and prints `LARGE`. Haiku may list files, Sonnet scans ordinary code, and Opus scans risky code. The main session then
+attention doesn't fade. The setup step counts the lines and prints `LARGE`. Haiku may list files, Sonnet scans ordinary code, and Opus scans risky code. The main session then
 checks the places where parts meet, groups findings by cause, and writes the report.
 
 ## What counts as a bug
