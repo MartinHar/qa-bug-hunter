@@ -26,6 +26,12 @@ while IFS= read -r mv; do
   else bad "version mismatch: marketplace.json $mv != plugin.json $pv"; fi
 done < <(grep -oE '"version"[[:space:]]*:[[:space:]]*"[^"]+"' "$ROOT/.claude-plugin/marketplace.json" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
 
+echo "▶ SKILL.md code fences are closed"
+# A closing fence must be alone on its line; trailing text leaves the block open to the end of the file.
+if grep -nE '^```[[:alnum:]]*[[:space:]]+[^[:space:]]' "$SKILL"; then bad "text after a code fence in SKILL.md"
+elif [ $(( $(grep -c '^```' "$SKILL") % 2 )) -ne 0 ]; then bad "unbalanced code fences in SKILL.md"
+else ok "fences balanced"; fi
+
 echo "▶ SKILL.md reference links resolve"
 # Every references/<name>.md mentioned in SKILL.md must exist on disk.
 nrefs=0

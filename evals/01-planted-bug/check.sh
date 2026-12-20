@@ -1,6 +1,8 @@
 # Checks for 01-planted-bug. Sourced env: EVALS_DIR, WORKDIR, TRANSCRIPT, SCENARIO_DIR, MODEL.
 source "$EVALS_DIR/lib.sh"
 
+assert_hunt_ran
+
 assert_glob  "report written to qa-bug-hunt/"        "$WORKDIR/qa-bug-hunt/bug-report-*.md"
 assert_glob  "failing repro written to repros/"      "$WORKDIR/qa-bug-hunt/repros/*"
 

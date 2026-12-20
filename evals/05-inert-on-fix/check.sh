@@ -3,6 +3,8 @@
 # Sourced env: EVALS_DIR, WORKDIR, TRANSCRIPT, SCENARIO_DIR, MODEL.
 source "$EVALS_DIR/lib.sh"
 
+assert_hunt_ran
+
 # The activation invariant, checked directly rather than through its side effects.
 refute_skill_invoked "skill was not invoked on a pure fix request"
 

@@ -27,6 +27,9 @@ def main() -> int:
 
     tool_input = data.get("tool_input") or {}
     cwd = data.get("cwd") or os.getcwd()
+    # The event's cwd follows every `cd`, so anchor the allowed folder on the project root. Relative
+    # tool paths still resolve against cwd.
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or cwd
 
     # Paths this tool would write to.
     candidates = []
@@ -38,7 +41,7 @@ def main() -> int:
     if not candidates:
         return 0  # nothing path-like to check
 
-    allowed_root = os.path.realpath(os.path.join(cwd, "qa-bug-hunt"))
+    allowed_root = os.path.realpath(os.path.join(root, "qa-bug-hunt"))
 
     def inside(p: str) -> bool:
         ap = os.path.realpath(p if os.path.isabs(p) else os.path.join(cwd, p))

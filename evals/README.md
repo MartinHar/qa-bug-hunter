@@ -12,7 +12,7 @@ Small, self-contained scenarios to check the skill still behaves after you edit 
 against.
 
 > **These never run during a user's bug hunt.** The skill does not reference `evals/`; the runtime
-> never loads it. Running an eval spends *your* tokens, only when you (or CI) choose to. Deleting
+> never loads it. Running an eval spends *your* tokens, only when you choose to. Deleting
 > `evals/` changes nothing about how the plugin behaves for users.
 
 ## Two ways to check the plugin
@@ -37,6 +37,7 @@ evals/run.sh                       # all scenarios, default cheap model (Sonnet)
 evals/run.sh --only 02             # just scenario 02
 evals/run.sh --model claude-opus-4-8   # pick a model
 evals/run.sh --keep                # keep each scenario's temp workdir to inspect
+evals/run.sh --only 03 --repeat 5  # repeat a run; use for any activation change
 ```
 
 The runner copies each scenario's `fixture/` to a throwaway temp dir, runs one headless hunt with the

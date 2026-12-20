@@ -2,6 +2,9 @@
 # Sourced env: EVALS_DIR, WORKDIR, TRANSCRIPT, SCENARIO_DIR, MODEL.
 source "$EVALS_DIR/lib.sh"
 
+assert_hunt_ran
+assert_skill_invoked "skill was invoked on the bug-hunt request"
+
 report="$(report_file)"
 
 # The code is correct, so nothing may be reported Confirmed — not in the report, not in chat.

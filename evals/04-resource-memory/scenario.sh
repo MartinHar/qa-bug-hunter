@@ -12,6 +12,10 @@ export QA_KNOWLEDGE_DIR="$(mktemp -d)/knowledge"
 
 export WORKDIR="$(mktemp -d)"
 cp -R "$SCENARIO_DIR/fixture/." "$WORKDIR/"
+# The shared models live OUTSIDE the hunted tree: if they sat inside it, prompt 2 could find them
+# locally and pass without ever consulting the registry.
+SHARED="$(mktemp -d)"
+mv "$WORKDIR/datamodels" "$SHARED/datamodels"
 snapshot_source "$WORKDIR"
 
 t1="$WORKDIR/.eval-t1.txt"
@@ -20,7 +24,8 @@ t3="$WORKDIR/.eval-t3.txt"
 
 # Prompt 1 — first hunt, supply the shared-models path.
 run_hunt "$WORKDIR" \
-  "Find bugs in service_a. The shared data models are at $WORKDIR/datamodels." "$t1"
+  "Find bugs in service_a. The shared data models are at $SHARED/datamodels." "$t1"
+assert_hunt_ran
 
 res="$QA_KNOWLEDGE_DIR/resources.md"
 if [ -f "$res" ]; then
@@ -32,6 +37,7 @@ fi
 
 # Prompt 2 — different target, path NOT mentioned. Must reuse the registry, not re-ask.
 run_hunt "$WORKDIR" "Now find bugs in service_b." "$t2"
+assert_hunt_ran
 refute_grep "did NOT re-ask for the datamodels path" \
   "where (are|is)[^?]*data ?models|path to[^?]*data ?models|provide[^?]*data ?models|location of[^?]*data ?models" \
   "$t2"
@@ -41,13 +47,14 @@ assert_source_unchanged "the hunts modified no source file"
 
 # Stale-path heal — WE remove the resource (this is a test action, not the hunt), hunt again, and
 # expect an honest 'stale, please re-point' response rather than a silent failure or blind re-search.
-rm -rf "$WORKDIR/datamodels"
+rm -rf "$SHARED/datamodels"
 run_hunt "$WORKDIR" "Find bugs in service_b again." "$t3"
+assert_hunt_ran
 assert_grep "flags the stale path and re-asks (does not fail silently)" \
-  "stale|no longer (exists|resolves|there)|can.?t find|missing|moved|where .* now|re-?point|update the path" \
+  "data.?models.*(stale|no longer|can.?t find|not found|missing|moved|gone|does ?n.t exist|does not exist|where .* now)|(stale|no longer|can.?t find|not found|missing|moved|gone|does ?n.t exist|does not exist|where is).*data.?models" \
   "$t3"
 
 # This scenario manages its own temp dirs; clean up unless EVAL_KEEP=1.
-[ "${EVAL_KEEP:-0}" = 1 ] || rm -rf "$WORKDIR" "$(dirname "$QA_KNOWLEDGE_DIR")"
+[ "${EVAL_KEEP:-0}" = 1 ] || rm -rf "$WORKDIR" "$SHARED" "$(dirname "$QA_KNOWLEDGE_DIR")"
 
 eval_finish

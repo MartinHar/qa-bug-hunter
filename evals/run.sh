@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# evals/run.sh — run the qa-bug-hunter behavioral evals. MAINTAINER / CI ONLY.
+# evals/run.sh — run the qa-bug-hunter behavioral evals. MAINTAINER ONLY.
 #
 # This is NOT part of the plugin and NEVER runs during a user's bug hunt. The skill does not
 # reference the evals/ folder; deleting evals/ changes nothing about how the plugin behaves. You
@@ -31,7 +31,7 @@ export PLUGIN_DIR="$(cd "$EVALS_DIR/.." && pwd)"
 source "$EVALS_DIR/lib.sh"
 
 export MODEL="${EVAL_MODEL:-claude-sonnet-4-6}"   # cheap by default; fixtures are simple
-KEEP="${EVAL_KEEP:-0}"
+export EVAL_KEEP="${EVAL_KEEP:-0}"   # exported: scenario.sh drivers clean up their own temp dirs
 ONLY=""
 REPEAT="${EVAL_REPEAT:-1}"
 
@@ -40,8 +40,8 @@ while [ $# -gt 0 ]; do
     --model)  MODEL="$2";  shift 2;;
     --only)   ONLY="$2";   shift 2;;
     --repeat) REPEAT="$2"; shift 2;;
-    --keep)   KEEP=1;      shift;;
-    -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
+    --keep)   EVAL_KEEP=1;      shift;;
+    -h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "unknown arg: $1 (try --help)"; exit 2;;
   esac
 done
@@ -76,7 +76,7 @@ for dir in "$EVALS_DIR"/[0-9]*/; do
       export WORKDIR="$work" TRANSCRIPT="$work/.eval-transcript.txt" SCENARIO_DIR="$dir"
       run_hunt "$work" "$(cat "$dir/prompt.txt")" "$TRANSCRIPT"
       if bash "$dir/check.sh"; then passes=$((passes + 1)); fi
-      if [ "$KEEP" = 1 ]; then echo "  (workdir kept: $work)"; else rm -rf "$work"; fi
+      if [ "$EVAL_KEEP" = 1 ]; then echo "  (workdir kept: $work)"; else rm -rf "$work"; fi
     fi
   done
 
@@ -86,5 +86,6 @@ for dir in "$EVALS_DIR"/[0-9]*/; do
   echo
 done
 
+if [ "$total" -eq 0 ]; then echo "✗ no scenario matches --only '$ONLY'"; exit 2; fi
 echo "================  $((total - failed))/$total scenarios passed  ================"
 [ "$failed" -eq 0 ]

@@ -100,8 +100,12 @@ run_hunt() {
       --plugin-dir "$PLUGIN_DIR" \
       --model "$MODEL" \
       --permission-mode bypassPermissions \
-      "${nudge[@]}" \
+      ${nudge[@]+"${nudge[@]}"} \
       "$prompt" ) > "$events" 2>&1
+  # (The ${a[@]+...} form is required: bash 3.2, the macOS default, treats an empty array as unset
+  # under `set -u`.) Record the CLI's exit code so a hunt that never ran can't pass its checks.
+  local rc=$?
+  echo "$rc" > "$workdir/.eval-exit"
 
   # Flatten the event stream to plain assistant text for the grep-based assertions.
   python3 - "$events" > "$out" 2>/dev/null <<'PY' || cp "$events" "$out"
@@ -118,6 +122,14 @@ for line in open(sys.argv[1], errors="replace"):
     elif d.get("type") == "result" and isinstance(d.get("result"), str):
         print(d["result"])
 PY
+}
+
+# assert_hunt_ran  — the CLI finished normally. Checks of the form "X is absent" hold trivially when no
+# hunt happened (logged out, network down), so every scenario calls this first.
+assert_hunt_ran() {
+  local rc; rc="$(cat "$WORKDIR/.eval-exit" 2>/dev/null)"
+  if [ "$rc" = 0 ]; then ok "claude CLI completed the run"
+  else bad "claude CLI did not complete the run (exit: ${rc:-none}) — other results are meaningless"; fi
 }
 
 # Did the run invoke a Skill tool call for the given skill (default: any qa-bug-hunter skill)?

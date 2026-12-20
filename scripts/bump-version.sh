@@ -33,11 +33,14 @@ case "$1" in
 esac
 
 for f in "$PLUGIN" "$MARKET"; do
-  sed -i '' -E "s/(\"version\"[[:space:]]*:[[:space:]]*\")[0-9]+\.[0-9]+\.[0-9]+(\")/\1$new\2/g" "$f"
+  # temp file rather than `sed -i`, whose syntax differs between BSD/macOS and GNU
+  tmp="$(mktemp)"
+  sed -E "s/(\"version\"[[:space:]]*:[[:space:]]*\")[0-9]+\.[0-9]+\.[0-9]+(\")/\1$new\2/g" "$f" > "$tmp"
+  cat "$tmp" > "$f"; rm -f "$tmp"
 done
 
 echo "✓ $cur → $new  (plugin.json + marketplace.json ×2)"
-grep -q "## $new" "$ROOT/CHANGELOG.md" 2>/dev/null \
+grep -qF "## $new " "$ROOT/CHANGELOG.md" 2>/dev/null \
   || echo "→ now add a '## $new' entry to CHANGELOG.md"
 bash "$ROOT/evals/check-structure.sh" >/dev/null 2>&1 \
   && echo "✓ structural checks pass" \
