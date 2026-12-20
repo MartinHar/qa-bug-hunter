@@ -58,9 +58,10 @@ The plugin has six parts, layered by how the runtime loads them:
 3. **References** (`skills/qa-bug-hunter/references/*.md`) — loaded on demand from SKILL.md, not all
    at once; this is the token strategy. SKILL.md stays short and points to a reference for each phase
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
-   `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `repro-execution`, `concurrency-confirmation`, `remote-targets`, `resource-memory`,
-   `auth-and-sessions`, `ui-verification`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a reference and link
-   it from SKILL.md rather than growing SKILL.md.
+   `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `repro-execution`,
+   `concurrency-confirmation`, `remote-targets`, `resource-memory`, `auth-and-sessions`,
+   `ui-verification`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
+   reference and link it from SKILL.md rather than growing SKILL.md.
 
 4. **Command** (`commands/hunt.md`) — `/qa-bug-hunter:hunt [target]`, a deterministic entry point
    that invokes the skill and treats its argument as the scope answer. It adds no behavior of its
