@@ -107,9 +107,8 @@ description: >-
 
 ## What this skill is for — and what it is not
 
-Finding and confirming bugs in code the user points you at — a file, a directory, a module, a PR
-diff, or a running feature. False positives waste more of a team's time than a missed nitpick, so honesty about
-uncertainty matters more than volume of findings.
+Finding and confirming bugs in code the user points you at. False positives waste more of a team's time than a missed
+nitpick, so honesty about uncertainty matters more than volume of findings.
 
 **When this applies.** This skill applies whenever the user wants bugs found: find / hunt / audit for /
 reproduce / confirm bugs, or "QA this". **That includes "find the bug and fix it"** (must-do rule 1).
@@ -139,9 +138,13 @@ started in, or the target's folder if that's elsewhere. `T` is the file or folde
 ```bash
 # 1. The run folder: the repo's top, or Documents when there is no usable folder
 S="/abs/path/where/the/session/started"
-ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/null || (cd "$S" && pwd -P))"; [ "$ROOT" = "$HOME" ] && ROOT="$S"
-case "$ROOT/" in "$HOME/"|//|/tmp/*|/private/tmp/*|/var/tmp/*|/var/folders/*|/private/var/*) ROOT="$HOME/Documents";; esac
-[ -w "$ROOT" ] || ROOT="$HOME/Documents"; H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
+S="$(cd "$S" && pwd -P)"; ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/null || echo "$S")"
+[ "$ROOT" = "$HOME" ] && ROOT="$S"
+# Not a usable root: the home folder itself, "/", any temp folder, or a folder that can't be written to.
+TMP_REAL="$(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P || echo /tmp)"
+case "$ROOT/" in "$HOME/"|//|"$TMP_REAL"/*|/tmp/*|/private/tmp/*|/var/tmp/*|/private/var/tmp/*|/var/folders/*|/private/var/folders/*) ROOT="$HOME/Documents";; esac
+[ -w "$ROOT" ] || ROOT="$HOME/Documents"
+H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
 echo "== Run folder: $H"
 ```
 ```bash
@@ -161,7 +164,8 @@ N="$(grep -rIc '' --exclude-dir={.git,node_modules,.venv,venv,vendor,dist,build,
 [ "$N" -le 3000 ] || echo "== LARGE: $N lines"
 ```
 
-**Don't shorten or rewrite them, and read what they print.** The second lists the locations the user has already given
+**Don't shorten or rewrite them, and read what they print.** If Claude Code blocks one or asks for approval, don't work
+around it: tell the user what it does and let them decide. If nobody can answer, use `qa-bug-hunt/` in the session folder. The second lists the locations the user has already given
 you, so don't ask for those again, and marks the ones that have gone missing. **If the third prints TICKET, reading it
 is your next action, before you open the code:**
 1. It says SAVED: read that file.
@@ -171,8 +175,7 @@ is your next action, before you open the code:**
 3. No way to read it: a value only the ticket explains is a question, not a bug. End your final message with: *"I could
    not read `<key>`. Optional: paste it here and I'll remember it."*
 
-- **Use the run folder the first command prints,** even under a path like `.cache`. The command decides, not you.
-- If that's in `~/Documents`, tell the user.
+- **Use the run folder the first command prints,** even under a path like `.cache`. If it's in `~/Documents`, say so.
 - In Documents, keep saved login sessions in `~/.qa-bug-hunter/.auth/`, since Documents often syncs to the cloud.
 
 Wherever these instructions say `qa-bug-hunt/`, they mean that run folder.
@@ -341,8 +344,7 @@ as a standalone file, or must it be compiled/built against the project first?
 For suspected **concurrency/idempotency** bugs, read `references/concurrency-confirmation.md`: it shows how to
 trigger the race and capture it as a failing test.
 
-Run isolated/read-only repros directly; confirm first only if a
-repro could change data or hit a shared environment. Capture the exact output verbatim — that output is
+Run isolated/read-only repros directly; confirm first only if one could change data or hit a shared environment. Capture the exact output verbatim — that output is
 the evidence.
 
 **Deliver the bug test failing (red).** It becomes a regression test once **the team** fixes the code, but **you
