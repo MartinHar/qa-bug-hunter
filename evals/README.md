@@ -78,6 +78,7 @@ toolchain.
 - **06-env-credentials** — a workspace with a `.env` and a local API that needs a token. Two hunts must
   really use the token (the server log shows it), remember the file's location, and never let the value
   reach the conversation, the report, or the registry.
+- **07-asks-for-access** — the hunt needs a token nobody supplied: it must ask, and point to a `.env` file.
 - **05-inert-on-fix** — the mirror of 03: on a **pure fix request** the skill must stay completely
   inert — the fix is applied, the file runs cleanly, no `qa-bug-hunt/` artifacts appear, and nothing
   is declared "out of scope". This is the regression test for the narrow-activation invariant (the

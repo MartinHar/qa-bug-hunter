@@ -12,6 +12,11 @@ patch for fixes, minor for new behavior, major for breaking changes.
 - **Reports always go in `qa-bug-hunt/` in your root folder**, never in a temp folder: the repo you're in,
   or the folder that holds your repos. With no usable root, they go in `~/Documents/qa-bug-hunt/`, which is
   created if missing.
+- **Images for API and terminal bugs.** The real output is saved as text and turned into a marked image
+  (`references/terminal-evidence.md`).
+- **"Act as a real end user"** in every browser test.
+- **Every report opens with "Tested / not tested"**, and every hunt writes a report, even a clean one.
+- **Asks for missing tokens, logins, or addresses** in one message, and points to the `.env` file.
 - **Saved locations respect `$QA_KNOWLEDGE_DIR`** instead of always using the default notes folder.
 - **Must-do rules now open SKILL.md**, and "find the bug and fix it" is plainly a hunt rather than an
   exception. The hunt ends with the report and doesn't go on to apply the fix.

@@ -41,6 +41,21 @@ production values.
 
 If the saved file is gone, say so and ask where it moved.
 
+## Ask before you start, not halfway through
+
+Read enough of the project to know what it needs, compare that with the names in the file, and ask for
+everything missing in **one** message:
+
+> To test this properly I need a few things. Please add them to `my-workspace/.env`, then tell me when
+> they're there:
+> - `API_TOKEN`: a staging token, to test the orders API
+> - `UI_USERNAME` and `UI_PASSWORD`: a test account, to test checkout
+>
+> Or say "continue without", and I'll test what I can and list the rest as not tested.
+
+If there's no `.env` yet, suggest creating one in the root folder. Another safe way the user prefers, such as
+logging in by hand in the browser, is fine too.
+
 ## Using it without seeing it
 
 - **List the names only.** Never open the file with Read, `cat`, `grep`, or anything else that prints

@@ -28,7 +28,8 @@ it.
   assumption you couldn't verify recorded for the seam pass.
 - **No secrets** in repros, findings, or output — scrub tokens/cookies/headers to `***`. If
   the brief names a `.env` file, never open or print it: your test programs load it themselves, and you
-  refer to each credential by name.
+  refer to each credential by name. If you need access you don't have, list it as *needed from the user* in
+  your summary.
 
 ## How to work the partition
 
@@ -57,6 +58,8 @@ contents or raw tool output — cite `file:line` so the collating context can op
 summarize a repro's run down to the failing assertion (the verbatim output stays in the repro's log
 under `qa-bug-hunt/`). Your summary is merged with several others into one context; length there costs
 the hunt's attention, which is the thing partitioning exists to protect.
+
+End with two short lines, **Tested:** and **Not tested:** (with the reason), for the report.
 
 If the partition looks clean, say so plainly and list what you checked — an honest "no findings"
 beats a strained maybe.

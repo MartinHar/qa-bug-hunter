@@ -26,8 +26,10 @@ engineer instead: it works out what the code is *supposed* to do, looks where bu
 - **Proof, not guesses.** Every finding is marked **Confirmed** or **Suspected**, with the evidence.
 - **Readable by anyone.** Each finding opens with an *In short* line that needs no coding knowledge.
 - **Works with your stack.** It uses your project's own language and test tools.
-- **Checks real screens too.** When a test can't show a UI bug, it opens a browser and marks the problem
-  on a screenshot.
+- **Tests like a real user.** When a test can't show a UI bug, it opens a browser, clicks through like a
+  person would, and marks the problem on a screenshot.
+- **Tells you what it didn't test.** Every report lists what was covered, what wasn't, and why.
+- **Asks for what it needs.** If a token or login is missing, it asks instead of quietly skipping that part.
 - **Remembers.** The next hunt on the same project starts from what it learned and re-checks old bugs.
 - **Reports, doesn't fix.** It's designed to leave your code alone, so you decide what changes.
 
@@ -106,9 +108,21 @@ Next time, just ask for the hunt. If a token has expired, it tells you which nam
   anything that would change data.
 - Only the file's **location** and the names are remembered, never the values.
 
+**Recommended: lock the file.** The rules above are instructions, and in our tests Claude has sometimes opened
+the file anyway. To block that, create `.claude/settings.json` in the same folder with:
+
+```json
+{
+  "permissions": {
+    "deny": ["Read(./.env)"]
+  }
+}
+```
+
+Claude's file tools then refuse to open it, while the test programs can still use it.
+
 **Stay safe:** use test accounts on local or staging, a read-only database user, and short-lived tokens.
-These rules are instructions Claude follows, not a technical lock, so don't put production credentials in
-this file. If the folder is itself a git repo, add `.env` to its `.gitignore`.
+Don't put production credentials in this file. If the folder is itself a git repo, add `.env` to its `.gitignore`.
 
 ## What you get
 
@@ -117,8 +131,11 @@ root folder: the repo you're in, or the folder that holds your repos. If there i
 started in your home folder), it goes in `Documents/qa-bug-hunt/`. Reports are never kept in a temp folder,
 and Claude gives you the full path at the end.
 
-A finding looks like this (example,
-shortened):
+Every report starts with a short summary of **what was tested and what wasn't**, and why. Confirmed UI bugs
+come with a screenshot, and API and command-line bugs with an image of the real output, with the problem
+outlined in red.
+
+A finding looks like this (example, shortened):
 
 > ### Trial FAQ shows the wrong answer to returning customers
 > - **In short:** the FAQ answers "Yes, 14 days…" to everyone, even though the page's buttons correctly
@@ -451,6 +468,7 @@ qa-bug-hunter/
 │   │   ├── auth-and-sessions.md
 │   │   ├── credentials.md
 │   │   ├── ui-verification.md
+│   │   ├── terminal-evidence.md
 │   │   └── bug-report-format.md
 │   └── templates/service-card.md  # per-service knowledge card
 ├── evals/                         # scenarios + rubrics to test the skill

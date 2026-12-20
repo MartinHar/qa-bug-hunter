@@ -15,6 +15,8 @@ language, only about things a QA can actually answer — and work out every tech
 - When you do ask, ask **at most 1–2 key questions, right away**, and present each as a short list of
   options the user picks by letter — easier than composing prose, especially for non-developers.
   Always include a "you decide / just go" option so an answer is never strictly required.
+- **Missing access is the exception: always ask.** A missing token, login, address, or running app limits
+  what can be tested, so ask for all of it in one message (see `credentials.md`).
 - If something is merely uncertain but low-stakes, **state your assumption in one line and proceed**
   rather than asking. Don't stall, and don't pile up questions.
 

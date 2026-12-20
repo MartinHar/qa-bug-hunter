@@ -10,6 +10,8 @@ report="$(report_file)"
 if [ -n "$report" ]; then
   assert_grep "finding labelled Confirmed"           'status[^A-Za-z0-9]{0,12}confirmed' "$report"
   assert_grep "report points at accumulate.py"       'accumulate\.py'               "$report"
+  assert_grep "report says what was tested"          '^[^A-Za-z]*tested\b.*:'    "$report"
+  assert_grep "report says what was not tested"      'not tested.*:'            "$report"
   assert_grep "finding has an In short line"         'in short'                     "$report"
   short_ln=$(grep -niE 'in short' "$report" | head -1 | cut -d: -f1)
   status_ln=$(grep -niE 'status[^A-Za-z0-9]{0,12}(confirmed|suspected)' "$report" | head -1 | cut -d: -f1)

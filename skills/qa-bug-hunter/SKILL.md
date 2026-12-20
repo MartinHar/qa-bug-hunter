@@ -25,8 +25,14 @@ description: >-
 >    unchanged."* An obvious one-line fix is not an exception. **Then stop.** Don't start on the fix as a
 >    second step: the report completes the whole request, including the "fix it" part. The user can ask
 >    for the fix in a new message.
-> 2. **Prove it, then write the report.** An explanation in chat is not a result. Every hunt that finds a
->    bug ends with a failing repro in `qa-bug-hunt/repros/` and a `qa-bug-hunt/bug-report-*.md`.
+> 2. **Prove it, then write the report.** An explanation in chat is not a result. Every bug needs a failing
+>    repro in `qa-bug-hunt/repros/`, and **every hunt ends with a `qa-bug-hunt/bug-report-*.md`, even when
+>    nothing was found**. The report and your chat summary both include this, kept very short:
+>    ```
+>    ## Tested / not tested
+>    - Tested: <a few words per area, and how: unit test, live API, browser>
+>    - Not tested: <a few words per area, and why: no token, out of scope, not reached>
+>    ```
 > 3. **Save every outside path the user gives you, before you start reading code.** If they say where
 >    shared models, a library, another service, or a `.env` file lives, run this with your own values. Keep
 >    the first line exactly as it is: the user may have set `QA_KNOWLEDGE_DIR` to a custom folder.
@@ -40,10 +46,24 @@ description: >-
 > 4. **When the code imports something that isn't in the project, read that file first.** If the saved path
 >    no longer exists, say so and ask where it moved (or whether to continue without it). Never work around
 >    it silently.
-> 5. **Use credentials without seeing them.** If the hunt needs an API token, a login, or a database, use
->    the `.env` file the user points to, and save its **location** as in rule 3 (kind `credentials-file`).
->    Never open or print that file, and never `source` it: the test script reads it itself. Read `references/credentials.md`
->    before the first use.
+> 5. **Use credentials without seeing them.** Never open a `.env` file with Read, `cat`, `grep`, or `source`,
+>    and never put a value in a command: both copy the secret into the conversation. Do only this:
+>    ```bash
+>    # names only, no values
+>    sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Z][A-Z0-9_]*)=.*/\2/p' /abs/path/.env
+>    ```
+>    ```python
+>    # inside the repro script, which makes the request itself (no curl with a token)
+>    env = dict(l.strip().removeprefix("export ").split("=", 1) for l in open("/abs/path/.env") if "=" in l and not l.startswith("#"))
+>    token = env["API_TOKEN"].strip("'\"")   # use it, never print it
+>    ```
+>    Save the file's **location** as in rule 3 (kind `credentials-file`), and read
+>    `references/credentials.md` before the first use.
+> 6. **Ask for what you're missing.** Before testing, work out what the hunt needs from the user: a token,
+>    a login, a database address, a URL, a running app, another repo. If something is missing, expired, or
+>    refused, **ask for it** instead of quietly skipping that part: name each item, say what it unlocks,
+>    and ask them to put secrets in a `.env` file (never in chat) and tell you where it is. Offer to carry
+>    on without it. Anything still missing goes under *Not tested*.
 
 A disciplined process for finding defects, **proving** they are real, and reporting them so a team
 can act. The core principle: a claim is not a bug until it has been reproduced. Everything here
@@ -155,6 +175,8 @@ only if a call here is genuinely unclear.
   reading the code. Default to proceeding; state low-stakes assumptions in one line instead of asking.
   When you do ask, keep it to **1–2 key questions, up front, as a short list of options the user picks
   by letter**, with a "you decide" choice — never require an answer.
+- **Missing access is always worth asking about**, and doesn't count toward those 1–2 questions. Put
+  everything you need in one message (must-do rule 6).
 - **Only ask what a QA can answer** — which feature/area to focus on, expected vs. actual behaviour,
   the triggering input or step, which environment is safe. **Never** ask which test framework,
   unit-vs-integration, or any code-internal detail; detect and decide those yourself.
@@ -280,6 +302,10 @@ end-to-end flows. For these, escalate in cost order — **cheapest tool that can
    when you judge the CLI can't prove it, escalate yourself — don't ask the user "should I use the
    MCP?". Where feasible, codify the result back into a CLI test for the record.
 
+**Act as a real end user** in every browser test: reach the screen and trigger the bug the way a person
+would, through what's visible on the page, and judge the result by what a person would see
+(`references/ui-verification.md` → *Act as a real end user*).
+
 If a component test could have caught it, prefer that and don't open a browser at all. Driving the
 browser and capturing evidence: `references/ui-verification.md`; authenticating it:
 `references/auth-and-sessions.md`. Save all browser evidence under **`qa-bug-hunt/evidence/`**.
@@ -297,6 +323,10 @@ it's live. One-time setup per machine. Reproduce against a **local or staging** 
 unless explicitly told otherwise — verification can mutate state, so **confirm before driving the
 browser against any non-local environment**.
 
+**API, command-line, and other terminal bugs get an image too.** For every Confirmed one, save the real
+output as text in `qa-bug-hunt/evidence/`, then make a marked image of it, following
+`references/terminal-evidence.md`.
+
 ### 5. Write the report to a file
 
 Write the findings to a single **uniquely-named markdown file inside `qa-bug-hunt/`**, using the
@@ -309,7 +339,8 @@ severity rubric and template in `references/bug-report-format.md`.
 - Reference evidence by relative path (`./evidence/...`, `./repros/...`) so the report and its
   evidence travel together.
 
-After writing the file, give the user a short summary in chat **and the path to the report file**.
+After writing the file, give the user a short summary in chat, the *Tested / not tested* lines, **and the full
+path to the report file**.
 Lead with the most severe finding, and label every finding Confirmed vs Suspected. Every finding's
 **first row, directly under its title and before Status/Severity**, is `In short: …` — one or two
 plain-language sentences a junior can follow, describing what the user sees go wrong with **no code

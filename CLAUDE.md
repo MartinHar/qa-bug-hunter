@@ -60,7 +60,7 @@ The plugin has six parts, layered by how the runtime loads them:
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
    `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `repro-execution`,
    `concurrency-confirmation`, `remote-targets`, `resource-memory`, `auth-and-sessions`, `credentials`,
-   `ui-verification`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
+   `ui-verification`, `terminal-evidence`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
    reference and link it from SKILL.md rather than growing SKILL.md.
 
 4. **Command** (`commands/hunt.md`) — `/qa-bug-hunter:hunt [target]`, a deterministic entry point
