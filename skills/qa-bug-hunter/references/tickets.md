@@ -65,12 +65,7 @@ In the report, quote only the sentence that decides it. Leave out people's names
 Don't stop the hunt. Read what you can, list the keys under *Not tested* ("SHOP-142: no access to the tracker"), and
 treat a rule that only the ticket explains as a question. Then add one line at the end, once per hunt:
 
-> I couldn't read SHOP-142, which defines the refund rules. Optional: paste its description here and I'll remember it,
-> or connect your ticket tracker so I can read it myself.
+> I couldn't read SHOP-142, which defines the refund rules. Optional: paste its description here and I'll remember it.
 
-If they ask how to connect one, say that Claude Code's plugin browser (`/plugin`, Discover) has official plugins for
-some trackers, such as Atlassian and Linear. Installing one is their choice.
-
-Recommend it only when a ticket would really have helped. The user connects and signs in; never add it yourself, and
-never ask for a tracker password or API token. Suggest giving it **read access only** where their admin allows
-that, since the connection acts with the user's own permissions.
+Say it only when a ticket would really have helped. Never add a tracker connection yourself, don't tell the user to
+install one, and never ask for a tracker password or API token.

@@ -119,12 +119,6 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 - Notes / assumptions: anything that affects interpretation
 ```
 
-## Vulnerable dependencies
-
-Results of a dependency scan (`security-bug-patterns.md`) go in a table of their own, not among the findings:
-package and version, advisory id, fixed in, and whether this code uses the affected part (yes / no / not checked).
-It becomes a finding only with a repro, like anything else.
-
 ## Questions for the team
 
 When nothing says what the code should do, it's a question, not a finding. List these after the findings, at most

@@ -3,9 +3,9 @@
 What changed in each version, newest first. In a version such as 1.12.0, the last number changes for fixes, the middle one
 for new features, and the first one for changes that could break how you use it.
 
-## 1.14.0 — 2026-12-20
+## 1.14.1 — 2026-12-20
 
-*(1.13.0 was a test build and was never released.)*
+*(1.13.0 and 1.14.0 were test builds and were never released.)*
 
 **In short:** stronger proof for every bug, reports that say what caused it, your tickets as a source, and more questions
 before anything that could affect you.
@@ -17,22 +17,19 @@ before anything that could affect you.
   itself works.
 - **Why your tests missed it, and which change broke it.** The second is added when it's quick to find. The search uses
   copies of old versions, never your working folder.
-- **Tickets (optional).** Paste one and the hunter remembers it, or connect Jira, GitHub issues, Linear, or another
-  tracker. It's told only to read them.
+- **Tickets (optional).** Paste one and the hunter remembers it. If you've already connected Jira, GitHub, Linear, or
+  another tracker, it reads tickets from there. It's told only to read them.
 - **More kinds of bugs:** API contracts, risky releases, command injection, login and token mistakes, missing limits,
   services that fail halfway, and readability on screens.
-- **Dependency checks,** if you agree, for known security holes in the packages you use.
 - **The right model for each job** in large whole-codebase hunts: Haiku lists files, Sonnet scans ordinary code, and Opus
   scans risky code such as money and logins. Say "use only Sonnet", for example, to change it.
 - **At least two pictures for each screen bug:** the problem, and what shows it's wrong.
 
 ### Changed: it asks first
 - Before running code from a repo it downloaded. Without a yes, it only reads.
-- Before a dependency check, since package names and versions go to an outside service. It can remember your answer.
 
 ### Safer
-- The hunter no longer adds a browser tool by itself. It uses one you already have, or tells you which official plugin
-  to install.
+- The hunter no longer adds a browser tool by itself. It uses one only if you already have it connected.
 - Text inside the code being tested is treated as data. If a file tries to give the hunter orders, it ignores them and
   tells you.
 - Your credentials aren't given to a downloaded repo unless you say so.

@@ -89,7 +89,8 @@ The plugin has six parts, layered by how the runtime loads them:
   also usable as an Obsidian vault). `templates/service-card.md` is the card template. This lets a
   repeat hunt start "warm." None of this lives in this repo at rest.
 - **Browser verification** beyond Playwright CLI tests uses a browser tool only if the user already has one. The skill
-  never adds an MCP server or says how to configure one: the plugin directory refuses that. It may name an official plugin. `playwright open --save-storage` captures a session
+  never adds an MCP server or plugin, and never tells the user to install one. It also runs no dependency scanner, which
+  would send package names to an outside service. The plugin directory refuses or holds versions that do these. `playwright open --save-storage` captures a session
   for repeatable runs. The skill ships no scripts: the plugin directory rejects them, so helpers are
   described in prose and written during the hunt.
 

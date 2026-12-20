@@ -123,7 +123,7 @@ The hunter is told never to change your code. If you want Claude's file tools bl
 | It can't log in | Check the names in your `.env` file, and whether the token has expired |
 | It says a folder is missing | Tell it where the folder is now; it remembers the new place |
 | A feature in the README is missing | You may have an older version: [update](#update), or install from GitHub |
-| It says it needs a browser tool | Install the official **Playwright** plugin from `/plugin`, **Discover**, then run `/reload-plugins` |
+| It says it needs a browser tool | A few screen bugs can only be checked with one. The hunter uses a browser tool if Claude Code already has it connected |
 
 Still stuck? [Open an issue](https://github.com/MartinHar/qa-bug-hunter/issues). Please don't include credentials or
 private code.

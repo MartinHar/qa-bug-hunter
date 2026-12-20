@@ -46,9 +46,6 @@ Or use one command:
 /plugin install qa-bug-hunter@anthropic-plugin-directory
 ```
 
-Want new versions as soon as they're out? [Install from GitHub](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md#2-from-github-for-the-newest-version)
-instead. The built-in directory can be behind.
-
 **2. Start a hunt:**
 
 ```
@@ -140,9 +137,8 @@ leaving a field empty, or using a phone-size screen. Then it asks: *would a user
 
 ### When a bug needs a real browser
 
-Most screen bugs are checked with an automatic test. Some need a browser Claude can control. The hunter uses one if you
-have it connected, and never adds one itself. If it's missing, it tells you, and you can install the official
-**Playwright** plugin: type `/plugin`, open **Discover**, and search for *playwright*.
+Most screen bugs are checked with an automatic test. A few need a browser that Claude can control. The hunter uses one if
+you already have it connected. If not, the report says what it couldn't check.
 
 > **It reports, it doesn't fix.** Even if you write *"find the bug and fix it"*, it's built to stop at the report
 > and leave your code unchanged. Ask for the fix in a new message. This is an instruction Claude follows, not a
@@ -156,7 +152,6 @@ Most hunts need no questions, or just one: what to check. It stops and asks befo
 | Before it… | Why it asks | If you say no |
 |---|---|---|
 | Runs code from a repo it downloaded | That code could do anything on your computer | It only reads the code, and findings stay *Suspected* |
-| Checks your dependencies for known security holes | Your package names and versions go to an outside service | It skips the check. You can choose *always* or *don't ask again* |
 | Changes data, or uses a shared server | Other people may depend on it | It skips that test |
 
 If a login, token, or address is missing, it asks for everything in one message. You can also say "continue without",
@@ -231,8 +226,8 @@ Don't put production credentials in this file. If the folder is itself a git rep
 A ticket often says what the code *should* do. This is optional, and there are two ways:
 
 - **Paste it.** Copy the ticket's description into your request. The hunter remembers it for later hunts on that project.
-- **Connect your tracker.** Claude Code's plugin browser has official plugins for some of them, such as Atlassian (Jira)
-  and Linear. Once yours is connected, the hunter reads the tickets named in your request, branch, commits, and code.
+- **Use your tracker.** If you've already connected one to Claude Code, such as Jira, GitHub, or Linear, the hunter reads
+  the tickets named in your request, branch, commits, and code.
 
 It's told only to read: never to comment on, edit, or create tickets. The connection itself has your own permissions in
 that tracker, so give it read access only where you can.
@@ -241,7 +236,7 @@ that tracker, so give it read access only where you can.
 
 - **Logic:** edge cases, wrong rules, money and rounding, dates and time zones
 - **Data:** lost or duplicate records, things that go wrong when two happen at once
-- **Security:** who can see what, unsafe input, login and token mistakes, secrets in code, known holes in dependencies
+- **Security:** who can see what, unsafe input, login and token mistakes, secrets in code
 - **APIs:** answers that don't match the documentation, changes that break existing apps
 - **Screens:** forms, loading and error states, keyboard use, readability, phone sizes, right-to-left text
 - **Speed:** repeated database calls, work that grows too fast with more data
@@ -280,7 +275,6 @@ The hunter's files are plain files on your computer that you can open, read, or 
 | **Memory:** one file per project, with how it's built, its risky areas, and the bugs found so far | `~/.qa-bug-hunter/knowledge/` |
 | Where your shared folders and `.env` file are (locations and names, never passwords) | `~/.qa-bug-hunter/knowledge/resources.md` |
 | Tickets you pasted | `~/.qa-bug-hunter/knowledge/tickets/` |
-| Your saved answers about dependency checks | `~/.qa-bug-hunter/knowledge/choices.md` |
 
 The memory folder is hidden because its name starts with a dot. To open it:
 
@@ -304,8 +298,6 @@ computer:
 
 - **Claude Code** processes your code and the conversation, as in any session.
 - **Tests** talk to the apps you point them at.
-- **A dependency check**, if you allow it, sends package names and versions to a service such as the npm registry, PyPI,
-  or OSV.
 - **A connected ticket tracker** gets the requests needed to read your tickets.
 
 The hunter is told to keep passwords and tokens out of the conversation, reports, and notes. Saved browser logins are

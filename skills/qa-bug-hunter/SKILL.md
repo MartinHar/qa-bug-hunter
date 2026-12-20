@@ -169,7 +169,7 @@ your next action, before you open the code:**
    search for deferred ones) and call it with the key. For `#123`, `gh issue view 123`. A ticket isn't "not accessible"
    until a tool has failed or you've checked that there is none.
 3. No way to read it: a value only the ticket explains is a question, not a bug. End your final message with: *"I could
-   not read `<key>`. Optional: paste it here and I'll remember it, or connect your ticket tracker."*
+   not read `<key>`. Optional: paste it here and I'll remember it."*
 
 - Inside a git repo it's the repo's top folder; in a folder holding several repos, that folder.
 - **No usable root** (the home folder itself, a temp folder, or a folder you can't write to):
@@ -398,9 +398,8 @@ Every UI finding's screenshots are **marked**: a thin red outline and a numbered
 the bug, explanations in a legend under the image, nothing written over the app. **Take at least two per finding**: the
 bug itself, and what shows it's wrong (the step before, or the same thing working elsewhere). Open each to check it. Recipe: `references/ui-verification.md` → *Marked screenshots*.
 
-**Never add a browser tool yourself.** If you need one and none is connected, leave the finding **Suspected**, list it
-under *Not tested*, and say once: *"To check this I need a browser tool. Optional: install the official **Playwright**
-plugin from Claude Code's plugin browser (`/plugin`, Discover), then ask me again."* Reproduce against a **local or
+**Never add a browser tool, and don't tell the user to install one.** If you need one and none is connected, leave the
+finding **Suspected** and list it under *Not tested*: "needs a browser tool, none is connected". Reproduce against a **local or
 staging** URL, never production, unless explicitly told otherwise — verification can mutate state, so **confirm before
 driving the browser against any non-local environment**.
 
