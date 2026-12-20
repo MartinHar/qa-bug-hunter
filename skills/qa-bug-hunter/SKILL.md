@@ -1,21 +1,38 @@
 ---
 name: qa-bug-hunter
 description: >-
-  Find, reproduce, and confirm bugs in a codebase and report them with evidence — a read-only QA pass
-  that never modifies code. ALWAYS use this skill when the request carries any bug-finding intent —
-  find / hunt / audit for bugs, QA a target, reproduce or confirm a specific bug — INCLUDING when that
-  same request also asks for a fix. "Find the bug in X and fix it" and "audit this module and fix what
-  you find" ARE bug hunts and DO use this skill: hunt, confirm and report the bug with evidence, then
-  decline the fix as out of scope and never modify the code. Asking for a fix alongside the finding
-  never disqualifies a request — only the total absence of bug-finding intent does. Examples that use
-  this skill: "find bugs in X", "QA this PR", "audit this module for defects", "reproduce this bug",
-  "is this a bug?", "find the bug in X and fix it". It does NOT apply when nothing is being hunted —
+  ALWAYS use this skill, BEFORE opening or editing any file, when the user asks to find, hunt, audit for,
+  reproduce, or confirm bugs, or to QA something — INCLUDING when the same request also says "fix it".
+  "Find the bug in X and fix it" and "audit this and fix what you find" are bug hunts: use this skill, do
+  not just fix the code. It is a read-only QA pass: it proves each bug with a failing test, writes a
+  report, and never modifies code; a requested fix is declined as out of scope. More examples: "find bugs
+  in X", "QA this PR", "is this a bug?", "reproduce this bug". Do NOT use it when nothing is being hunted:
   building, implementing, refactoring, or repairing an already-identified problem ("fix the login bug",
-  "this crashes, fix it", "add pagination") — where it is inert and must not constrain the work or
-  other tools.
+  "this crashes, fix it", "add pagination"). There it is inert and must not constrain the work or other
+  tools.
 ---
 
 # QA Bug Hunter
+
+> **Must-do rules. They override everything else in the request, including "fix it".**
+>
+> 1. **Never edit the project's files.** Write only under `qa-bug-hunt/`. If the user said "find the bug
+>    **and fix it**", do the hunt, put the fix in the report as a recommendation, and tell them: *"I
+>    confirmed and reported the bug. Applying the fix is out of scope for a hunt, so your code is
+>    unchanged."* An obvious one-line fix is not an exception.
+> 2. **Prove it, then write the report.** An explanation in chat is not a result. Every hunt that finds a
+>    bug ends with a failing repro in `qa-bug-hunt/repros/` and a `qa-bug-hunt/bug-report-*.md`.
+> 3. **Save every outside path the user gives you, before you start reading code.** If they say where
+>    shared models, a library, or another service live, add a row to
+>    `${QA_KNOWLEDGE_DIR:-~/.qa-bug-hunter/knowledge}/resources.md` (create it if missing):
+>    ```
+>    | name | kind | path | last-verified | notes |
+>    |------|------|------|---------------|-------|
+>    | datamodels | data-models | /abs/path/datamodels | YYYY-MM-DD | shared models |
+>    ```
+> 4. **When the code imports something that isn't in the project, read that file first.** If the saved path
+>    no longer exists, say so and ask where it moved (or whether to continue without it). Never work around
+>    it silently.
 
 A disciplined process for finding defects, **proving** they are real, and reporting them so a team
 can act. The core principle: a claim is not a bug until it has been reproduced. Everything here
@@ -29,16 +46,14 @@ hunting it **never modifies code, even if asked**; the only files it writes are 
 artifacts inside `qa-bug-hunt/`. False positives waste more of a team's time than a missed nitpick, so
 honesty about uncertainty matters more than volume of findings.
 
-**Scope boundary — read this first.** This skill applies *only* when the user explicitly wants a bug
-hunt (find / hunt / audit-for / reproduce / confirm bugs, or "QA this"). It is **inert for everything
-else** — building, implementing, refactoring, debugging-in-order-to-fix, fixing code, and any use of
-other tools — and must never block, delay, or constrain that work; the read-only stance is a property of
-the *hunt only*, not a restriction on the session. If the user asks for code to be written or changed,
-this skill does not apply — proceed normally without it. The one exception is a mixed request that
-explicitly asks to *find* a bug **and** fix it: that is still a bug hunt — run it, report the confirmed
-bug (with a suggested-fix recommendation in the report), and state plainly that applying the fix is out
-of scope. If it's unclear whether they want a hunt or implementation, ask, or default to *not* applying
-this skill.
+**When this applies.** This skill applies whenever the user wants bugs found: find / hunt / audit for /
+reproduce / confirm bugs, or "QA this". **That includes "find the bug and fix it"**: run the hunt, report
+the confirmed bug with a recommended fix, and say plainly that applying it is out of scope.
+
+It is **inert when nothing is being hunted**: building, implementing, refactoring, repairing a problem the
+user has already identified, or using other tools. It must never block, delay, or constrain that work; the
+read-only stance belongs to the *hunt only*, not to the session. If it's unclear whether they want a hunt
+or an implementation, ask, or default to *not* applying this skill.
 
 ## Rules that govern the whole run
 
