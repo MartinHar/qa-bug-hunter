@@ -131,10 +131,6 @@ root folder: the repo you're in, or the folder that holds your repos. If there i
 started in your home folder), it goes in `Documents/qa-bug-hunt/`. Reports are never kept in a temp folder,
 and Claude gives you the full path at the end.
 
-Every report starts with a short summary of **what was tested and what wasn't**, and why. Confirmed UI bugs
-come with a screenshot, and API and command-line bugs with an image of the real output, with the problem
-outlined in red.
-
 A finding looks like this (example, shortened):
 
 > ### Trial FAQ shows the wrong answer to returning customers
@@ -143,6 +139,39 @@ A finding looks like this (example, shortened):
 > - **Status:** Confirmed
 > - **Severity:** Medium. Returning customers are promised something they can't have.
 > - **Steps to reproduce, expected vs. actual, evidence, likely cause, suggested fix…**
+
+### What was tested, and what wasn't
+
+Every report opens with two short lines, so you know how far to trust it. You get them even when no bugs were
+found:
+
+> - **Tested:** login form (browser), order totals (unit tests), orders API with a token (live)
+> - **Not tested:** refunds (no test account), admin pages (no admin login)
+
+### Pictures of the bug
+
+- **Screens:** a screenshot with a thin red box around the problem and a short explanation underneath, so
+  nothing covers the bug.
+- **APIs, commands, and databases:** an image made from the real saved output, marked the same way. Tokens
+  and passwords are replaced with `***`. The text is saved too, and your own screen is never captured.
+
+<p align="center">
+  <img src="assets/example-api-evidence.png" alt="Example evidence: asking the API for zero orders returns five, outlined in red" width="600">
+</p>
+
+The images need a browser on your computer, such as Chrome. Without one, API and command-line bugs still come
+with the saved text.
+
+### Tested like a real user
+
+For screens, the hunter is told to act like a real person, not a script. It starts where a user would, clicks
+what's visible, and tries what people really do: double-clicking a button, going back, refreshing halfway,
+leaving a field empty, or using a phone-size screen. Then it asks: *would a user notice something wrong here?*
+
+### If it needs something from you
+
+If a token, login, or address is missing, it asks for everything in one message and tells you where to put it.
+You can also say "continue without", and those parts are listed as not tested.
 
 **We use it on ourselves.** A hunt on this repository confirmed 18 issues, 10 of them reproduced with
 failing scripts. One was a test of our own that passed even when nothing had run.
@@ -443,6 +472,7 @@ The full GitHub repo. The plugin-directory version leaves out `hooks/`, `evals/`
 ```
 qa-bug-hunter/
 ├── .claude-plugin/                # manifests + icon.png
+├── assets/                        # images for this README
 ├── commands/hunt.md               # /qa-bug-hunter:hunt — deterministic entry point
 ├── agents/partition-scanner.md    # subagent type for whole-codebase deep scans
 ├── hooks/                         # OPTIONAL read-only guard — OFF by default

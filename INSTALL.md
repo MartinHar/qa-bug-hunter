@@ -135,7 +135,7 @@ Anthropic's `claude-community` marketplace, that pipeline re-runs validation + s
    (scripts, the hook, evals, maintainer docs). Never edit it by hand; rebuild it after each release:
    ```bash
    git checkout directory && git rm -rqf . && git checkout master -- \
-     .claude-plugin skills commands agents README.md CHANGELOG.md LICENSE
+     .claude-plugin skills commands agents assets README.md CHANGELOG.md LICENSE
    git commit -m "Directory build from master" && git push origin directory && git checkout master
    ```
 
