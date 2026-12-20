@@ -20,8 +20,9 @@ If it's a local filesystem path, this file doesn't apply — hunt it directly.
 
 Clone into a **folder the user names** — ask where to put it. If they don't care, propose a sensible
 default and state it (e.g. `./<repo-name>` in the current directory), then proceed. Don't clone into
-the user's existing project root where it would nest confusingly. Whatever folder is used, the run's
-`qa-bug-hunt/` working folder is created at the **clone's** root (and self-ignores as always).
+the user's existing project root where it would nest confusingly. Never clone into a temp folder.
+The run's `qa-bug-hunt/` folder follows the usual rule in SKILL.md: the folder holding the repos when the
+session was started there, otherwise the **clone's** root (it self-ignores as always).
 
 ## Clone it
 

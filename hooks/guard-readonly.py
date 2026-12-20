@@ -41,11 +41,15 @@ def main() -> int:
     if not candidates:
         return 0  # nothing path-like to check
 
-    allowed_root = os.path.realpath(os.path.join(root, "qa-bug-hunt"))
+    # The project's run folder, plus the fallback the skill uses when there is no usable project folder.
+    allowed_roots = [
+        os.path.realpath(os.path.join(root, "qa-bug-hunt")),
+        os.path.realpath(os.path.expanduser("~/Documents/qa-bug-hunt")),
+    ]
 
     def inside(p: str) -> bool:
         ap = os.path.realpath(p if os.path.isabs(p) else os.path.join(cwd, p))
-        return ap == allowed_root or ap.startswith(allowed_root + os.sep)
+        return any(ap == r or ap.startswith(r + os.sep) for r in allowed_roots)
 
     blocked = [p for p in candidates if not inside(p)]
     if blocked:

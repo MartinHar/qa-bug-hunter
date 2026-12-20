@@ -9,7 +9,10 @@ patch for fixes, minor for new behavior, major for breaking changes.
   beside your repos and tell the hunter where it is, once. It remembers the location, its test programs
   load the values, and the values are kept out of the conversation, reports, and notes. Rules in the new
   `references/credentials.md`; usage in the README; guarded by the new eval 06.
-- **Workspaces with several repos.** Started in a folder of repos, the hunt keeps one `qa-bug-hunt/` there.
+- **Reports always go in `qa-bug-hunt/` in your root folder**, never in a temp folder: the repo you're in,
+  or the folder that holds your repos. With no usable root, they go in `~/Documents/qa-bug-hunt/`, which is
+  created if missing.
+- **Saved locations respect `$QA_KNOWLEDGE_DIR`** instead of always using the default notes folder.
 - **Must-do rules now open SKILL.md**, and "find the bug and fix it" is plainly a hunt rather than an
   exception. The hunt ends with the report and doesn't go on to apply the fix.
 

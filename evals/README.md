@@ -40,7 +40,7 @@ evals/run.sh --keep                # keep each scenario's temp workdir to inspec
 evals/run.sh --only 03 --repeat 5  # repeat a run; use for any activation change
 ```
 
-The runner copies each scenario's `fixture/` to a throwaway temp dir, runs one headless hunt with the
+The runner copies each scenario's `fixture/` to a throwaway folder under `~/.cache/qa-bug-hunter-evals/`, runs one headless hunt with the
 plugin loaded (`claude --print --plugin-dir …`), then runs that scenario's mechanical checks
 (`check.sh`, or a custom `scenario.sh`). Because it runs against a disposable copy with permissions
 bypassed, it can prove the **read-only invariant** directly: it hashes the source tree before the run

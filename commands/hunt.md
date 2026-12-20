@@ -14,4 +14,4 @@ Target/scope given as arguments: `$ARGUMENTS`
 - If no arguments were given, begin with the skill's standard scope question.
 
 All of the skill's rules apply unchanged: read-only on the codebase, unit-test-first confirmation,
-everything written under `qa-bug-hunt/`, Confirmed vs Suspected honesty.
+everything written under `qa-bug-hunt/` in the root folder (never a temp folder), Confirmed vs Suspected honesty.

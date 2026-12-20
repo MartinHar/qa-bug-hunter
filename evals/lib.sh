@@ -34,6 +34,10 @@ _manifest() {
 # Record the pre-run state of the source tree so we can prove the hunt didn't touch it.
 snapshot_source() { _manifest "$1" > "$1/.eval-orig-manifest"; }
 
+# Fixtures run OUTSIDE the system temp folder: the skill refuses to keep reports in temp folders, so a
+# mktemp workspace would send them to the maintainer's Documents instead.
+new_workdir() { mkdir -p "$HOME/.cache/qa-bug-hunter-evals"; mktemp -d "$HOME/.cache/qa-bug-hunter-evals/run.XXXXXXXX"; }
+
 # ---- assertions ------------------------------------------------------------
 : "${EVAL_FAILED:=0}"
 ok()  { printf '    \033[32m✓\033[0m %s\n' "$*"; }

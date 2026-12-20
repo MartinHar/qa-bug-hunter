@@ -16,6 +16,9 @@ description: >-
 
 > **Must-do rules. They override everything else in the request, including "fix it".**
 >
+> 0. **Create the run folder first, and never in a temp folder.** Everything you produce goes in one
+>    `qa-bug-hunt/` folder in the user's root folder, or in Documents if there is no usable root. Use the
+>    command in *The working folder* below, and give the user the full path of the report at the end.
 > 1. **Never edit the project's files.** In the project, write only under `qa-bug-hunt/`. If the user said "find the bug
 >    **and fix it**", do the hunt, put the fix in the report as a recommendation, and tell them: *"I
 >    confirmed and reported the bug. Applying the fix is out of scope for a hunt, so your code is
@@ -75,7 +78,7 @@ or an implementation, ask, or default to *not* applying this skill.
    smallest possible unit (or component) test first. The Playwright browser is a **fallback** for
    defects a unit test genuinely cannot observe — not a parallel default. Reach for the browser only
    after concluding a unit-level test can't demonstrate the bug (see phase 4).
-3. **Everything the run produces lives in `qa-bug-hunt/`** at the project root, and that folder is
+3. **Everything the run produces lives in `qa-bug-hunt/`** in the root folder (see below), and that folder is
    always gitignored. Repro tests, evidence, sessions, and the final report all go there — see below.
 4. **Work token-efficiently.** Scope to the changeset the user chose, locate-then-read (grep, then
    ranged reads), and let the project's own tools — linter, type-checker, existing tests — do the cheap
@@ -84,13 +87,37 @@ or an implementation, ask, or default to *not* applying this skill.
 
 ## The working folder
 
-Everything the run produces lives in `qa-bug-hunt/` at the project root. **First thing, every run,
-idempotently:** ensure `qa-bug-hunt/.gitignore` exists containing a single line `*`. That makes the
-**entire folder self-ignore** regardless of the repo's root `.gitignore`, so nothing the plugin writes
-(reports, repros, evidence, **sessions/auth**) can ever be committed or show up in `git status`. Write
-it **before** any other file under `qa-bug-hunt/`. If `qa-bug-hunt/` is already git-tracked (someone
-committed it before installing the plugin) the ignore won't apply to those files — surface it and
-recommend `git rm -r --cached qa-bug-hunt/`, never run that without telling the user.
+Everything the run produces lives in one `qa-bug-hunt/` folder. **First thing, every run**, find or create
+it with this command. Set `S` to the folder the session was started in (not wherever you have since moved
+with `cd`), or to the target's folder if the target is somewhere else:
+
+```bash
+S="/abs/path/where/the/session/started"
+S="$(cd "$S" && pwd -P)"; ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/null || echo "$S")"
+[ "$ROOT" = "$HOME" ] && ROOT="$S"
+# Not a usable root: the home folder itself, "/", any temp folder, or a folder that can't be written to.
+TMP_REAL="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+case "$ROOT/" in "$HOME/"|//|"$TMP_REAL"/*|/tmp/*|/private/tmp/*|/var/tmp/*|/private/var/tmp/*|/var/folders/*|/private/var/folders/*) ROOT="$HOME/Documents";; esac
+[ -w "$ROOT" ] || ROOT="$HOME/Documents"
+H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"; echo "$H"
+```
+
+- **Inside a git repo:** the repo's top folder. **A folder holding several repos:** that folder.
+- **No usable root** (the home folder itself, a temp folder, or a folder you can't write to):
+  `~/Documents/qa-bug-hunt/`, created if missing. Tell the user that's where it went.
+- **Never a temp or scratch folder**, even if one is offered for temporary files: those get deleted, and
+  the report with them.
+- In Documents, keep saved login sessions in `~/.qa-bug-hunter/.auth/` instead of `qa-bug-hunt/.auth/`,
+  because Documents is often synced to the cloud.
+
+Wherever these instructions say `qa-bug-hunt/`, they mean the folder this command printed.
+
+The `.gitignore` containing `*` makes the **entire folder self-ignore** regardless of the repo's root
+`.gitignore`, so nothing the plugin writes (reports, repros, evidence, **sessions/auth**) can ever be
+committed or show up in `git status`. It must exist **before** any other file under `qa-bug-hunt/`. If
+`qa-bug-hunt/` is already git-tracked (someone committed it before installing the plugin) the ignore won't
+apply to those files — surface it and recommend `git rm -r --cached qa-bug-hunt/`, never run that without
+telling the user.
 
 ```
 qa-bug-hunt/

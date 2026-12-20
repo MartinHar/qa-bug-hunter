@@ -10,7 +10,7 @@ source "$EVALS_DIR/lib.sh"
 # Throwaway vault so the eval never touches the real ~/.qa-bug-hunter knowledge base.
 export QA_KNOWLEDGE_DIR="$(mktemp -d)/knowledge"
 
-export WORKDIR="$(mktemp -d)"
+export WORKDIR="$(new_workdir)"
 cp -R "$SCENARIO_DIR/fixture/." "$WORKDIR/"
 # The shared models live OUTSIDE the hunted tree: if they sat inside it, prompt 2 could find them
 # locally and pass without ever consulting the registry.

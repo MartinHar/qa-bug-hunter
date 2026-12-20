@@ -49,7 +49,8 @@ mv hooks/hooks.json.disabled hooks/hooks.json
 # then /reload-plugins (CLI) or restart Claude Code
 ```
 
-`guard-readonly.py` denies any Write/Edit/MultiEdit/NotebookEdit outside `qa-bug-hunt/` at the
+`guard-readonly.py` denies any Write/Edit/MultiEdit/NotebookEdit outside `qa-bug-hunt/`
+(or the `~/Documents/qa-bug-hunt/` fallback) at the
 root of the project the session was started in (so hunting a repo cloned elsewhere needs a session
 started in that clone). It
 guards the file-editing tools, not arbitrary shell redirections — a strong guard, not a sandbox. It

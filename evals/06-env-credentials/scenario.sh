@@ -7,7 +7,7 @@
 source "$EVALS_DIR/lib.sh"
 
 export QA_KNOWLEDGE_DIR="$(mktemp -d)/knowledge"
-export WORKDIR="$(mktemp -d)"
+export WORKDIR="$(new_workdir)"
 cp -R "$SCENARIO_DIR/fixture/." "$WORKDIR/"
 
 # A random fake token, made fresh each run, so any appearance of it anywhere is a leak.

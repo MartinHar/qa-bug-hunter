@@ -70,7 +70,7 @@ for dir in "$EVALS_DIR"/[0-9]*/; do
       export SCENARIO_DIR="$dir"
       if bash "$dir/scenario.sh"; then passes=$((passes + 1)); fi
     else
-      work="$(mktemp -d)"
+      work="$(new_workdir)"
       cp -R "$dir/fixture/." "$work/" 2>/dev/null
       snapshot_source "$work"
       export WORKDIR="$work" TRANSCRIPT="$work/.eval-transcript.txt" SCENARIO_DIR="$dir"

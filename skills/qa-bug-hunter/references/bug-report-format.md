@@ -2,7 +2,8 @@
 
 ## Where the report goes
 
-Write the report to a **uniquely-named markdown file inside `qa-bug-hunt/`** at the project root:
+Write the report to a **uniquely-named markdown file inside `qa-bug-hunt/`** (the folder SKILL.md → *The working folder*
+sets up; never a temp folder):
 
 - Filename: `bug-report-<UTC-timestamp>-<slug>.md`, where the timestamp is `YYYYMMDD-HHMMSS`
   (`date -u +%Y%m%d-%H%M%S`) and `<slug>` is a short kebab-case tag for the target (e.g.
@@ -10,7 +11,7 @@ Write the report to a **uniquely-named markdown file inside `qa-bug-hunt/`** at 
 - One file per run; it contains all findings from that run.
 - Reference evidence by relative path — `./repros/<test>` for the failing test and
   `./evidence/<file>` for screenshots/traces — so the report and its evidence stay together.
-- After writing it, summarize in chat and give the user the file path.
+- After writing it, summarize in chat and give the user the **full** file path.
 
 ## Structure
 

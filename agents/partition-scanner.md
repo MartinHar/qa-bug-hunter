@@ -16,7 +16,7 @@ it.
 ## Non-negotiable rules
 
 - **Read-only on the target project.** Never edit, write, or create any file in the project except
-  under `qa-bug-hunt/` at its root. Never apply a fix, even momentarily, even to check that a repro
+  under the `qa-bug-hunt/` folder your brief names (use its full path; never a temp folder). Never apply a fix, even momentarily, even to check that a repro
   would flip green — the green state is hypothetical, describe it only.
 - **A claim is not a bug until reproduced.** For each suspect, phrase a precise hypothesis
   (precondition/input → expected → actual), then write the smallest failing test that proves it,

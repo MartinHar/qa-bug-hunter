@@ -112,7 +112,12 @@ this file. If the folder is itself a git repo, add `.env` to its `.gitignore`.
 
 ## What you get
 
-A report in `qa-bug-hunt/`, with the failing tests saved beside it. A finding looks like this (example,
+A report in a `qa-bug-hunt/` folder, with the failing tests saved beside it. The folder is created in your
+root folder: the repo you're in, or the folder that holds your repos. If there isn't one (for example, you
+started in your home folder), it goes in `Documents/qa-bug-hunt/`. Reports are never kept in a temp folder,
+and Claude gives you the full path at the end.
+
+A finding looks like this (example,
 shortened):
 
 > ### Trial FAQ shows the wrong answer to returning customers
@@ -231,7 +236,7 @@ If a remembered path moves, it tells you and asks for the new one instead of fai
 
 ## The `qa-bug-hunt/` working folder
 
-On each run the skill ensures this exists at the project root and **self-ignores** via its own
+On each run the skill ensures this exists in your root folder (or in `Documents` when there isn't one) and **self-ignores** via its own
 `.gitignore` containing `*` — so it never appears in `git status` and you never have to edit your
 repo's root `.gitignore`:
 
@@ -261,6 +266,9 @@ What this plugin reads, writes, and runs — so there are no surprises:
   (see the note under [What you get](#what-you-get)). The only
   files it writes in your project are repro tests and run artifacts under `qa-bug-hunt/` (always
   gitignored). An optional, **off-by-default** hook can hard-enforce this.
+- **Writes to Documents only as a fallback.** When there's no usable root folder, reports go to
+  `~/Documents/qa-bug-hunt/`. Saved login sessions never go there, since Documents is often synced to the
+  cloud; they go to `~/.qa-bug-hunter/.auth/`.
 - **Writes outside the workspace (home dir).** It keeps a small knowledge vault at `~/.qa-bug-hunter/`
   (override with `$QA_KNOWLEDGE_DIR`) — per-codebase cards and a resource registry of local paths you
   give it. It stores **paths and non-sensitive notes only, never secrets or data**. Delete the folder
