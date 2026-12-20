@@ -33,6 +33,8 @@ line must not sound more certain than the Status.
 ## Status
 
 - **Confirmed** — reproduced. A failing test, a captured screenshot, or observed wrong state exists.
+  The only exception is the short by-inspection list in `security-bug-patterns.md` (e.g. a committed
+  secret), where the exact location is the evidence.
 - **Suspected** — looks wrong on reading but not yet reproduced. State *why* it isn't confirmed (no
   repro path, needs a real service, ambiguous spec). A suspected finding is a lead, not a verdict.
 
@@ -89,7 +91,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
     2. ...
 - Expected:    what should happen
 - Actual:      what happens instead
-- Confirmed via: unit test | Playwright CLI | Playwright MCP — which tool proved it
+- Confirmed via: unit test | standalone program | Playwright CLI | Playwright MCP | inspection (security exception only) — what proved it
 - Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshot(s) for UI findings (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / console + network errors / logs
 - Root-cause hypothesis: best current explanation of why
 - Suggested fix: a recommendation for the team — this skill does not apply it

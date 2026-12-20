@@ -120,6 +120,10 @@ pipeline in `references/whole-codebase-hunt.md` rather than once over the whole 
 
 ### 0. Establish ground truth
 
+**Record the starting state.** On a git checkout, save the output of `git status --porcelain -uall` and a
+hash of `git diff HEAD` to `qa-bug-hunt/signals/baseline.txt`. The user may already have uncommitted work,
+and the read-only check before the report compares against this.
+
 **Warm start first.** Check the knowledge base for a card on this target and, if one exists, reuse its
 toolchain, map, and risk hotspots instead of re-deriving them — gauging staleness by whatever signal is
 available, always best-effort, never blocking the hunt. Cached knowledge is a warm start, never a
@@ -206,7 +210,11 @@ it. Keep the repro file in `qa-bug-hunt/repros/` as part of the run record — d
 
 A finding is **Confirmed** only if the repro fails as predicted. If it unexpectedly passes, the code
 is probably correct (or the hypothesis was wrong) — say so plainly. If no unit-level repro is
-possible because the defect isn't observable at that level, go to phase 4.
+possible because the defect isn't observable at that level, go to phase 4. The one exception is a defect
+that **is** the code itself, with no behavior to run: a committed secret, ECB mode, or an unsafe
+deserializer called on untrusted input (see `references/security-bug-patterns.md`). Those may be
+**Confirmed by inspection**, citing the exact location. Nothing else may: code that merely looks wrong
+stays Suspected.
 
 ### 4. Escalate to the browser only when a unit test can't see it
 
@@ -299,8 +307,10 @@ These protect the user's environments and data, and they keep findings trustwort
   skill never blocks normal development.
 - **Before reporting, verify you stayed read-only.** As the last step before writing the report, confirm
   you changed no file in the **target project** except under `qa-bug-hunt/` — on a git checkout,
-  `git status --short` should show only `qa-bug-hunt/` paths (and those are gitignored, so ideally the
-  tree is clean). If a project source file shows as modified, you broke the invariant: revert is not the
+  take the status and diff hash again and compare them with the phase 0 baseline; they should match.
+  Changes that were already in the baseline are the user's own work, not a violation. For any new
+  difference, work out whether you made it (the user may be editing during the hunt). If you did, you
+  broke the invariant: revert is not the
   remedy — say so plainly in the chat and do not ship a report whose "not applied" claim contradicts the
   working tree.
 - **Never type passwords or create accounts, and never put secrets in tests, the repo, or chat.** The

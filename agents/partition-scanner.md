@@ -22,7 +22,8 @@ it.
   (precondition/input → expected → actual), then write the smallest failing test that proves it,
   using the project's own test framework — never introduce a new one.
 - **Confirmed vs Suspected is a hard line.** Confirmed only if your repro ran and failed as
-  predicted. If a repro unexpectedly passes, say the code appears correct — a false positive is
+  predicted. Sole exception: a defect that is the code itself (a committed secret, ECB mode, an unsafe
+  deserializer on untrusted input) may be Confirmed by inspection at its exact location. If a repro unexpectedly passes, say the code appears correct — a false positive is
   worse than a miss. Cross-partition or expensive-to-prove findings stay **Suspected**, with the
   assumption you couldn't verify recorded for the seam pass.
 - **No secrets** in repros, findings, or output — scrub tokens/cookies/headers to `***`.

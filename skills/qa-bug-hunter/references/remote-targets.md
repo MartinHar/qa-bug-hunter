@@ -62,5 +62,7 @@ production, and confirm before anything that changes data or hits a shared envir
 The clone stays in the folder the user named — it's theirs to keep or delete (mention they can remove
 it). The knowledge base keys a target's card by a **stable id that includes the remote URL** (see
 `knowledge-base.md`), so a repeat hunt on the same remote starts **warm**: re-`git fetch` and diff
-against the last-hunted commit instead of re-reading, even if it's re-cloned to a different folder. A
+against the last-hunted commit instead of re-reading, even if it's re-cloned to a different folder. Old repros
+stay behind in the earlier clone's ignored `qa-bug-hunt/`, so copy them over or rewrite them (see
+`knowledge-base.md`). A
 whole-codebase remote hunt follows `whole-codebase-hunt.md` as usual.

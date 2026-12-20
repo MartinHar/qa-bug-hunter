@@ -72,9 +72,12 @@ or aborting — then update the stored path. See `references/resource-memory.md`
 ## Known issues drive regression re-checks
 
 On a repeat hunt the card's known-issues list is a checklist, not just a memory:
-- For each prior **Confirmed** bug, re-run its cached repro — still failing (open / regressed) or now
+- For each prior **Confirmed** bug, **including ones marked fixed** (that is how a regression shows up),
+  re-run its cached repro — still failing (open / regressed) or now
   passing (fixed)? Update the status, and don't re-report an already-known open bug as a new find; note
   it's still open.
+- **If a repro file is gone** (a fresh clone, a cleaned folder), rewrite it from the entry's fingerprint and
+  run it. If you can't, report the status as *not re-checked*, never as fixed or still open.
 - Re-examine prior **Suspected** items with whatever new access you have (e.g. a service path you now
   have that you didn't before).
 - **Dedup by fingerprint.** Before adding any new finding to the report, compare it against the

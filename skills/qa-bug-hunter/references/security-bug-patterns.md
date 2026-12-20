@@ -78,6 +78,7 @@ grep → how to confirm.
 ## Confirmation & severity notes
 - Some classes (committed secret, ECB, unsafe deserializer call) are **Confirmed by inspection** —
   the defect is the artifact itself, not a behavior; cite the exact location as evidence.
+  This list is closed: everything else needs a repro to be Confirmed.
 - Behavior classes (XSS, SSRF, traversal, mass assignment, open redirect, CSRF) get the standard
   smallest-failing-test treatment in the project's own framework.
 - Severity follows the normal rubric: confirmed XSS/SSRF/traversal is typically Critical or High

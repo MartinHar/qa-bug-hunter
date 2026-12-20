@@ -45,5 +45,5 @@ fingerprints: deps-lock <hash> · hotspots <file:size-or-mtime, ...>   # git-ind
 
 ### Known issues (findings ledger)
 - [open] [High] <title> — fp: <file · symbol · root-cause> — repro: qa-bug-hunt/repros/<file> — found <YYYY-MM-DD>
-- [fixed] [Medium] <title> — fp: <file · symbol · root-cause> — found <YYYY-MM-DD>, verified fixed <YYYY-MM-DD>
+- [fixed] [Medium] <title> — fp: <file · symbol · root-cause> — repro: qa-bug-hunt/repros/<file> — found <YYYY-MM-DD>, verified fixed <YYYY-MM-DD>
 - [regressed] [High] <title> — fp: <file · symbol · root-cause> — repro: qa-bug-hunt/repros/<file> — fixed <YYYY-MM-DD>, regressed <YYYY-MM-DD>

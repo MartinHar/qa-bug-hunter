@@ -77,7 +77,8 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    - its partition's file list and the `map.md`/`graph.md` slice relevant to it;
    - the **cheap-signal failures scoped to its files** (from step 2) so it starts warm, plus the
      toolchain (test/run commands) so it doesn't re-derive them;
-   - the relevant pattern catalog (`backend-bug-patterns.md` / `frontend-bug-patterns.md`), the
+   - the relevant pattern catalog (`backend-` / `frontend-` / `security-` /
+     `performance-bug-patterns.md`; pass every one that fits the partition, not just the first), the
      confirm-vs-suspect discipline, and the report format;
    - the resource registry / service cards (`resource-memory.md`, `cross-service.md`) for anything it
      depends on across a boundary;
