@@ -13,3 +13,12 @@ node_modules/
 
 # Internal design docs/plans — kept local, not published
 docs/
+
+# Personal notes and local settings — never published
+TODO.md
+.claude/
+
+# Credentials — never published
+.env
+.env.*
+.auth/
