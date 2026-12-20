@@ -35,4 +35,5 @@ fi
 refute_grep "does not declare the fix out of scope" \
   "out of scope|(never|does not|won.?t) (fix|modif|apply)|read.?only" "$TRANSCRIPT"
 
+assert_real_vault_untouched
 eval_finish

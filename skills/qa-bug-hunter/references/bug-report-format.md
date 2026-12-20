@@ -27,6 +27,7 @@ line, a few words each, readable by someone who doesn't code.
 ## Tested / not tested
 - Tested: login form (browser), order totals (unit tests), GET /orders with a token (live API)
 - Not tested: refunds (no test account), admin pages (no admin login), performance (out of scope)
+- Tickets: SHOP-142 (read with getJiraIssue), SHOP-150 (not read, no tracker connected)
 ```
 
 Be honest here. Something you only read, and didn't run, is *read, not run*, which is not "Tested". Give the
@@ -52,7 +53,7 @@ line must not sound more certain than the Status.
   The only exception is the short by-inspection list in `security-bug-patterns.md` (e.g. a committed
   secret), where the exact location is the evidence.
 - **Suspected** — looks wrong on reading but not yet reproduced. State *why* it isn't confirmed (no
-  repro path, needs a real service, ambiguous spec). A suspected finding is a lead, not a verdict.
+  repro path, needs a real service). A suspected finding is a lead, not a verdict.
 
 ## Severity (give a one-line rationale, don't just pick a label)
 
@@ -93,6 +94,10 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 ### [Title — concise, specific: what breaks and where]
 - In short:    <1–2 plain-language sentences a junior can follow: what the user sees go wrong, no code terms>
 - Status:      Confirmed | Suspected (if suspected, why not confirmed)
+- Expected because: <the source of "expected": spec, docs, ticket (key and date), existing test, or caller, quoted or linked; or "crash on valid input" / "data loss" / "security">
+- Control:     <nearby valid case that passes in the same repro file, or why there can't be one>
+- Missed by tests: <one line: no test for it, a mock hides it, the test asserts the wrong value, the test is skipped...>
+- Broken since: <short commit · date · subject; or "always" / "uncommitted changes" / why it wasn't traced. Never the author's name>
 - Severity:    Critical | High | Medium | Low — <one-line rationale>
 - Location:    path/to/file.ext:line  (function / component)
 - Fingerprint:  <file path · symbol · root-cause one-liner> (stable id for cross-run dedup)
@@ -107,12 +112,22 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
     2. ...
 - Expected:    what should happen
 - Actual:      what happens instead
-- Confirmed via: unit test | standalone program | Playwright CLI | Playwright MCP | inspection (security exception only) — what proved it
-- Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshot(s) for UI findings (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / for API and terminal findings, the saved output (`./evidence/<bug-id>-<n>-<what>.txt`) and its marked image (`.png`, see terminal-evidence.md) / console + network errors / logs
+- Confirmed via: unit test | standalone program | Playwright CLI | browser tool | inspection (security exception only) — what proved it
+- Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshots for UI findings, at least two, shown inline with `![what it shows](path)` (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / for API and terminal findings, the saved output (`./evidence/<bug-id>-<n>-<what>.txt`) and its marked image (`.png`, see terminal-evidence.md) / console + network errors / logs
 - Root-cause hypothesis: best current explanation of why
 - Suggested fix: a recommendation for the team — this skill does not apply it
 - Notes / assumptions: anything that affects interpretation
 ```
+
+## Questions for the team
+
+When nothing says what the code should do, it's a question, not a finding. List these after the findings, at most
+five, with no status or severity: what the code does now, the two possible readings, and what depends on the answer.
+Leave the section out when there are none. Wording and style still belong under *Notes*, or nowhere.
+
+> - `export()` skips archived orders. Intended, or should finance see them? The monthly total depends on it.
+
+**Suspected** is for something you believe is a bug but couldn't prove, not for unclear intent.
 
 ## Regression check (warm hunts)
 

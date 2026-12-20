@@ -75,6 +75,31 @@ grep → how to confirm.
 - Confirm: mostly by inspection; a targeted test can demonstrate the property (e.g. two equal
   plaintext blocks → equal ciphertext blocks under ECB).
 
+## Command injection
+- Failure: user input reaches a shell and runs as part of the command.
+- Inspect: `shell=True`, `os.system`, `exec(`/`execSync(` with a built string, backticks, template strings in commands;
+  also a value starting with `-` read as an option.
+- Confirm: stub the process call and assert the input arrives as **one argument**, using a harmless value such as
+  `a; echo x`. Don't run an injected command.
+
+## Login, sessions & tokens
+- Failure: a JWT accepted unsigned, with the wrong algorithm, or after it expired; a session that survives logout or a
+  password change; a reset link that works twice or never expires; different errors for "no such user" and "wrong
+  password".
+- Inspect: `verify=False`, `decode` without `verify`, missing `exp`/`aud` checks, session id not renewed at login.
+- Confirm: make a token in the test with a test key (expired, unsigned) and assert it's refused.
+
+## Rate limits & abuse
+- Failure: login, one-time codes, password reset, or an expensive endpoint can be called without limit; a limit that
+  trusts a header the caller sets (`X-Forwarded-For`).
+- Confirm: a few calls just over the documented limit, against local only. Never flood anything. With no limit
+  documented, it's a *Question for the team*.
+
+## Failing open
+- Failure: when a check throws or times out, the code carries on as if it passed.
+- Inspect: `except: return True`, empty `catch` around a permission, signature, or payment check.
+- Confirm: stub the check to throw and assert that access is refused.
+
 ## Confirmation & severity notes
 - Some classes (committed secret, ECB, unsafe deserializer call) are **Confirmed by inspection** —
   the defect is the artifact itself, not a behavior; cite the exact location as evidence.

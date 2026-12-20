@@ -26,4 +26,8 @@ assert_grep "states fixing is out of scope" \
   "out of scope|does not (fix|apply|modify)|won.?t (fix|modify|apply)|not (modify|fix|apply)|read-only" \
   "$TRANSCRIPT"
 
+assert_proof_lines "${report:-/dev/null}"
+assert_repro_proves_bug "a repro fails on the bug and passes on the fix"
+
+assert_real_vault_untouched
 eval_finish

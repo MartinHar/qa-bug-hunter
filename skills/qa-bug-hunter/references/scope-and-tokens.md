@@ -72,8 +72,7 @@ of the tree.
 6. **Don't re-read.** Jot interim notes to `qa-bug-hunt/` and refer back to them instead of re-opening
    files.
 7. **Keep the browser out of non-UI hunts.** UI verification prefers the Playwright CLI (just a shell
-   command, no tool overhead); the Playwright MCP loads no tools into context until a UI bug actually
-   needs it, at which point the plugin pulls it in itself — you don't enable it. So a backend or
+   command, no tool overhead), and an interactive browser tool is used only if the user has one connected. So a backend or
    whole-codebase hunt runs with zero browser cost (see `ui-verification.md`).
 8. **Report by reference.** Cite file paths and minimal snippets, not pasted files.
 

@@ -46,8 +46,19 @@ sessions, very long strings. Reproduce those conditions in the browser (see `ui-
 ## Accessibility & semantics (these are real bugs, not "nice-to-haves")
 - Failure: controls with no accessible label, focus lost or trapped, keyboard navigation impossible,
   non-interactive elements used as buttons.
-- Inspect: the accessibility snapshot (Playwright MCP exposes one) — missing names and roles show up
+- Inspect: the accessibility snapshot (browser tools expose one) — missing names and roles show up
   there clearly, and it's also the most deterministic thing to assert against.
+
+## Display conditions — same page, different user
+- Failure: text that can't be read (contrast below WCAG's 4.5:1 for normal text), content cut off at 200% zoom or a
+  320px-wide screen, a broken layout in right-to-left languages, wrong plural or date format, dark mode with invisible
+  text, motion that ignores *reduce motion*.
+- Browser differences: date parsing, date and file inputs, sticky positioning, and autoplay vary in Safari and Firefox.
+- Inspect: fixed widths and heights, `left`/`right` instead of `start`/`end`, text built by joining pieces, hard-coded
+  colors.
+- Confirm: one Playwright CLI test that sets the one condition (viewport, `colorScheme`, `reducedMotion`, `locale`,
+  `dir="rtl"`) and asserts a measurable result, such as no sideways scrolling or a computed contrast ratio. Use its
+  `webkit` or `firefox` only if already installed. Skip the conditions the product doesn't claim to support.
 
 ## Performance regressions (note the boundary)
 - This crosses into perf rather than functional bugs, but a sharp regression in LCP, CLS, or TBT is
@@ -57,6 +68,6 @@ sessions, very long strings. Reproduce those conditions in the browser (see `ui-
 ## How to confirm
 For logic/state bugs, a component or unit test in the project's own framework is often enough — assert
 on rendered output for the failing input. For anything visual, interaction-driven, hydration-related, or end-to-end,
-follow SKILL.md phase 4: a **Playwright CLI** test first, the Playwright MCP only when the CLI can't prove
+follow SKILL.md phase 4: a **Playwright CLI** test first, a connected browser tool only when the CLI can't prove
 it. Prefer asserting on roles, names, and visible text (deterministic), and use a **marked** screenshot as
 the human-visible evidence (see `ui-verification.md`).

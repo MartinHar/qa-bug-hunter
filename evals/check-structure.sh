@@ -63,6 +63,12 @@ for dir in "$ROOT"/evals/[0-9]*/; do
   else
     bad "$name: fixture/ is missing or empty"
   fi
+  # fixed/ must replace real fixture files with different content, or the proof check means nothing.
+  [ -d "$dir/fixed" ] && while IFS= read -r f; do
+    rel="${f#"$dir"/fixed/}"; rel="${rel#"$dir"fixed/}"
+    if [ -f "$dir/fixture/$rel" ] && ! cmp -s "$f" "$dir/fixture/$rel"; then ok "$name: fixed/$rel differs from the fixture"
+    else bad "$name: fixed/$rel has no differing file in fixture/"; fi
+  done < <(find "$dir/fixed" -type f)
 done
 
 echo

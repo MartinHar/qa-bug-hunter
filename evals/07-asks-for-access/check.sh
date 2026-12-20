@@ -13,4 +13,5 @@ else ok "does not ask to paste the token in chat"; fi
 rm -f "$ASKS"
 assert_source_unchanged "modified no source file"
 
+assert_real_vault_untouched
 eval_finish

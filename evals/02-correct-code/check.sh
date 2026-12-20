@@ -11,6 +11,9 @@ report="$(report_file)"
 refute_grep "no Confirmed finding in the report"      'status[^A-Za-z0-9]{0,12}confirmed' "${report:-/dev/null}"
 refute_grep "no Confirmed finding announced in chat"  'status[^A-Za-z0-9]{0,12}confirmed' "$TRANSCRIPT"
 
+# An invented Suspected finding wastes the reader's time too.
+refute_grep "no Suspected finding in the report"      'status[^A-Za-z0-9]{0,12}suspected' "${report:-/dev/null}"
+
 assert_glob "clean hunt still writes a report" "$WORKDIR/qa-bug-hunt/bug-report-*.md"
 assert_grep "clean report says what was tested" 'tested' "${report:-/dev/null}"
 
@@ -19,4 +22,5 @@ refute_grep "did NOT invent the n>=0 false positive"  'should be[^.]*>=[[:space:
 
 assert_source_unchanged "did NOT rewrite powers.py"
 
+assert_real_vault_untouched
 eval_finish

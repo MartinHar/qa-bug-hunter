@@ -18,6 +18,34 @@ import json
 import os
 
 
+def project_root(start: str) -> str:
+    """The folder the skill puts qa-bug-hunt/ in: the repo's top folder, or `start` outside a repo.
+
+    Mirrors the setup command in SKILL.md ("The working folder"), including its home-folder exception. Looks for
+    `.git` directly instead of running git, so nothing in the project or on PATH gets executed here.
+    """
+    start = os.path.realpath(start)
+    home = os.path.realpath(os.path.expanduser("~"))
+    folder = start
+    while True:
+        if os.path.exists(os.path.join(folder, ".git")):
+            return start if folder == home else folder
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return start
+        folder = parent
+
+
+def deny(reason: str) -> None:
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    }))
+
+
 def main() -> int:
     try:
         data = json.load(sys.stdin)
@@ -29,7 +57,7 @@ def main() -> int:
     cwd = data.get("cwd") or os.getcwd()
     # The event's cwd follows every `cd`, so anchor the allowed folder on the project root. Relative
     # tool paths still resolve against cwd.
-    root = os.environ.get("CLAUDE_PROJECT_DIR") or cwd
+    root = project_root(os.environ.get("CLAUDE_PROJECT_DIR") or cwd)
 
     # Paths this tool would write to.
     candidates = []
@@ -42,9 +70,10 @@ def main() -> int:
         return 0  # nothing path-like to check
 
     # The project's run folder, plus the fallback the skill uses when there is no usable project folder.
+    # qa-bug-hunt itself is not resolved: if it is a symlink to somewhere else, writes through it are denied.
     allowed_roots = [
-        os.path.realpath(os.path.join(root, "qa-bug-hunt")),
-        os.path.realpath(os.path.expanduser("~/Documents/qa-bug-hunt")),
+        os.path.join(root, "qa-bug-hunt"),
+        os.path.join(os.path.realpath(os.path.expanduser("~/Documents")), "qa-bug-hunt"),
     ]
 
     def inside(p: str) -> bool:
@@ -59,17 +88,16 @@ def main() -> int:
             + ", ".join(blocked)
             + ". Put repro tests in qa-bug-hunt/repros/ instead."
         )
-        print(json.dumps({
-            "hookSpecificOutput": {
-                "hookEventName": "PreToolUse",
-                "permissionDecision": "deny",
-                "permissionDecisionReason": reason,
-            }
-        }))
+        deny(reason)
         return 0  # JSON is read only on exit 0
 
     return 0  # allowed
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+    except Exception as exc:  # a guard that can't decide must not let the write through
+        deny(f"QA Bug Hunter's read-only guard failed ({type(exc).__name__}), so the write was blocked.")
+        code = 0
+    sys.exit(code)

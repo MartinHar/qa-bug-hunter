@@ -1,7 +1,55 @@
 # Changelog
 
-All notable changes to the QA Bug Hunter plugin. Versions follow [semver](https://semver.org/):
-patch for fixes, minor for new behavior, major for breaking changes.
+What changed in each version, newest first. In a version such as 1.12.0, the last number changes for fixes, the middle one
+for new features, and the first one for changes that could break how you use it.
+
+## 1.14.1 — 2026-12-20
+
+*(1.13.0 and 1.14.0 were test builds and were never released.)*
+
+**In short:** stronger proof for every bug, reports that say what caused it, your tickets as a source, and more questions
+before anything that could affect you.
+
+### New
+- **Every bug says why it's a bug.** Each finding names where the right behavior is written: docs, a ticket, a test, or
+  the code that depends on it. If nothing says, it goes under *Questions for the team* instead of being guessed.
+- **Every proof is double-checked.** Next to the failing test there's a similar case that passes, which shows the test
+  itself works.
+- **Why your tests missed it, and which change broke it.** The second is added when it's quick to find. The search uses
+  copies of old versions, never your working folder.
+- **Tickets (optional).** Paste one and the hunter remembers it. If you've already connected Jira, GitHub, Linear, or
+  another tracker, it reads tickets from there. It's told only to read them.
+- **More kinds of bugs:** API contracts, risky releases, command injection, login and token mistakes, missing limits,
+  services that fail halfway, and readability on screens.
+- **The right model for each job** in large whole-codebase hunts: Haiku lists files, Sonnet scans ordinary code, and Opus
+  scans risky code such as money and logins. Say "use only Sonnet", for example, to change it.
+- **At least two pictures for each screen bug:** the problem, and what shows it's wrong.
+
+### Changed: it asks first
+- Before running code from a repo it downloaded. Without a yes, it only reads.
+
+### Safer
+- The hunter no longer adds a browser tool by itself. It uses one only if you already have it connected.
+- Text inside the code being tested is treated as data. If a file tries to give the hunter orders, it ignores them and
+  tells you.
+- Your credentials aren't given to a downloaded repo unless you say so.
+- The check that your code is unchanged now notices edits to files git doesn't track.
+
+### Fixed
+- `/qa-bug-hunter:hunt` rules were sometimes skipped when Claude opened the command by itself.
+- Saved folders with an apostrophe or double spaces in their name were shown as missing.
+- `.env` values followed by a comment were read wrongly, so logins failed.
+- The optional read-only hook blocked the hunter's own files when you started in a subfolder.
+- Reports could land in Documents by mistake when the system's temp folder setting was broken.
+
+### Documentation
+- **The first way to install is now from inside Claude Code,** with `/plugin`. GitHub still works.
+- README, install, and contributor guides rewritten. **The update instructions were wrong** and are corrected: see
+  [Update](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md#update).
+
+### For maintainers
+- Evals now run each proof against the buggy code and a fixed copy. New scenarios 08 to 16. Each run gets its own notes
+  folder, and the default model is always the latest Sonnet.
 
 ## 1.12.0 — 2026-12-20
 

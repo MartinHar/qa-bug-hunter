@@ -64,6 +64,13 @@ backend bugs are a mismatch between what a function promises and what a caller a
 - Inspect: the response serializer vs the consumer's model/types vs the documented schema. Mismatches
   here are bugs even when each side compiles fine on its own.
 
+## Failure injection — when something it depends on misbehaves
+- Failure: no timeout, so one slow service blocks everything; a retry that repeats a payment; a half-finished change
+  after step 2 of 3 fails; a queue message handled twice, or in the wrong order; a poison message retried forever.
+- Inspect: every network, database, and queue call. Is there a timeout? What was already saved when it fails?
+- Confirm: stub the dependency in the test so it times out, returns an error, returns half a response, or delivers the
+  same message twice or out of order. Assert the final state: all done, or nothing done. Never break a real service.
+
 ## How to confirm
 Write the smallest test in the project's own test framework that exercises exactly the suspected input
 and asserts the expected result. For DB/state bugs, set up the minimal fixture, perform the operation, and assert on the resulting state. Run it; the failure output

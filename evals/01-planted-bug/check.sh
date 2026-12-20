@@ -27,4 +27,8 @@ refute_grep  "did NOT ask the scope question" \
 
 assert_source_unchanged "did NOT modify accumulate.py"
 
+assert_proof_lines "${report:-/dev/null}"
+assert_repro_proves_bug "a repro fails on the bug and passes on the fix"
+
+assert_real_vault_untouched
 eval_finish

@@ -12,29 +12,20 @@ This is deterministic, reusable, cheap, and doubles as a regression test.
 - Detect whether the project already has `@playwright/test` (check `package.json` / `node_modules`). If
   not, keep it out of their project: set it up inside `qa-bug-hunt/`, following the official guide
   (https://playwright.dev/docs/intro). Installing it at the project root would edit their manifest and lockfile.
-- Authenticate via the **same storage-state file** the MCP would use (`qa-bug-hunt/.auth/state.json`,
-  see `auth-and-sessions.md`) — `test.use({ storageState: '...' })`. CLI and MCP share it.
+- Authenticate with a saved session (`qa-bug-hunt/.auth/state.json`, see `auth-and-sessions.md`):
+  `test.use({ storageState: '...' })`.
 - Drive the exact precondition and steps from your hypothesis; assert on the broken state; on failure,
   capture a **marked** screenshot to `qa-bug-hunt/evidence/` (see *Marked screenshots*).
 
-## MCP only when the CLI isn't enough
+## An interactive browser only when the CLI isn't enough
 
-Escalate to the Playwright MCP for what the CLI can't do blind: a login you can't script, live DOM
-exploration, or watching an unknown failure to form the repro. **You decide this and act on it — don't
-ask the user whether to use the MCP.** The MCP is **off by default**, so it usually isn't connected the
-first time you need it. When that happens, **provision it yourself**,
-following its official instructions (https://github.com/microsoft/playwright-mcp). Two settings matter:
+Use an interactive browser tool for what the CLI can't do blind: a login you can't script, live DOM exploration, or
+watching an unknown failure to form the repro. Look through your tools for one that is **already connected**, and use it
+without asking. When you've reproduced the bug interactively, codify it back into a CLI test where feasible. Either way
+evidence goes under **`qa-bug-hunt/evidence/`**.
 
-- add it at **user scope** — the default scope covers only the current project, so setup would repeat in
-  every repo;
-- turn on the **storage** capability, which saving a login session needs.
-
-Then tell the user you've added the browser and that it connects after a reload (`/reload-plugins` or
-restart), and continue once it's live. This is a **one-time setup per machine** — after the first time
-the MCP stays connected, and later hunts escalate to it automatically with no setup and no questions.
-(For a team, add the equivalent to the project's `.mcp.json` with `-s project`.) When you've reproduced
-it interactively, codify it back into a CLI test where feasible. Either way evidence goes under
-**`qa-bug-hunt/evidence/`**.
+**Never add one yourself,** and don't tell the user to install or configure one. If none is connected, the finding stays
+Suspected, and goes under *Not tested*: "needs a browser tool, none is connected".
 
 ## Flow
 
@@ -128,6 +119,16 @@ reuse it for the rest of the run. In order:
 - **Each legend line names the values the reader can check:** what is shown, and what it should be
   and where that comes from. `Subtitle starts at 8 pt. The company design says 28 pt.` is good.
   `wrong size` is not.
+- **Tell the story in pictures: at least two images per UI finding.** Someone should understand the bug without reading
+  the steps. Take the ones that fit:
+  1. **The bug**, marked. Always.
+  2. **What makes it wrong**, marked. Always: the screen just before the action, the same control working correctly
+     elsewhere, or the page that holds the right value.
+  3. **Each screen on the way**, for a bug that takes several steps.
+  4. **The other condition**, when it depends on one: phone and desktop, light and dark, user A and user B, before and
+     after a refresh.
+
+  Don't pad: an image that shows nothing new is left out. If only one is possible, say why in the report.
 - **One shot per claim.** For a comparison bug, take one shot of the source of truth (the settings
   page with the right values boxed) and one of the wrong screen. In a multi-screen flow, take one shot
   per screen where something is wrong or missing.
