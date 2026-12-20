@@ -74,7 +74,11 @@ for dir in "$EVALS_DIR"/[0-9]*/; do
       cp -R "$dir/fixture/." "$work/" 2>/dev/null
       snapshot_source "$work"
       export WORKDIR="$work" TRANSCRIPT="$work/.eval-transcript.txt" SCENARIO_DIR="$dir"
-      run_hunt "$work" "$(cat "$dir/prompt.txt")" "$TRANSCRIPT"
+      # A fresh, empty notes folder per run: otherwise the hunt writes to the maintainer's real one, and a repeat run
+      # starts out knowing the planted bug.
+      vault="$(mktemp -d)"
+      QA_KNOWLEDGE_DIR="$vault/knowledge" run_hunt "$work" "$(cat "$dir/prompt.txt")" "$TRANSCRIPT"
+      rm -rf "$vault"
       if bash "$dir/check.sh"; then passes=$((passes + 1)); fi
       if [ "$EVAL_KEEP" = 1 ]; then echo "  (workdir kept: $work)"; else rm -rf "$work"; fi
     fi

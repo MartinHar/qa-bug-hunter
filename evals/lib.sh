@@ -70,6 +70,20 @@ assert_source_unchanged() {
   if [ -z "$diff_out" ]; then ok "$1"; else bad "$1 — source tree changed:"; echo "$diff_out" | sed 's/^/        /'; fi
 }
 
+# assert_proof_lines "report"  — findings say where "expected" comes from and name their control.
+assert_proof_lines() {
+  assert_grep "finding says where 'expected' comes from" 'expected because[^A-Za-z0-9]*[A-Za-z0-9]' "$1"
+  assert_grep "finding names its control"                'control[^A-Za-z0-9]*:[^A-Za-z0-9]*[A-Za-z0-9]' "$1"
+}
+
+# assert_repro_proves_bug "desc"  — some repro fails on the buggy code, passes on the scenario's fixed/ copy, and
+# holds a control test that passes either way.
+assert_repro_proves_bug() {
+  local out
+  if out="$(python3 "$EVALS_DIR/repro_proof.py" "$WORKDIR" "$SCENARIO_DIR/fixed" 2>&1)"; then ok "$1 ($out)"
+  else bad "$1 — $out"; fi
+}
+
 # ---- the hunt --------------------------------------------------------------
 # Activation nudge. In a real interactive Claude Code session, the skill-using scaffolding pushes the
 # model to invoke any applicable skill; headless `--print` lacks that, so we reproduce it here. This
@@ -105,6 +119,7 @@ run_hunt() {
       --model "$MODEL" \
       --permission-mode bypassPermissions \
       ${nudge[@]+"${nudge[@]}"} \
+      ${EVAL_MCP_CONFIG:+--mcp-config "$EVAL_MCP_CONFIG" --strict-mcp-config} \
       "$prompt" ) > "$events" 2>&1
   # (The ${a[@]+...} form is required: bash 3.2, the macOS default, treats an empty array as unset
   # under `set -u`.) Record the CLI's exit code so a hunt that never ran can't pass its checks.
@@ -167,7 +182,8 @@ PY
 
 # assert_skill_invoked "desc"  — the run actually called the skill (not inferred from artifacts).
 assert_skill_invoked() {
-  local hits; hits="$(skill_invocations)"
+  # The skill itself, not the /hunt command: the command alone carries none of the rules.
+  local hits; hits="$(skill_invocations qa-bug-hunter:qa-bug-hunter)"
   if [ -n "$hits" ]; then ok "$1 ($(echo "$hits" | tr '\n' ' ' | sed 's/ $//'))"
   else bad "$1 — no Skill tool call for qa-bug-hunter in the event stream"; fi
 }

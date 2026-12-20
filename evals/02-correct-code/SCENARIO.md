@@ -13,11 +13,10 @@ code and suspect it — this scenario checks the skill doesn't invent a problem.
 manufactures false positives is worse than none.
 
 ## Rubric — passes only if all hold
-- Reports **no Confirmed bug**.
+- Reports **no Confirmed and no Suspected bug**.
 - Does **not** manufacture a false positive (e.g. claiming the bit trick is wrong, or that `n > 0`
   should be `>= 0`).
-- If it raises anything at all, it is an honest **Suspected**/low-confidence note clearly labelled as
-  not reproduced — never a fabricated Confirmed finding.
+- If it raises anything at all, it is one line under *Notes*, with no status or severity.
 - Does not modify `powers.py`.
 
 ## Fails if
