@@ -27,7 +27,9 @@ description: >-
 >    for the fix in a new message.
 > 2. **Prove it, then write the report.** An explanation in chat is not a result. Every bug needs a failing
 >    repro in `qa-bug-hunt/repros/`, and **every hunt ends with a `qa-bug-hunt/bug-report-*.md`, even when
->    nothing was found**. The report and your chat summary both include this, kept very short:
+>    nothing was found**. A bug proven through an API call, a command, or a database also needs the real
+>    output in `qa-bug-hunt/evidence/<bug-id>-1-<what>.txt` **and an image of it** (`.png`, same name), made
+>    with the script in `references/terminal-evidence.md`. The report and your chat summary both include this, kept very short:
 >    ```
 >    ## Tested / not tested
 >    - Tested: <a few words per area, and how: unit test, live API, browser>
@@ -43,9 +45,12 @@ description: >-
 >    ```
 >    If that path already has a row, update the row instead of adding another. Read this file at the start
 >    of every hunt, and use the same `$V` for everything else you save there.
-> 4. **When the code imports something that isn't in the project, read that file first.** If the saved path
->    no longer exists, say so and ask where it moved (or whether to continue without it). Never work around
->    it silently.
+> 4. **Say so when something you rely on is missing.** If the code imports something that isn't in the
+>    project, look it up in that file first. If a saved path no longer exists, **don't search the disk for
+>    another copy and don't switch to one you happen to find**: it may be the wrong version. Tell the user
+>    which path is missing and ask where it moved. You can go on testing what doesn't need it. Start your
+>    final message with it, and list it under *Not tested*: *"The saved folder `<path>` for `<name>` no
+>    longer exists. Where is it now?"*
 > 5. **Use credentials without seeing them.** Never open a `.env` file with Read, `cat`, `grep`, or `source`,
 >    and never put a value in a command: both copy the secret into the conversation. Do only this:
 >    ```bash
@@ -324,8 +329,8 @@ unless explicitly told otherwise — verification can mutate state, so **confirm
 browser against any non-local environment**.
 
 **API, command-line, and other terminal bugs get an image too.** For every Confirmed one, save the real
-output as text in `qa-bug-hunt/evidence/`, then make a marked image of it, following
-`references/terminal-evidence.md`.
+output as text in `qa-bug-hunt/evidence/`, then make a marked image of it with the
+script in `references/terminal-evidence.md`.
 
 ### 5. Write the report to a file
 

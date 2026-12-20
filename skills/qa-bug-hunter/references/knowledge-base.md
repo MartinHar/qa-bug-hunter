@@ -69,8 +69,8 @@ git or network at all. And in every case cached knowledge is a **warm start, nev
 are always freshly reproduced.
 
 **Stale paths never fail silently.** If any cached path (a card's map entry or a registry resource) no
-longer resolves on disk, tell the user and re-ask for the new location rather than re-searching blindly
-or aborting — then update the stored path. See `references/resource-memory.md`.
+longer resolves on disk, tell the user and re-ask for the new location rather than re-searching blindly,
+switching to another copy you find, or aborting — then update the stored path. See `references/resource-memory.md`.
 
 ## Known issues drive regression re-checks
 
