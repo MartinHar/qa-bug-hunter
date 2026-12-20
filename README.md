@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".claude-plugin/icon.png" alt="QA Bug Hunter icon: a retro pixel bug" width="160">
+  <img src=".claude-plugin/icon.png" alt="QA Bug Hunter icon: a retro pixel bug in sunset colors" width="160">
 </p>
 
 <h1 align="center">QA Bug Hunter</h1>
@@ -12,7 +12,9 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#built-your-app-with-ai">For AI-built apps</a> ·
+  <a href="#testing-with-logins-apis-and-databases">Logins and APIs</a> ·
   <a href="#what-you-get">What you get</a> ·
+  <a href="#where-things-are-saved">Where things are saved</a> ·
   <a href="#how-it-behaves-the-rules">How it works</a>
 </p>
 
@@ -25,8 +27,10 @@ engineer instead: it works out what the code is *supposed* to do, looks where bu
 - **Proof, not guesses.** Every finding is marked **Confirmed** or **Suspected**, with the evidence.
 - **Readable by anyone.** Each finding opens with an *In short* line that needs no coding knowledge.
 - **Works with your stack.** It uses your project's own language and test tools.
-- **Checks real screens too.** When a test can't show a UI bug, it opens a browser and marks the problem
-  on a screenshot.
+- **Tests like a real user.** When a test can't show a UI bug, it opens a browser, clicks through like a
+  person would, and marks the problem on a screenshot.
+- **Tells you what it didn't test.** Every report lists what was covered, what wasn't, and why.
+- **Asks for what it needs.** If a token or login is missing, it asks instead of quietly skipping that part.
 - **Remembers.** The next hunt on the same project starts from what it learned and re-checks old bugs.
 - **Reports, doesn't fix.** It's designed to leave your code alone, so you decide what changes.
 
@@ -66,10 +70,72 @@ clean and runs fine on the first try. The bugs tend to hide in what nobody tried
 You don't need to know the codebase, or write code, to use it. A good habit: after each AI coding session,
 run `/qa-bug-hunter:hunt recent changes` before you ship.
 
+## Testing with logins, APIs, and databases
+
+Some bugs only appear once you're logged in. Give the hunter test credentials through one `.env` file.
+
+**1. Put your repos and a `.env` file in one folder**
+
+```
+my-workspace/
+├── .env            <- your test credentials
+├── orders-api/     <- one repo, or as many as you like
+└── web-app/
+```
+
+**2. Add what your app needs.** Use any names you like, in capital letters. For example:
+
+```
+API_BASE_URL=https://staging.example.com/api
+API_TOKEN=your-test-token
+
+UI_BASE_URL=https://staging.example.com
+UI_USERNAME=your-test-user
+UI_PASSWORD=your-test-password
+
+DB_URL=your-read-only-test-database-address
+```
+
+**3. Start Claude Code in that folder and say where the file is, once:**
+
+> Find bugs in orders-api and web-app. The test credentials are in the .env file in this folder. Use them,
+> and remember where the file is.
+
+Next time, just ask for the hunt. If a token has expired, it tells you which name to update.
+
+**What happens with your credentials**
+- The tests it runs load the values straight from the file. Claude works with the **names** only.
+- It's told to take credentials only from that file, or from you logging in, and never to look for them
+  elsewhere on your computer.
+- They're used only against your own app. It asks first if an address looks like production, and before
+  anything that would change data.
+- Only the file's **location** and the names are remembered, never the values.
+
+**Recommended: lock the file.** The rules above are instructions, and in our tests Claude has sometimes opened
+the file anyway. To block that, create `.claude/settings.json` in the same folder with:
+
+```json
+{
+  "permissions": {
+    "deny": ["Read(./.env)"]
+  }
+}
+```
+
+Claude's file tools then refuse to open it, while the test programs can still use it. It protects the file, but
+it isn't a complete barrier: a program Claude runs could still print a value. That's why test accounts matter.
+
+**Stay safe:** use test accounts on local or staging, a read-only database user, and short-lived tokens.
+Don't put production credentials in this file. If the folder is itself a git repo, add `.env` to its `.gitignore`.
+
 ## What you get
 
-A report in `qa-bug-hunt/`, with the failing tests saved beside it. A finding looks like this (example,
-shortened):
+A report in a `qa-bug-hunt/` folder, with the failing tests saved beside it. The folder is created in your
+root folder: the repo you're in, or the folder that holds your repos. If there isn't one (for example, you
+started in your home folder), it goes in `Documents/qa-bug-hunt/`. Reports are never kept in a temp folder,
+and Claude gives you the full path at the end.
+
+A finding looks like this (example, shortened):
 
 > ### Trial FAQ shows the wrong answer to returning customers
 > - **In short:** the FAQ answers "Yes, 14 days…" to everyone, even though the page's buttons correctly
@@ -78,13 +144,66 @@ shortened):
 > - **Severity:** Medium. Returning customers are promised something they can't have.
 > - **Steps to reproduce, expected vs. actual, evidence, likely cause, suggested fix…**
 
+### What was tested, and what wasn't
+
+Every report opens with two short lines, so you know how far to trust it. You get them even when no bugs were
+found:
+
+> - **Tested:** login form (browser), order totals (unit tests), orders API with a token (live)
+> - **Not tested:** refunds (no test account), admin pages (no admin login)
+
+### Pictures of the bug
+
+- **Screens:** a screenshot with a thin red box around the problem and a short explanation underneath, so
+  nothing covers the bug.
+- **APIs, commands, and databases:** an image made from the real saved output, marked the same way. Tokens
+  and passwords are replaced with `***`. The text is saved too, and your own screen is never captured.
+
+<p align="center">
+  <img src="assets/example-api-evidence.png" alt="Example evidence: asking the API for zero orders returns five, outlined in red" width="600">
+</p>
+
+The images need a browser on your computer, such as Chrome. Without one, API and command-line bugs still come
+with the saved text.
+
+### Tested like a real user
+
+For screens, the hunter is told to act like a real person, not a script. It starts where a user would, clicks
+what's visible, and tries what people really do: double-clicking a button, going back, refreshing halfway,
+leaving a field empty, or using a phone-size screen. Then it asks: *would a user notice something wrong here?*
+
+### If it needs something from you
+
+If a token, login, or address is missing, it asks for everything in one message and tells you where to put it.
+You can also say "continue without", and those parts are listed as not tested.
+
 **We use it on ourselves.** A hunt on this repository confirmed 18 issues, 10 of them reproduced with
 failing scripts. One was a test of our own that passed even when nothing had run.
 
-> **Ask for the hunt and the fix separately.** The plugin is designed never to edit your code, but in our
-> current tests a combined request like *"find the bug and fix it"* can still lead Claude to apply the fix.
-> We're working on it. Until then, ask only for the hunt, or turn on the
-> [read-only hook](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md) for a hard block on file edits.
+> **It reports, it doesn't fix.** Even if you write *"find the bug and fix it"*, it's built to stop at the report
+> and leave your code unchanged. Ask for the fix in a new message. This is an instruction Claude follows, not a
+> technical lock. If you need a hard block on file edits, turn on the
+> [read-only hook](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md).
+
+## Where things are saved
+
+Everything stays on your computer as plain files you can open, read, or delete.
+
+| What | Where |
+|---|---|
+| **Reports**, one per run with the date and time in the name | `qa-bug-hunt/` in your root folder |
+| The tests and pictures that prove each bug | `qa-bug-hunt/repros/` and `qa-bug-hunt/evidence/` |
+| **Memory:** one file per project, with how it's built, its risky areas, and the bugs found so far | `~/.qa-bug-hunter/knowledge/` |
+| Where your shared folders and `.env` file are (locations and names, never passwords) | `~/.qa-bug-hunter/knowledge/resources.md` |
+
+The memory folder is hidden because its name starts with a dot. To open it:
+
+- **Mac:** `open ~/.qa-bug-hunter/knowledge`
+- **Windows (PowerShell):** `explorer "$HOME\.qa-bug-hunter\knowledge"`
+- **Linux:** `xdg-open ~/.qa-bug-hunter/knowledge`
+
+It's created on your first hunt. The next hunt reads it, looks mainly at what changed, and re-checks old bugs, so
+keep `qa-bug-hunt/repros/`. To make it forget a project, delete that project's file.
 
 ---
 
@@ -187,7 +306,7 @@ If a remembered path moves, it tells you and asks for the new one instead of fai
 
 ## The `qa-bug-hunt/` working folder
 
-On each run the skill ensures this exists at the project root and **self-ignores** via its own
+On each run the skill ensures this exists in your root folder (or in `Documents` when there isn't one) and **self-ignores** via its own
 `.gitignore` containing `*` — so it never appears in `git status` and you never have to edit your
 repo's root `.gitignore`:
 
@@ -217,13 +336,17 @@ What this plugin reads, writes, and runs — so there are no surprises:
   (see the note under [What you get](#what-you-get)). The only
   files it writes in your project are repro tests and run artifacts under `qa-bug-hunt/` (always
   gitignored). An optional, **off-by-default** hook can hard-enforce this.
+- **Writes to Documents only as a fallback.** When there's no usable root folder, reports go to
+  `~/Documents/qa-bug-hunt/`. Saved login sessions never go there, since Documents is often synced to the
+  cloud; they go to `~/.qa-bug-hunter/.auth/`.
 - **Writes outside the workspace (home dir).** It keeps a small knowledge vault at `~/.qa-bug-hunter/`
   (override with `$QA_KNOWLEDGE_DIR`) — per-codebase cards and a resource registry of local paths you
   give it. It stores **paths and non-sensitive notes only, never secrets or data**. Delete the folder
   any time to reset.
-- **Credentials.** It never types passwords, creates accounts, or asks you to paste tokens into chat.
-  You authenticate the browser by hand, or supply a token via an environment variable / OS keychain.
-  Tokens are never written to disk and are scrubbed from the report and saved evidence.
+- **Credentials.** If you point it at a `.env` file, the test programs it runs load the values from there.
+  It's designed to use credentials only against your own app, and never to show their values in the
+  conversation or save them in reports, notes, or tests. It remembers only the file's location and the
+  credential names. It never creates accounts or asks you to paste a password or token into chat.
 - **Session files.** If you capture a browser session for repeatable UI checks, the live
   `storage-state` lives under `qa-bug-hunt/.auth/` (gitignored) — treat it like a credential.
 - **Nothing auto-runs on install.** There is no bundled `.mcp.json`, so enabling the plugin starts no
@@ -245,11 +368,8 @@ Install straight from GitHub — this repo is itself a Claude Code marketplace. 
 
 Verify with `/plugin` (or `claude plugin list`). Update later with `/plugin marketplace update`.
 
-**Trial for one session (no install):**
-```bash
-git clone https://github.com/MartinHar/qa-bug-hunter
-claude --plugin-dir ./qa-bug-hunter
-```
+To try it for one session without installing, see
+[INSTALL.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md).
 
 > This is the way to install today — the plugin isn't in Anthropic's `claude-community` marketplace
 > yet. For other methods (personal skills dir, sharing with a team) and the maintainer release flow,
@@ -273,16 +393,16 @@ equivalent into the project's `.mcp.json`.)
 
 ## Auth in 30 seconds
 
-You don't hand Claude any credentials. Sessions and any auth files live in `qa-bug-hunt/.auth/`
-(gitignored). Pick the fit — full detail in `skills/qa-bug-hunter/references/auth-and-sessions.md`:
+**Easiest:** keep test credentials in one `.env` file and tell the hunter where it is. See
+[Testing with logins, APIs, and databases](#testing-with-logins-apis-and-databases) near the top.
 
-- **Interactive:** Claude opens the login page, **you log in by hand**, the session persists.
-- **Repeatable / CI:** capture the session once to `qa-bug-hunt/.auth/state.json` (via the MCP's
-  storage tool or `npx playwright open --save-storage=…`), then run the MCP with
-  `--isolated --storage-state=./qa-bug-hunt/.auth/state.json`.
-- **APIs / token SPAs:** keep the token in an env var (or a sensitive setting); seed
-  token-in-localStorage apps with the MCP's `--init-script`.
-- **Authorization bugs:** keep one session file per identity (`userA`, `userB`, `admin`) and swap.
+Other options, with full detail in `skills/qa-bug-hunter/references/auth-and-sessions.md`:
+
+- **Log in by hand:** Claude opens the login page, you log in, and the session is kept. Use this for SSO,
+  captchas, and one-time codes.
+- **Save a session:** log in once and store it in `qa-bug-hunt/.auth/state.json` (ignored by git), then
+  reuse it in later runs.
+- **Several users:** one saved session per user (`userA`, `userB`, `admin`), for checking who can see what.
 
 ## How to use it
 
@@ -334,6 +454,18 @@ Claude: [reads utils/, runs the type-checker + existing tests, flags a suspiciou
           create the list inside the function.
 ```
 
+## Privacy and support
+
+QA Bug Hunter is an independent project. It isn't made, sponsored, or endorsed by Anthropic.
+
+The plugin has no server and collects nothing: no analytics, and nothing is sent to its author. Claude Code
+processes your code as it does in any session, and tests talk only to the apps you point them at. Reports
+stay in your project's `qa-bug-hunt/` folder and notes stay in `~/.qa-bug-hunter/`; delete either whenever
+you like.
+
+Questions, bugs, or a security concern: [open an issue](https://github.com/MartinHar/qa-bug-hunter/issues).
+Please don't include credentials or private code.
+
 ## Evals
 
 `evals/` holds small scenarios (a planted bug it should catch, correct code it should *not* flag, a
@@ -366,6 +498,7 @@ The full GitHub repo. The plugin-directory version leaves out `hooks/`, `evals/`
 ```
 qa-bug-hunter/
 ├── .claude-plugin/                # manifests + icon.png
+├── assets/                        # images for this README
 ├── commands/hunt.md               # /qa-bug-hunter:hunt — deterministic entry point
 ├── agents/partition-scanner.md    # subagent type for whole-codebase deep scans
 ├── hooks/                         # OPTIONAL read-only guard — OFF by default
@@ -389,7 +522,9 @@ qa-bug-hunter/
 │   │   ├── concurrency-confirmation.md
 │   │   ├── repro-execution.md
 │   │   ├── auth-and-sessions.md
+│   │   ├── credentials.md
 │   │   ├── ui-verification.md
+│   │   ├── terminal-evidence.md
 │   │   └── bug-report-format.md
 │   └── templates/service-card.md  # per-service knowledge card
 ├── evals/                         # scenarios + rubrics to test the skill

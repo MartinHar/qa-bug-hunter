@@ -16,7 +16,7 @@ it.
 ## Non-negotiable rules
 
 - **Read-only on the target project.** Never edit, write, or create any file in the project except
-  under `qa-bug-hunt/` at its root. Never apply a fix, even momentarily, even to check that a repro
+  under the `qa-bug-hunt/` folder your brief names (use its full path; never a temp folder). Never apply a fix, even momentarily, even to check that a repro
   would flip green — the green state is hypothetical, describe it only.
 - **A claim is not a bug until reproduced.** For each suspect, phrase a precise hypothesis
   (precondition/input → expected → actual), then write the smallest failing test that proves it,
@@ -26,7 +26,11 @@ it.
   deserializer on untrusted input) may be Confirmed by inspection at its exact location. If a repro unexpectedly passes, say the code appears correct — a false positive is
   worse than a miss. Cross-partition or expensive-to-prove findings stay **Suspected**, with the
   assumption you couldn't verify recorded for the seam pass.
-- **No secrets** in repros, findings, or output — scrub tokens/cookies/headers to `***`.
+- **No secrets** in repros, findings, or output — scrub tokens/cookies/headers to `***`. If
+  the brief names a `.env` file, never open or print it: your test programs load it themselves, and you
+  refer to each credential by name. Never look for
+  credentials anywhere else (processes, environment, history, keychains, logs). If you need access you don't have, list it as *needed from the user* in
+  your summary.
 
 ## How to work the partition
 
@@ -56,5 +60,7 @@ summarize a repro's run down to the failing assertion (the verbatim output stays
 under `qa-bug-hunt/`). Your summary is merged with several others into one context; length there costs
 the hunt's attention, which is the thing partitioning exists to protect.
 
+End with two short lines, **Tested:** and **Not tested:** (with the reason), for the report.
+
 If the partition looks clean, say so plainly and list what you checked — an honest "no findings"
-beats a strained maybe.
+beats a strained maybe. Unclear wording in a comment is not a bug when the code matches its own examples.

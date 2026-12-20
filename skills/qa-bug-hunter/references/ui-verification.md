@@ -6,7 +6,7 @@ The browser is a **fallback**, used only after concluding no unit/component test
 ## CLI first (default)
 
 Write a Playwright **CLI** test as the repro: `@playwright/test`, run headless with
-`npx playwright test`, file kept in `qa-bug-hunt/repros/` (e.g. `qa-bug-hunt/repros/<slug>.spec.ts`).
+the Playwright `test` command, file kept in `qa-bug-hunt/repros/` (e.g. `qa-bug-hunt/repros/<slug>.spec.ts`).
 This is deterministic, reusable, cheap, and doubles as a regression test.
 
 - Detect whether the project already has `@playwright/test` (check `package.json` / `node_modules`). If
@@ -53,6 +53,25 @@ it interactively, codify it back into a CLI test where feasible. Either way evid
    path in the report.
 6. **Close the browser** when done. (In isolated mode, closing discards that session's state — that's
    expected; reload the storage-state file next time.)
+
+## Act as a real end user
+
+Test the way a person uses the app, not the way a script can.
+
+- **Get there like a user.** Start from a page a user would start from and use the menus, links, and
+  buttons. Opening a URL directly is fine when a user could have it as a link or bookmark.
+- **Use what's visible.** Find things by their label, text, or role. Click, type, and press keys. Don't
+  force clicks on hidden or disabled elements, call the page's functions, or edit its state to trigger the
+  bug: a bug only a script can reach isn't a user's bug.
+- **Do what real people do.** Along with the normal path, try what fits the screen: double-click submit, go
+  back, refresh halfway, leave a field empty, paste text with spaces, use only the keyboard, use a phone
+  size, open a second tab.
+- **Judge what a user would notice.** Is the message clear? Did it say it saved, and is it still there after
+  a refresh? Can they tell what to do next?
+- **Shortcuts are fine for setup only**, such as creating test data through the API or loading a saved
+  login. Say so in the report, and still do the steps that show the bug by hand.
+
+Write the steps in the report as user actions ("Click **Save**"), not selectors.
 
 ## Make the repro deterministic
 

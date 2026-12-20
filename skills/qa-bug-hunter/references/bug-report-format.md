@@ -2,7 +2,8 @@
 
 ## Where the report goes
 
-Write the report to a **uniquely-named markdown file inside `qa-bug-hunt/`** at the project root:
+Write the report to a **uniquely-named markdown file inside `qa-bug-hunt/`** (the folder SKILL.md → *The working folder*
+sets up; never a temp folder):
 
 - Filename: `bug-report-<UTC-timestamp>-<slug>.md`, where the timestamp is `YYYYMMDD-HHMMSS`
   (`date -u +%Y%m%d-%H%M%S`) and `<slug>` is a short kebab-case tag for the target (e.g.
@@ -10,12 +11,27 @@ Write the report to a **uniquely-named markdown file inside `qa-bug-hunt/`** at 
 - One file per run; it contains all findings from that run.
 - Reference evidence by relative path — `./repros/<test>` for the failing test and
   `./evidence/<file>` for screenshots/traces — so the report and its evidence stay together.
-- After writing it, summarize in chat and give the user the file path.
+- After writing it, summarize in chat and give the user the **full** file path.
 
 ## Structure
 
 Report each finding with this structure. Lead with the most severe finding, group related ones, and
 label every finding Confirmed or Suspected — never blur the two.
+
+## Tested / not tested
+
+Every report **opens** with this, even when no bugs were found. Keep it very short: at most five items per
+line, a few words each, readable by someone who doesn't code.
+
+```
+## Tested / not tested
+- Tested: login form (browser), order totals (unit tests), GET /orders with a token (live API)
+- Not tested: refunds (no test account), admin pages (no admin login), performance (out of scope)
+```
+
+Be honest here. Something you only read, and didn't run, is *read, not run*, which is not "Tested". Give the
+reason for everything not tested, and name any credential that was missing. Repeat these lines in the chat
+summary.
 
 ## In short
 
@@ -83,7 +99,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 - Environment: local | staging; relevant versions/flags; identity used (for authz bugs)
 - Preconditions: what must be true to hit it (data, state, role)
 - Steps to reproduce (REQUIRED — exact, numbered, runnable by a third party with no extra context):
-    1. <exact command or click, e.g. `npx playwright test ./repros/login.spec.ts`>
+    1. <exact command or click, e.g. `playwright test ./repros/login.spec.ts`>
     2. ...
 - Manual reproduction (REQUIRED — how a human reproduces it by hand, or why they can't). Mark which:
     `(walked by hand)` actually executed this run · `(derived from code path, not hand-executed)` inferred from a reachable surface, bug confirmed by unit test · `Not manually reproducible — <reason>`
@@ -92,7 +108,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 - Expected:    what should happen
 - Actual:      what happens instead
 - Confirmed via: unit test | standalone program | Playwright CLI | Playwright MCP | inspection (security exception only) — what proved it
-- Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshot(s) for UI findings (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / console + network errors / logs
+- Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshot(s) for UI findings (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / for API and terminal findings, the saved output (`./evidence/<bug-id>-<n>-<what>.txt`) and its marked image (`.png`, see terminal-evidence.md) / console + network errors / logs
 - Root-cause hypothesis: best current explanation of why
 - Suggested fix: a recommendation for the team — this skill does not apply it
 - Notes / assumptions: anything that affects interpretation
@@ -101,7 +117,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 ## Regression check (warm hunts)
 
 When the knowledge base has prior findings for this target (see `knowledge-base.md`), the report
-**opens** with a short regression table — before any new findings:
+has a short regression table right after *Tested / not tested*, before any new findings:
 
 | Prior finding (fingerprint) | Severity | Repro | Result |
 |---|---|---|---|
@@ -116,7 +132,8 @@ When the knowledge base has prior findings for this target (see `knowledge-base.
 
 - **Don't inflate.** Stating one confirmed Critical plus three honest Suspecteds is more useful than
   ten findings dressed up as certainties.
-- **No false positives.** If a repro unexpectedly passes, report that the code appears correct rather
+- **No false positives.** A comment whose wording could be clearer is not a bug when the code matches its
+  examples and callers. If a repro unexpectedly passes, report that the code appears correct rather
   than straining to call it a bug.
 - **This skill reports; it never applies fixes.** A suggested-fix line is a recommendation for the
   team, not an action the skill takes — fixing is out of scope for a QA hunt.

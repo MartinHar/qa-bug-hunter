@@ -3,7 +3,28 @@
 All notable changes to the QA Bug Hunter plugin. Versions follow [semver](https://semver.org/):
 patch for fixes, minor for new behavior, major for breaking changes.
 
-## 1.11.1 — 2026-12-20
+## 1.12.0 — 2026-12-20
+
+- **Test credentials from your `.env` file.** Keep API tokens, logins, and database addresses in one file
+  beside your repos and tell the hunter where it is, once. It remembers the location, its test programs
+  load the values, and the values are kept out of the conversation, reports, and notes. Rules in the new
+  `references/credentials.md`; usage in the README; guarded by the new eval 06.
+- **Reports always go in `qa-bug-hunt/` in your root folder**, never in a temp folder: the repo you're in,
+  or the folder that holds your repos. With no usable root, they go in `~/Documents/qa-bug-hunt/`, which is
+  created if missing.
+- **Images for API and terminal bugs.** The real output is saved as text and turned into a marked image
+  (`references/terminal-evidence.md`).
+- **"Act as a real end user"** in every browser test.
+- **Every report opens with "Tested / not tested"**, and every hunt writes a report, even a clean one.
+- **Asks for missing tokens, logins, or addresses** in one message, and points to the `.env` file.
+- **Credentials come only from your file or your own login**, never from running processes, the environment,
+  or anywhere else on the computer.
+- **Saved locations are shown at the start of every hunt**, and a missing one is reported, never silently
+  replaced with another copy.
+- **Fewer false alarms:** unclear wording in a comment is no longer reported as a bug.
+- **Saved locations respect `$QA_KNOWLEDGE_DIR`** instead of always using the default notes folder.
+- **Must-do rules now open SKILL.md**, and "find the bug and fix it" is plainly a hunt rather than an
+  exception. The hunt ends with the report and doesn't go on to apply the fix.
 
 Fixes from a bug hunt on this repo, plus changes for the plugin directory, which rejects bundled scripts.
 
@@ -11,7 +32,7 @@ Fixes from a bug hunt on this repo, plus changes for the plugin directory, which
   `references/ui-verification.md`. It also fixes three defects in the old helper: boxes left on empty space
   after a scroll, marks hidden behind modal dialogs, and crashes with some page setups.
   `save-auth-state.mjs`, which failed when run as documented, is replaced by
-  `npx playwright open --save-storage`.
+  `playwright open --save-storage`.
 - **Install commands link to each tool's official instructions.** The Playwright MCP is added at user
   scope, so setup really is once per machine.
 - **Read-only check compares against a baseline** taken at the start of the hunt, so the user's own

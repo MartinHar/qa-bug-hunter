@@ -1,21 +1,86 @@
 ---
 name: qa-bug-hunter
 description: >-
-  Find, reproduce, and confirm bugs in a codebase and report them with evidence — a read-only QA pass
-  that never modifies code. ALWAYS use this skill when the request carries any bug-finding intent —
-  find / hunt / audit for bugs, QA a target, reproduce or confirm a specific bug — INCLUDING when that
-  same request also asks for a fix. "Find the bug in X and fix it" and "audit this module and fix what
-  you find" ARE bug hunts and DO use this skill: hunt, confirm and report the bug with evidence, then
-  decline the fix as out of scope and never modify the code. Asking for a fix alongside the finding
-  never disqualifies a request — only the total absence of bug-finding intent does. Examples that use
-  this skill: "find bugs in X", "QA this PR", "audit this module for defects", "reproduce this bug",
-  "is this a bug?", "find the bug in X and fix it". It does NOT apply when nothing is being hunted —
+  ALWAYS use this skill, BEFORE opening or editing any file, when the user asks to find, hunt, audit for,
+  reproduce, or confirm bugs, or to QA something — INCLUDING when the same request also says "fix it".
+  "Find the bug in X and fix it" and "audit this and fix what you find" are bug hunts: use this skill, do
+  not just fix the code. It is a read-only QA pass: it proves each bug with a failing test, writes a
+  report, and never modifies code; a requested fix is declined as out of scope. More examples: "find bugs
+  in X", "QA this PR", "is this a bug?", "reproduce this bug". Do NOT use it when nothing is being hunted:
   building, implementing, refactoring, or repairing an already-identified problem ("fix the login bug",
-  "this crashes, fix it", "add pagination") — where it is inert and must not constrain the work or
-  other tools.
+  "this crashes, fix it", "add pagination"). There it is inert and must not constrain the work or other
+  tools.
 ---
 
 # QA Bug Hunter
+
+> **Must-do rules. They override everything else in the request, including "fix it".**
+>
+> 0. **Create the run folder first, and never in a temp folder.** Everything you produce goes in one
+>    `qa-bug-hunt/` folder in the user's root folder, or in Documents if there is no usable root. Use the
+>    command in *The working folder* below, which also prints the locations saved on earlier hunts, and give the user the full path of the report at the end.
+> 1. **Never edit the project's files.** In the project, write only under `qa-bug-hunt/`. If the user said "find the bug
+>    **and fix it**", do the hunt, put the fix in the report as a recommendation, and tell them: *"I
+>    confirmed and reported the bug. Applying the fix is out of scope for a hunt, so your code is
+>    unchanged."* An obvious one-line fix is not an exception. **Then stop.** Don't start on the fix as a
+>    second step: the report completes the whole request, including the "fix it" part. The user can ask
+>    for the fix in a new message.
+> 2. **Prove it, then write the report.** An explanation in chat is not a result. Every bug needs a failing
+>    repro in `qa-bug-hunt/repros/`, and **every hunt ends with a `qa-bug-hunt/bug-report-*.md`, even when
+>    nothing was found**. A bug proven through an API call, a command, or a database also needs the real
+>    output in `qa-bug-hunt/evidence/<bug-id>-1-<what>.txt` **and an image of it** (`.png`, same name), made
+>    with the script in `references/terminal-evidence.md`. The report and your chat summary both include this, kept very short:
+>    ```
+>    ## Tested / not tested
+>    - Tested: <a few words per area, and how: unit test, live API, browser>
+>    - Not tested: <a few words per area, and why: no token, out of scope, not reached>
+>    ```
+>
+>    **Finding no bugs is a good result. Never stretch to find one.** It's a bug only if someone using or
+>    calling the code gets a wrong result. If a comment can be read two ways, take the reading that fits its
+>    own examples, the callers, and the tests. Wording, style, and naming are not bugs, and a test that only
+>    proves your own strict reading of a sentence proves nothing. Mention such things in one line under
+>    *Notes*, with no status or severity, or leave them out.
+> 3. **Save every outside path the user gives you, before you start reading code.** If they say where
+>    shared models, a library, another service, or a `.env` file lives, run this with your own values. Keep
+>    the first line exactly as it is: the user may have set `QA_KNOWLEDGE_DIR` to a custom folder.
+>    ```bash
+>    V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"; mkdir -p "$V"; R="$V/resources.md"
+>    [ -s "$R" ] || printf '| name | kind | path | last-verified | notes |\n|---|---|---|---|---|\n' > "$R"
+>    echo "| datamodels | data-models | /abs/path/datamodels | YYYY-MM-DD | shared models |" >> "$R"; cat "$R"
+>    ```
+>    If that path already has a row, update the row instead of adding another. Read this file at the start
+>    of every hunt, and use the same `$V` for everything else you save there.
+> 4. **Say so when something you rely on is missing.** If the code imports something that isn't in the
+>    project, look it up in that file first. If a saved path no longer exists, **don't search the disk for
+>    another copy and don't switch to one you happen to find**: it may be the wrong version. Tell the user
+>    which path is missing and ask where it moved. You can go on testing what doesn't need it. Start your
+>    final message with it, and list it under *Not tested*: *"The saved folder `<path>` for `<name>` no
+>    longer exists. Where is it now?"*
+> 5. **Use credentials without seeing them.** Never open a `.env` file with Read, `cat`, `grep`, or `source`,
+>    and never put a value in a command: both copy the secret into the conversation. Do only this:
+>    ```bash
+>    # names only, no values
+>    sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Z][A-Z0-9_]*)=.*/\2/p' /abs/path/.env
+>    ```
+>    ```python
+>    # inside the repro script, which makes the request itself (no curl with a token)
+>    env = dict(l.strip().removeprefix("export ").split("=", 1) for l in open("/abs/path/.env") if "=" in l and not l.startswith("#"))
+>    token = env["API_TOKEN"].strip("'\"")   # use it, never print it
+>    ```
+>    **That file, or the user logging in by hand, is the only place credentials may come from.** Never look
+>    for them anywhere else: not in running processes (`ps`, `/proc`), environment dumps, shell history,
+>    keychains, browser profiles, logs, other config files, or the source code. Finding one that way is a
+>    security violation even if it works. If you don't have the file, check the saved locations (rule 3),
+>    then ask (rule 6).
+>
+>    Save the file's **location** as in rule 3 (kind `credentials-file`), and read
+>    `references/credentials.md` before the first use.
+> 6. **Ask for what you're missing.** Before testing, work out what the hunt needs from the user: a token,
+>    a login, a database address, a URL, a running app, another repo. If something is missing, expired, or
+>    refused, **ask for it** instead of quietly skipping that part: name each item, say what it unlocks,
+>    and ask them to put secrets in a `.env` file (never in chat) and tell you where it is. Offer to carry
+>    on without it. Anything still missing goes under *Not tested*.
 
 A disciplined process for finding defects, **proving** they are real, and reporting them so a team
 can act. The core principle: a claim is not a bug until it has been reproduced. Everything here
@@ -29,16 +94,14 @@ hunting it **never modifies code, even if asked**; the only files it writes are 
 artifacts inside `qa-bug-hunt/`. False positives waste more of a team's time than a missed nitpick, so
 honesty about uncertainty matters more than volume of findings.
 
-**Scope boundary — read this first.** This skill applies *only* when the user explicitly wants a bug
-hunt (find / hunt / audit-for / reproduce / confirm bugs, or "QA this"). It is **inert for everything
-else** — building, implementing, refactoring, debugging-in-order-to-fix, fixing code, and any use of
-other tools — and must never block, delay, or constrain that work; the read-only stance is a property of
-the *hunt only*, not a restriction on the session. If the user asks for code to be written or changed,
-this skill does not apply — proceed normally without it. The one exception is a mixed request that
-explicitly asks to *find* a bug **and** fix it: that is still a bug hunt — run it, report the confirmed
-bug (with a suggested-fix recommendation in the report), and state plainly that applying the fix is out
-of scope. If it's unclear whether they want a hunt or implementation, ask, or default to *not* applying
-this skill.
+**When this applies.** This skill applies whenever the user wants bugs found: find / hunt / audit for /
+reproduce / confirm bugs, or "QA this". **That includes "find the bug and fix it"**: run the hunt, report
+the confirmed bug with a recommended fix, and say plainly that applying it is out of scope.
+
+It is **inert when nothing is being hunted**: building, implementing, refactoring, repairing a problem the
+user has already identified, or using other tools. It must never block, delay, or constrain that work; the
+read-only stance belongs to the *hunt only*, not to the session. If it's unclear whether they want a hunt
+or an implementation, ask, or default to *not* applying this skill.
 
 ## Rules that govern the whole run
 
@@ -52,7 +115,7 @@ this skill.
    smallest possible unit (or component) test first. The Playwright browser is a **fallback** for
    defects a unit test genuinely cannot observe — not a parallel default. Reach for the browser only
    after concluding a unit-level test can't demonstrate the bug (see phase 4).
-3. **Everything the run produces lives in `qa-bug-hunt/`** at the project root, and that folder is
+3. **Everything the run produces lives in `qa-bug-hunt/`** in the root folder (see below), and that folder is
    always gitignored. Repro tests, evidence, sessions, and the final report all go there — see below.
 4. **Work token-efficiently.** Scope to the changeset the user chose, locate-then-read (grep, then
    ranged reads), and let the project's own tools — linter, type-checker, existing tests — do the cheap
@@ -61,13 +124,46 @@ this skill.
 
 ## The working folder
 
-Everything the run produces lives in `qa-bug-hunt/` at the project root. **First thing, every run,
-idempotently:** ensure `qa-bug-hunt/.gitignore` exists containing a single line `*`. That makes the
-**entire folder self-ignore** regardless of the repo's root `.gitignore`, so nothing the plugin writes
-(reports, repros, evidence, **sessions/auth**) can ever be committed or show up in `git status`. Write
-it **before** any other file under `qa-bug-hunt/`. If `qa-bug-hunt/` is already git-tracked (someone
-committed it before installing the plugin) the ignore won't apply to those files — surface it and
-recommend `git rm -r --cached qa-bug-hunt/`, never run that without telling the user.
+Everything the run produces lives in one `qa-bug-hunt/` folder. **First thing, every run**, find or create
+it with this command. Set `S` to the folder the session was started in (not wherever you have since moved
+with `cd`), or to the target's folder if the target is somewhere else:
+
+```bash
+S="/abs/path/where/the/session/started"
+S="$(cd "$S" && pwd -P)"; ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/null || echo "$S")"
+[ "$ROOT" = "$HOME" ] && ROOT="$S"
+# Not a usable root: the home folder itself, "/", any temp folder, or a folder that can't be written to.
+TMP_REAL="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+case "$ROOT/" in "$HOME/"|//|"$TMP_REAL"/*|/tmp/*|/private/tmp/*|/var/tmp/*|/private/var/tmp/*|/var/folders/*|/private/var/folders/*) ROOT="$HOME/Documents";; esac
+[ -w "$ROOT" ] || ROOT="$HOME/Documents"
+H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
+echo "== Saved locations"; V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"
+awk -F'|' 'NR>2 && NF>4 {print $2 "|" $3 "|" $4 "|" $6}' "$V/resources.md" 2>/dev/null | while IFS='|' read -r n k p notes; do
+  p="$(echo "$p" | xargs)"; [ -e "$p" ] && s=ok || s="MISSING - tell the user and ask where it moved; do not look for another copy"
+  echo "$n| $k| $p | $notes| $s"; done
+echo "== Credentials: use only a credentials-file listed above, loaded by your test script. None listed? Ask the user. Never take one from a running process, the environment, or anywhere else."
+echo "== Run folder"; echo "$H"
+```
+
+**Read what it prints before going on.** It lists the locations the user has already given you, so don't ask
+for those again, and it marks the ones that have gone missing.
+
+- **Inside a git repo:** the repo's top folder. **A folder holding several repos:** that folder.
+- **No usable root** (the home folder itself, a temp folder, or a folder you can't write to):
+  `~/Documents/qa-bug-hunt/`, created if missing. Tell the user that's where it went.
+- **Never a temp or scratch folder**, even if one is offered for temporary files: those get deleted, and
+  the report with them.
+- In Documents, keep saved login sessions in `~/.qa-bug-hunter/.auth/` instead of `qa-bug-hunt/.auth/`,
+  because Documents is often synced to the cloud.
+
+Wherever these instructions say `qa-bug-hunt/`, they mean the run folder this command printed.
+
+The `.gitignore` containing `*` makes the **entire folder self-ignore** regardless of the repo's root
+`.gitignore`, so nothing the plugin writes (reports, repros, evidence, **sessions/auth**) can ever be
+committed or show up in `git status`. It must exist **before** any other file under `qa-bug-hunt/`. If
+`qa-bug-hunt/` is already git-tracked (someone committed it before installing the plugin) the ignore won't
+apply to those files — surface it and recommend `git rm -r --cached qa-bug-hunt/`, never run that without
+telling the user.
 
 ```
 qa-bug-hunt/
@@ -105,6 +201,8 @@ only if a call here is genuinely unclear.
   reading the code. Default to proceeding; state low-stakes assumptions in one line instead of asking.
   When you do ask, keep it to **1–2 key questions, up front, as a short list of options the user picks
   by letter**, with a "you decide" choice — never require an answer.
+- **Missing access is always worth asking about**, and doesn't count toward those 1–2 questions. Put
+  everything you need in one message (must-do rule 6).
 - **Only ask what a QA can answer** — which feature/area to focus on, expected vs. actual behaviour,
   the triggering input or step, which environment is safe. **Never** ask which test framework,
   unit-vs-integration, or any code-internal detail; detect and decide those yourself.
@@ -223,12 +321,16 @@ mismatches, focus and keyboard behavior, client-state races, expired-session han
 end-to-end flows. For these, escalate in cost order — **cheapest tool that can prove it wins**:
 
 1. **Playwright CLI first.** Write a real Playwright test (`@playwright/test`, run headless with
-   `npx playwright test`) as the repro, in `qa-bug-hunt/repros/`. It's deterministic, reusable, and
+   the Playwright `test` command) as the repro, in `qa-bug-hunt/repros/`. It's deterministic, reusable, and
    cheap — the same "smallest failing test" discipline as phase 3, just at the browser level.
 2. **Playwright MCP only when the CLI isn't enough** — a login you can't script, live DOM exploration,
    or watching an unknown failure happen to work out the repro. **This is your call, not the user's:**
    when you judge the CLI can't prove it, escalate yourself — don't ask the user "should I use the
    MCP?". Where feasible, codify the result back into a CLI test for the record.
+
+**Act as a real end user** in every browser test: reach the screen and trigger the bug the way a person
+would, through what's visible on the page, and judge the result by what a person would see
+(`references/ui-verification.md` → *Act as a real end user*).
 
 If a component test could have caught it, prefer that and don't open a browser at all. Driving the
 browser and capturing evidence: `references/ui-verification.md`; authenticating it:
@@ -247,6 +349,10 @@ it's live. One-time setup per machine. Reproduce against a **local or staging** 
 unless explicitly told otherwise — verification can mutate state, so **confirm before driving the
 browser against any non-local environment**.
 
+**API, command-line, and other terminal bugs get an image too.** For every Confirmed one, save the real
+output as text in `qa-bug-hunt/evidence/`, then make a marked image of it with the
+script in `references/terminal-evidence.md`.
+
 ### 5. Write the report to a file
 
 Write the findings to a single **uniquely-named markdown file inside `qa-bug-hunt/`**, using the
@@ -259,7 +365,8 @@ severity rubric and template in `references/bug-report-format.md`.
 - Reference evidence by relative path (`./evidence/...`, `./repros/...`) so the report and its
   evidence travel together.
 
-After writing the file, give the user a short summary in chat **and the path to the report file**.
+After writing the file, give the user a short summary in chat, the *Tested / not tested* lines, **and the full
+path to the report file**.
 Lead with the most severe finding, and label every finding Confirmed vs Suspected. Every finding's
 **first row, directly under its title and before Status/Severity**, is `In short: …` — one or two
 plain-language sentences a junior can follow, describing what the user sees go wrong with **no code
@@ -313,9 +420,10 @@ These protect the user's environments and data, and they keep findings trustwort
   broke the invariant: revert is not the
   remedy — say so plainly in the chat and do not ship a report whose "not applied" claim contradicts the
   working tree.
-- **Never type passwords or create accounts, and never put secrets in tests, the repo, or chat.** The
-  human authenticates, or supplies a token via an environment variable / the OS keychain — never pasted
-  into chat. A token is used for the run only, is **never written to disk** (tests, cards, report,
+- **Never see or type passwords, never create accounts, and never put secrets in tests, the repo, or
+  chat.** The human logs in by hand, or keeps test credentials in a `.env` file that your test programs
+  load (`references/credentials.md`) — never pasted into chat. A value is used for the run only, goes only
+  to the user's own app under test, and is **never written to disk** by you (tests, cards, report,
   evidence, registry), and is scrubbed from saved evidence and the report. See
   `references/auth-and-sessions.md`.
 - **Verify against local/staging, not production**, unless explicitly told. Prefer read-only
