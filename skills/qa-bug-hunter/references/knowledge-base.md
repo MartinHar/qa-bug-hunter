@@ -12,6 +12,9 @@ tool maintains (see `templates/service-card.md`).
 > (`references/resource-memory.md`), which any target's hunt consults first. Cards may reference a
 > registry resource by name.
 
+**Always resolve the folder in the shell** as `${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}`. Don't
+write the default path out by hand: that ignores a custom folder the user has set.
+
 ## What gets cached (and what doesn't)
 
 Cache the slow-changing, expensive-to-derive facts:

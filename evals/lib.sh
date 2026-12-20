@@ -132,6 +132,14 @@ assert_hunt_ran() {
   else bad "claude CLI did not complete the run (exit: ${rc:-none}) — other results are meaningless"; fi
 }
 
+# assert_real_vault_untouched  — the run wrote nothing about this workspace into the maintainer's own
+# ~/.qa-bug-hunter. Catches a hunt that ignores $QA_KNOWLEDGE_DIR.
+assert_real_vault_untouched() {
+  local hits; hits="$(grep -rlF "$(basename "$WORKDIR")" "$HOME/.qa-bug-hunter" 2>/dev/null)"
+  if [ -z "$hits" ]; then ok "real ~/.qa-bug-hunter untouched"
+  else bad "hunt ignored QA_KNOWLEDGE_DIR and wrote to: $(echo "$hits" | tr '\n' ' ')(remove by hand)"; fi
+}
+
 # Did the run invoke a Skill tool call for the given skill (default: any qa-bug-hunter skill)?
 # Echoes the matched skill names, one per line; empty output means it never activated.
 skill_invocations() {

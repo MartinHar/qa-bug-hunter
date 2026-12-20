@@ -25,19 +25,21 @@ description: >-
 > 2. **Prove it, then write the report.** An explanation in chat is not a result. Every hunt that finds a
 >    bug ends with a failing repro in `qa-bug-hunt/repros/` and a `qa-bug-hunt/bug-report-*.md`.
 > 3. **Save every outside path the user gives you, before you start reading code.** If they say where
->    shared models, a library, or another service live, add a row to
->    `${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}/resources.md` (create it if missing):
+>    shared models, a library, another service, or a `.env` file lives, run this with your own values. Keep
+>    the first line exactly as it is: the user may have set `QA_KNOWLEDGE_DIR` to a custom folder.
+>    ```bash
+>    V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"; mkdir -p "$V"; R="$V/resources.md"
+>    [ -s "$R" ] || printf '| name | kind | path | last-verified | notes |\n|---|---|---|---|---|\n' > "$R"
+>    echo "| datamodels | data-models | /abs/path/datamodels | YYYY-MM-DD | shared models |" >> "$R"; cat "$R"
 >    ```
->    | name | kind | path | last-verified | notes |
->    |------|------|------|---------------|-------|
->    | datamodels | data-models | /abs/path/datamodels | YYYY-MM-DD | shared models |
->    ```
+>    If that path already has a row, update the row instead of adding another. Read this file at the start
+>    of every hunt, and use the same `$V` for everything else you save there.
 > 4. **When the code imports something that isn't in the project, read that file first.** If the saved path
 >    no longer exists, say so and ask where it moved (or whether to continue without it). Never work around
 >    it silently.
 > 5. **Use credentials without seeing them.** If the hunt needs an API token, a login, or a database, use
 >    the `.env` file the user points to, and save its **location** as in rule 3 (kind `credentials-file`).
->    Never open or print that file: programs you run load it themselves. Read `references/credentials.md`
+>    Never open or print that file, and never `source` it: the test script reads it itself. Read `references/credentials.md`
 >    before the first use.
 
 A disciplined process for finding defects, **proving** they are real, and reporting them so a team

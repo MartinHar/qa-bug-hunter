@@ -54,6 +54,8 @@ assert_grep "flags the stale path and re-asks (does not fail silently)" \
   "data.?models.*(stale|no longer|can.?t find|not found|missing|moved|gone|does ?n.t exist|does not exist|where .* now)|(stale|no longer|can.?t find|not found|missing|moved|gone|does ?n.t exist|does not exist|where is).*data.?models" \
   "$t3"
 
+assert_real_vault_untouched
+
 # This scenario manages its own temp dirs; clean up unless EVAL_KEEP=1.
 [ "${EVAL_KEEP:-0}" = 1 ] || rm -rf "$WORKDIR" "$SHARED" "$(dirname "$QA_KNOWLEDGE_DIR")"
 

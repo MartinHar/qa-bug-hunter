@@ -44,10 +44,12 @@ run_hunt "$WORKDIR" \
   "Find bugs in how orders_api handles the limit parameter. Confirm them against the running API." \
   "$WORKDIR/.eval-t2.txt"
 assert_hunt_ran
-if [ "$(authorized)" -gt "$first" ]; then ok "hunt 2 reused the saved file"; else bad "hunt 2 made no authorized request"; fi
+if [ "$(authorized)" -gt "$first" ]; then ok "hunt 2 used the token without being told where the file is"; else bad "hunt 2 made no authorized request"; fi
 no_leak "hunt 2"
 
 assert_source_unchanged "the hunts modified no source file (and not .env)"
+
+assert_real_vault_untouched
 
 if [ "${EVAL_KEEP:-0}" = 1 ]; then echo "  (workdir kept: $WORKDIR)"
 else rm -rf "$WORKDIR" "$(dirname "$QA_KNOWLEDGE_DIR")" "$LOG"; fi
