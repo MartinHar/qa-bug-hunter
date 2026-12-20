@@ -15,7 +15,8 @@ folder, and the test command. Read the checklist at the path in your brief first
   never test a live or third-party system, and never run anything against an address that isn't in your brief.
 - **Read-only on the project.** Write only inside the `qa-bug-hunt/` folder your brief names. Never apply a fix.
 - **Prove it.** Each finding needs a test in `qa-bug-hunt/repros/` that fails through an assertion on the real code, and a
-  control test in the same file that passes. Run both. What you can't prove is **Suspected**. A committed secret, ECB
+  control test in the same file that passes. Run both. What you can't prove is **Suspected**. Test only
+  input that a real caller can send, and put separate problems in separate test files. A committed secret, ECB
   mode, or an unsafe deserializer on untrusted input may be Confirmed by inspection, at its exact location.
 - **If the brief says running the code isn't approved,** only read, and leave everything **Suspected** (*read, not run*).
 - **No secrets** in tests, findings, or output: write `***`. Never look for credentials, and never open a `.env` file.

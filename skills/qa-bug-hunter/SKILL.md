@@ -108,8 +108,8 @@ description: >-
 ## What this skill is for — and what it is not
 
 Finding and confirming bugs in code the user points you at — a file, a directory, a module, a PR
-diff, or a running feature. The deliverable is a **bug report with evidence**, written to a file. False positives
-waste more of a team's time than a missed nitpick, so honesty about uncertainty matters more than volume of findings.
+diff, or a running feature. False positives waste more of a team's time than a missed nitpick, so honesty about
+uncertainty matters more than volume of findings.
 
 **When this applies.** This skill applies whenever the user wants bugs found: find / hunt / audit for /
 reproduce / confirm bugs, or "QA this". **That includes "find the bug and fix it"** (must-do rule 1).
@@ -169,7 +169,8 @@ your next action, before you open the code:**
 3. No way to read it: a value only the ticket explains is a question, not a bug. End your final message with: *"I could
    not read `<key>`. Optional: paste it here and I'll remember it."*
 
-- Inside a git repo it's the repo's top folder; in a folder holding several repos, that folder.
+- Inside a git repo it's the repo's top folder; in a folder holding several repos, that folder. **The command decides,
+  not you:** use the folder it prints, even under a path like `.cache`.
 - **No usable root** (the home folder itself, a temp folder, or a folder you can't write to):
   `~/Documents/qa-bug-hunt/`, created if missing. Tell the user that's where it went.
 - In Documents, keep saved login sessions in `~/.qa-bug-hunter/.auth/`, since Documents often syncs to the cloud.
@@ -291,8 +292,7 @@ finding you can't verify across the boundary stays **Suspected**, never Confirme
 ### 2. Form precise hypotheses
 
 For each suspected defect, write it down as **precondition / input → expected → actual (suspected)**.
-A hypothesis you can't phrase that crisply isn't ready to test yet. This framing is also exactly what
-the unit test in the next phase needs to assert.
+A hypothesis you can't phrase that crisply isn't ready to test yet.
 
 **Name your source for "expected"**: a spec, docs, an existing test, or what a caller relies on. A crash on valid
 input, lost or corrupted data, and a security hole need no written source. Anything else without one is a question
@@ -337,13 +337,10 @@ as a standalone file, or must it be compiled/built against the project first?
   REPL for logic-only checks). Because this skill is read-only on the codebase, repros are never placed
   in the project's own source/test tree.
 
-**Read `references/repro-execution.md` for the full procedure** — toolchain detection, the
-contained-test-target / REPL approach for compiled languages, and where to add your own per-stack
-shortcuts.
+**Read `references/repro-execution.md` for the full procedure**, including compiled languages.
 
-For suspected **concurrency/idempotency** bugs, read `references/concurrency-confirmation.md` —
-it shows how to actually trigger the race and capture it as a consistently failing test, instead
-of leaving every race Suspected-by-inspection.
+For suspected **concurrency/idempotency** bugs, read `references/concurrency-confirmation.md`: it shows how to
+trigger the race and capture it as a failing test.
 
 Run isolated/read-only repros directly; confirm first only if a
 repro could change data or hit a shared environment. Capture the exact output verbatim — that output is
@@ -400,13 +397,18 @@ output as text in `qa-bug-hunt/evidence/`, then make a marked image of it with t
 
 ### 5. Write the report to a file
 
-Write the findings to a single **uniquely-named markdown file inside `qa-bug-hunt/`**, using the
-severity rubric and template in `references/bug-report-format.md`.
+Write one markdown file inside `qa-bug-hunt/`, using the template in `references/bug-report-format.md`.
 
-- Filename: `bug-report-<UTC-timestamp>-<slug>.md`, where the timestamp is `YYYYMMDD-HHMMSS` from the
-  system clock (`date -u +%Y%m%d-%H%M%S`) and `<slug>` is a short kebab-case tag for the target
-  (e.g. `auth-login`, `csv-parser`). The timestamp keeps every run's report unique.
+- Filename: `bug-report-<UTC-timestamp>-<slug>.md`, with the timestamp from `date -u +%Y%m%d-%H%M%S` and a short
+  kebab-case `<slug>` for the target (e.g. `auth-login`).
 - Reference evidence by relative path (`./evidence/...`, `./repros/...`).
+
+**Then check the report** with its real path in `F`. All four numbers must equal the number of findings. If not, fix the
+report:
+
+```bash
+F="/abs/path/bug-report.md"; for k in "In short" "Status" "Expected because" "Control"; do echo "$k: $(grep -c "^- \**$k" "$F")"; done
+```
 
 After writing the file, give the user a short summary in chat, the *Tested / not tested* lines, **and the full
 path to the report file**.

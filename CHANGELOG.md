@@ -15,6 +15,11 @@ for new features, and the first one for changes that could break how you use it.
   can see or change another user's data, and the report says that in-depth security wasn't tested.
 - **Large projects are always split** between helpers, even when they're only just over the limit.
 
+### Fixed
+- Reports could land in Documents when a project's path looked like a cache folder.
+- With many bugs at once, some findings were squeezed and lost their source or control line. The hunter now counts these
+  lines before it finishes.
+
 ### For maintainers
 - New eval 17: a normal hunt stays out of the security check. Eval 08 now checks that the helper is used. Eval 15 uses a
   realistic project of about 4,900 lines.
