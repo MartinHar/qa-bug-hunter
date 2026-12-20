@@ -3,7 +3,7 @@
 What changed in each version, newest first. In a version such as 1.12.0, the last number changes for fixes, the middle one
 for new features, and the first one for changes that could break how you use it.
 
-## Unreleased
+## 1.13.0 — 2026-12-20
 
 **In short:** stronger proof for every bug, reports that say what caused it, your tickets as a source, and more questions
 before anything that could affect you.
