@@ -73,7 +73,7 @@ of the tree.
    files.
 7. **Keep the browser out of non-UI hunts.** UI verification prefers the Playwright CLI (just a shell
    command, no tool overhead); the Playwright MCP loads no tools into context until a UI bug actually
-   needs it, at which point the plugin pulls it in itself — you don't enable it. So a backend or
+   needs it, and it is added only after the user agrees. So a backend or
    whole-codebase hunt runs with zero browser cost (see `ui-verification.md`).
 8. **Report by reference.** Cite file paths and minimal snippets, not pasted files.
 

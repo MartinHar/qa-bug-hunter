@@ -3,8 +3,10 @@
 Whole-codebase is the most error-prone scope, and the reason isn't tokens — it's **attention decay**:
 one context can't hold an entire repo without the model starting to skim, so quality drops the longer
 the run goes. So **never read the repo end to end in a single context.** When the scope is the whole
-codebase, follow this pipeline regardless of repo size. Each slice gets full attention, coverage is
+codebase, follow this pipeline. Each slice gets full attention, coverage is
 tracked, and cross-cutting bugs get a dedicated pass.
+
+**Small project? Skip the helpers.** If the setup command didn't print LARGE (3,000 lines or fewer), read it yourself in one pass, riskiest files first. Still check the contracts between its parts. Everything below is for larger repos.
 
 ## Warm start — a repeat whole-codebase hunt is incremental, not cold
 
@@ -59,7 +61,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
      (attention/token) is spent; give the remaining low-risk partitions a **light pass** (tool signals
      only, no deep read) and record that honestly. Don't pretend every line was read.
    - Record everything in `qa-bug-hunt/coverage.md` as a resumable ledger, one row per partition:
-     `partition · risk · planned depth (deep | light) · status`, where **status** is one of
+     `partition · risk (risky | ordinary, and why) · model · planned depth (deep | light) · status`, where **status** is one of
      `pending · scanning · done · skipped-low-risk · blocked`. This ledger is the resume point and the
      coverage record.
 
@@ -69,6 +71,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    back to a general-purpose subagent carrying the full brief below if that type isn't available.
    **Don't fan out all at once** — run in **waves of a few (e.g. 3–5)**, merging each wave's summaries
    (step 6 collation) before launching the next, and mark `scanning → done` in the ledger as you go.
+   **Pick the model by the work** (see *Which model does what* below), in the `model` option of each subagent.
    If subagents aren't available, process partitions sequentially: scan one, write its summary, drop it
    from working memory, move on — never hold them all at once. This isolation is the biggest quality
    win: full attention per slice, no context bloat.
@@ -82,8 +85,11 @@ warm start, never a verdict — every reported finding is still freshly reproduc
      confirm-vs-suspect discipline, and the report format;
    - the resource registry / service cards (`resource-memory.md`, `cross-service.md`) for anything it
      depends on across a boundary;
+   - the rules from any tickets you read (key and the deciding sentence, see `tickets.md`);
    - if the hunt uses credentials, the `.env` file's **path and variable names** plus the rules in
      `credentials.md`, never the values;
+   - for a repo cloned from a URL, whether the user has agreed to **running its code**; if not, steps 2 and 4
+     are read-only and every finding stays Suspected;
    - an instruction to **confirm in place** (below) and to **note every assumption it makes about other
      partitions** (for the seam pass).
 
@@ -97,7 +103,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    **The structured summary each subagent returns** (not file contents) — one record per finding,
    appended to `qa-bug-hunt/findings/<partition>.md`:
    `id · location (file:line) · precondition→expected→actual · status (Confirmed|Suspected) ·
-   severity · cross-partition assumptions · repro path (if Confirmed) · root-cause note`.
+   severity · expected because (source) · control · missed by tests (why) · cross-partition assumptions · repro path (if Confirmed) · root-cause note`.
 
    **Cap what comes back.** Each finding is **≤ ~15 lines**, with **no code block longer than ~10
    lines** and no pasted file contents or full tool output — cite `file:line` and let the collating
@@ -117,7 +123,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    duplicates (two partitions often report the same seam bug from each side) and **cluster by root
    cause** — one cause surfaces as many symptoms, so report the cause once with its symptoms listed,
    not fifty items. Most repros already exist from step 4; here you confirm the remaining high-value
-   Suspecteds, re-run prior repros on a warm hunt, and drop low-value noise. This triage keeps a large
+   Suspecteds, trace which commit broke each Confirmed High or Critical (`regression-origin.md`), re-run prior repros on a warm hunt, and drop low-value noise. This triage keeps a large
    hunt's report trustworthy instead of overwhelming.
 
 7. **Report with coverage.** Write the report (`bug-report-format.md`) into `qa-bug-hunt/`, led by
@@ -129,6 +135,37 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    repo's card, append this run's findings to the known-issues ledger (with repro paths and status), and
    re-stamp `refreshed:` at the current commit (see `knowledge-base.md`). This is what makes the next
    whole-codebase hunt incremental rather than cold. (Suppressed if the optional read-only hook is on.)
+
+## Which model does what
+
+Match the model to the thinking the work needs. Always use the short names (`haiku`, `sonnet`, `opus`): they mean the
+latest version the user has, so nothing here goes out of date. Never write a version number.
+
+| Work | Model |
+|---|---|
+| Looking up and listing: the map, the import graph, sorting tool output by file | `haiku` |
+| Scanning an ordinary partition (defined below) | `sonnet` (the scanner's default) |
+| Logic where a mistake is costly: money, login and permissions, concurrency, stored data, and contracts between parts | `opus` |
+| The second reviewer for the highest-risk partitions | `opus` |
+
+**Risky or ordinary?** Ask: *if this is wrong, could someone lose money, lose data, or see or do something they
+shouldn't?*
+- **Yes: risky, use `opus`.** Charges, refunds, prices, taxes; login and permissions; saving, changing, or deleting
+  stored data; things that can happen at the same time; code that two parts or services must agree on.
+- **No: ordinary, use `sonnet`.** Showing lists, paging, sorting, filters; formatting text and dates for display; layout
+  and simple forms; small helpers. It gets the same full check, with a repro and a control for every Confirmed bug.
+- **Mixed, or not sure: risky.** One refund calculation makes the whole partition risky. If that would send a large,
+  mostly ordinary partition to `opus`, split the risky files into their own partition.
+- Decide by what the code **does**, not by its folder name: a helper in `utils/` that rounds prices is risky.
+
+- **`haiku` collects, it never judges.** It doesn't decide whether something is a bug, how severe it is, or that a
+  partition is clean.
+- **Do small things yourself.** A subagent costs more than it saves for a few commands, so use `haiku` only when the
+  mapping is large. A hunt of one file or a small change needs no subagents at all.
+- **If your own model is stronger than `opus`,** use your own for the `opus` rows.
+- **The user's choice wins:** "use only Sonnet" or "keep it cheap" applies to every row. If a model isn't available, use
+  your own.
+- You can't change the model of the conversation itself. Consolidation and the report run on whatever the user chose.
 
 ## Optional booster for the few highest-risk partitions
 

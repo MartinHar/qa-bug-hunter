@@ -67,16 +67,17 @@ logging in by hand in the browser, is fine too.
 - **List the names only.** Never open the file with Read, `cat`, `grep`, or anything else that prints
   values. This prints names and nothing more:
   ```bash
-  sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Z][A-Z0-9_]*)=.*/\2/p' /abs/path/.env
+  sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Z][A-Z0-9_]*)[[:space:]]*=.*/\2/p' /abs/path/.env
   ```
 - **Let the test program load the file itself**, from its path: the project's own dotenv library, Node's
-  `--env-file` option, or a few lines in the repro that split each line at the first `=`. Don't load it
+  `--env-file` option, or the short loader in SKILL.md (must-do rule 5), which handles quotes and trailing comments. Don't load it
   with the shell's `source`: passwords often contain characters the shell would act on.
 - **Refer to a credential by name** in code, chat, and the report (`API_TOKEN`), never by value.
 - **Never print it by accident.** No dumping the environment, no verbose HTTP output, no logging of
   request headers. Catch database connection errors and print only their type, since the message can
   include the full connection string.
 - **Subagents** get the file's path and the names, under the same rules.
+- **A repo cloned from a URL** gets no credentials unless the user agrees for that repo (`remote-targets.md`).
 
 ## Where each kind goes
 

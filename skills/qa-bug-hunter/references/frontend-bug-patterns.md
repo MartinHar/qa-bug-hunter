@@ -49,6 +49,17 @@ sessions, very long strings. Reproduce those conditions in the browser (see `ui-
 - Inspect: the accessibility snapshot (Playwright MCP exposes one) — missing names and roles show up
   there clearly, and it's also the most deterministic thing to assert against.
 
+## Display conditions — same page, different user
+- Failure: text that can't be read (contrast below WCAG's 4.5:1 for normal text), content cut off at 200% zoom or a
+  320px-wide screen, a broken layout in right-to-left languages, wrong plural or date format, dark mode with invisible
+  text, motion that ignores *reduce motion*.
+- Browser differences: date parsing, date and file inputs, sticky positioning, and autoplay vary in Safari and Firefox.
+- Inspect: fixed widths and heights, `left`/`right` instead of `start`/`end`, text built by joining pieces, hard-coded
+  colors.
+- Confirm: one Playwright CLI test that sets the one condition (viewport, `colorScheme`, `reducedMotion`, `locale`,
+  `dir="rtl"`) and asserts a measurable result, such as no sideways scrolling or a computed contrast ratio. Use its
+  `webkit` or `firefox` only if already installed. Skip the conditions the product doesn't claim to support.
+
 ## Performance regressions (note the boundary)
 - This crosses into perf rather than functional bugs, but a sharp regression in LCP, CLS, or TBT is
   worth flagging. Treat it as a finding with measurements, not a "bug" with a pass/fail repro, unless

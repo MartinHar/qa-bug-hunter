@@ -15,6 +15,9 @@ tool maintains (see `templates/service-card.md`).
 **Always resolve the folder in the shell** as `${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}`. Don't
 write the default path out by hand: that ignores a custom folder the user has set.
 
+Tickets the user pasted are kept in the same folder, under `tickets/` (see `tickets.md`), and saved yes/no answers in
+`choices.md` (see *Vulnerable dependencies* in `security-bug-patterns.md`).
+
 ## What gets cached (and what doesn't)
 
 Cache the slow-changing, expensive-to-derive facts:
