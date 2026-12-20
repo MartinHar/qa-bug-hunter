@@ -84,7 +84,7 @@ failing scripts. One was a test of our own that passed even when nothing had run
 > **Ask for the hunt and the fix separately.** The plugin is designed never to edit your code, but in our
 > current tests a combined request like *"find the bug and fix it"* can still lead Claude to apply the fix.
 > We're working on it. Until then, ask only for the hunt, or turn on the
-> [read-only hook](hooks/README.md) for a hard block on file edits.
+> [read-only hook](https://github.com/MartinHar/qa-bug-hunter/blob/master/hooks/README.md) for a hard block on file edits.
 
 ---
 
