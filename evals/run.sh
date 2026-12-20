@@ -9,10 +9,10 @@
 # Usage:
 #   evals/run.sh                 # run all scenarios on the default (cheap) model
 #   evals/run.sh --only 02       # run just the scenario whose folder starts with "02"
-#   evals/run.sh --model claude-opus-4-8   # run on a specific model
+#   evals/run.sh --model opus              # run on a specific model
 #   evals/run.sh --keep          # keep each scenario's temp workdir for inspection
 #   evals/run.sh --repeat 5      # run each scenario N times and report k/N (see below)
-#   EVAL_MODEL=claude-haiku-4-5 evals/run.sh   # set the model via env
+#   EVAL_MODEL=haiku evals/run.sh              # set the model via env
 #   EVAL_NUDGE=0 evals/run.sh --only 03        # drop the activation nudge (see lib.sh)
 #
 # --repeat exists because activation is a stochastic model decision, not a deterministic code path.
@@ -30,7 +30,7 @@ export EVALS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PLUGIN_DIR="$(cd "$EVALS_DIR/.." && pwd)"
 source "$EVALS_DIR/lib.sh"
 
-export MODEL="${EVAL_MODEL:-claude-sonnet-4-6}"   # cheap by default; fixtures are simple
+export MODEL="${EVAL_MODEL:-sonnet}"   # an alias, so it is always the latest; fixtures are simple
 export EVAL_KEEP="${EVAL_KEEP:-0}"   # exported: scenario.sh drivers clean up their own temp dirs
 ONLY=""
 REPEAT="${EVAL_REPEAT:-1}"

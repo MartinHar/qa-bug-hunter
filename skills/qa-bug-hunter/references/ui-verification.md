@@ -129,6 +129,16 @@ reuse it for the rest of the run. In order:
 - **Each legend line names the values the reader can check:** what is shown, and what it should be
   and where that comes from. `Subtitle starts at 8 pt. The company design says 28 pt.` is good.
   `wrong size` is not.
+- **Tell the story in pictures: at least two images per UI finding.** Someone should understand the bug without reading
+  the steps. Take the ones that fit:
+  1. **The bug**, marked. Always.
+  2. **What makes it wrong**, marked. Always: the screen just before the action, the same control working correctly
+     elsewhere, or the page that holds the right value.
+  3. **Each screen on the way**, for a bug that takes several steps.
+  4. **The other condition**, when it depends on one: phone and desktop, light and dark, user A and user B, before and
+     after a refresh.
+
+  Don't pad: an image that shows nothing new is left out. If only one is possible, say why in the report.
 - **One shot per claim.** For a comparison bug, take one shot of the source of truth (the settings
   page with the right values boxed) and one of the wrong screen. In a multi-screen flow, take one shot
   per screen where something is wrong or missing.

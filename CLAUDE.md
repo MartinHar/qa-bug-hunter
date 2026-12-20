@@ -23,6 +23,8 @@ entirely in prose, so wording is load-bearing.
 - **Structural checks (free, no tokens):** `bash evals/check-structure.sh` — version parity, reference
   links resolve, eval scenarios wired. A local `.git/hooks/pre-push` hook runs this on every `git push`
   and aborts on failure (bypass with `git push --no-verify`). Local only — there is no CI.
+- **User docs:** `README.md`, `INSTALL.md`, and `CHANGELOG.md` are for end users: plain words, no internals. Technical and
+  release notes go in `CONTRIBUTING.md`. Update them in the same change as the behavior.
 - **Behavioral evals (spends tokens):** `evals/run.sh` (add `--only NN`, `--model …`, `--keep`). Runs
   each scenario as a headless hunt against a throwaway fixture copy and asserts its `check.sh` /
   `scenario.sh`, including a hash-based read-only check. Cheap model (Sonnet) by default. You run these
@@ -32,7 +34,7 @@ entirely in prose, so wording is load-bearing.
 
 The repo is published on GitHub (`origin`, default branch `master`) at
 https://github.com/MartinHar/qa-bug-hunter and is itself a Claude Code marketplace, so **pushing to
-`master` ships the release** (see INSTALL.md → "Release a new version"). The plugin's own runtime
+`master` ships the release** (see CONTRIBUTING.md → "Releasing a new version"). The plugin's own runtime
 knowledge vault and bug-hunt artifacts are written elsewhere (see below), never committed here.
 
 ## Architecture
@@ -69,7 +71,8 @@ The plugin has six parts, layered by how the runtime loads them:
    opening the command by itself instead of the skill.
 
 5. **Agent** (`agents/partition-scanner.md`) — the subagent type the whole-codebase pipeline's
-   deep-scan step prefers (see `references/whole-codebase-hunt.md` step 4). Its system prompt bakes
+   deep-scan step prefers (see `references/whole-codebase-hunt.md` step 4). Runs on Sonnet unless the caller
+   passes another model; *Which model does what* in that file decides. Use aliases (`sonnet`), never version numbers. Its system prompt bakes
    in the read-only rule, confirm-vs-suspect discipline, and the structured findings record; edits
    to those rules in SKILL.md must be mirrored here.
 

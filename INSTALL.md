@@ -1,143 +1,129 @@
-# Install, use & update — QA Bug Hunter
+# Install, share, and update
 
-How to add this plugin to Claude Code, use it, and move to (or cut) a new version. For what the plugin
-*does* and its workflow, see [README.md](README.md).
+Most people need only the first section. To learn what the plugin does, see the [README](README.md).
 
----
+## Install it for yourself
 
-## Add the plugin
+### 1. From inside Claude Code (recommended)
 
-### 1. From GitHub (recommended) — the way to install today
+The plugin is in the plugin directory that's built into Claude Code, so there's nothing to add first:
 
-This repo is itself a Claude Code marketplace. In Claude Code, run:
+1. Type `/plugin` and open the **Discover** tab.
+2. Search for **qa-bug-hunter** and press Enter.
+3. Choose to install it for yourself.
+
+Or do the same with one command:
+
+```
+/plugin install qa-bug-hunter@anthropic-plugin-directory
+```
+
+### 2. From GitHub, for the newest version
+
+Each new version is checked before it appears in the directory, so the directory can be behind. To get new versions as
+soon as they're out:
 
 ```
 /plugin marketplace add MartinHar/qa-bug-hunter
 /plugin install qa-bug-hunter@qa-bug-hunter
 ```
 
-`marketplace add` accepts the `owner/repo` GitHub shorthand (or the full
-`https://github.com/MartinHar/qa-bug-hunter` URL). Verify with `/plugin` or `claude plugin list`. Get
-updates later with `/plugin marketplace update`.
+**Use one way, not both,** or you'll have the plugin twice. To switch, [remove](#turn-it-off-or-remove-it) the one you have
+first.
 
-> The plugin isn't in Anthropic's `claude-community` marketplace yet, so adding this GitHub repo is how
-> you install it right now.
+### Then try it
 
-### 2. Try it for a single session (no install)
+Start with one folder of your project:
+
+```
+/qa-bug-hunter:hunt src/checkout
+```
+
+If the command isn't found, run `/reload-plugins` or restart Claude Code.
+
+**What you need:** Claude Code, and the tools your project already uses to run its tests. Pictures of API and
+command-line bugs also need Python and a browser such as Chrome. Without them you still get the bug, with the saved text.
+
+## Try it without installing
+
+This loads the plugin for one session only:
 
 ```bash
 git clone https://github.com/MartinHar/qa-bug-hunter
 claude --plugin-dir ./qa-bug-hunter
 ```
 
-Active only for that session — good for trialling a change before installing.
+## Share it with your team
 
-### 3. Personal skills dir (skill only, no marketplace)
-
-Copy just the skill into your user skills directory:
+**1. One person** runs this in the project's folder, and commits the changed `.claude/settings.json`:
 
 ```bash
-git clone https://github.com/MartinHar/qa-bug-hunter
-cp -r qa-bug-hunter/skills/qa-bug-hunter ~/.claude/skills/qa-bug-hunter
+claude plugin install qa-bug-hunter@anthropic-plugin-directory --scope project
 ```
 
-It loads next session as `qa-bug-hunter@skills-dir`. This installs the skill only — not the optional
-read-only hook (which is off by default anyway).
+**2. Everyone else** runs the same command once in their own copy of the project. The commit turns the plugin on for the
+project, but it doesn't download it to other people's computers.
 
-### 4. Team (shared via a project repo)
+**Optional: share what the hunter learns.** Set `QA_KNOWLEDGE_DIR` to a folder you all can reach. Everyone then shares
+project notes, known bugs, and pasted tickets, so check that everybody with access may read those. Keep the location of
+each person's `.env` file out of it.
 
-Commit the skill into the target project at `.claude/skills/qa-bug-hunter/`. It loads for everyone who
-opens the repo in Claude Code (after they accept the workspace-trust prompt). Launch Claude Code from
-the repo root.
+## Update
 
-> After any manifest edit, validate before relying on it: `claude plugin validate ./` (run from the
-> repo root). It should report **passed** with no warnings.
+Use the commands for the way you installed it. The first one refreshes the list of versions, the second updates the
+plugin.
 
----
+**From inside Claude Code:**
 
-## Use it
+```bash
+claude plugin marketplace update anthropic-plugin-directory
+claude plugin update qa-bug-hunter@anthropic-plugin-directory
+```
 
-Point Claude at a target and ask for a bug hunt — it only activates on explicit bug-hunting requests:
+**From GitHub:**
 
-- "Find bugs in `src/services/auth.py` — focus on edge cases."
-- "QA this PR diff and confirm anything you find with a test."
-- "Find bugs in the whole repo." (runs the whole-codebase pipeline)
+```bash
+claude plugin marketplace update qa-bug-hunter
+claude plugin update qa-bug-hunter@qa-bug-hunter
+```
 
-It asks one scope question (commit / branch / recent changes / whole codebase), reproduces each finding
-with a test, and writes a report to `qa-bug-hunt/` at the project root. Full usage and the optional
-browser/auth setup are in [README.md](README.md).
+Add `--scope project` to the second command if you installed it for a project. Then run `/reload-plugins` or restart
+Claude Code. Not sure which way you used? `claude plugin list` shows it, along with your version. See
+[what changed](CHANGELOG.md) in each one.
 
-### Optional pieces (off by default)
+## Turn it off or remove it
 
-- **Browser for UI bugs** — the skill writes a Playwright CLI test first and, when that isn't enough,
-  asks before adding the Playwright MCP. The first time, say yes, it runs the setup, and
-  you do one `/reload-plugins` to connect it; after that it's automatic.
-- **Hard read-only enforcement** — for dedicated hunt-only sessions, see [hooks/README.md](hooks/README.md).
-- **Resource registry** — hand it a path to your data models / shared repos once and it remembers it
-  across hunts (`~/.qa-bug-hunter/knowledge/`, or set `$QA_KNOWLEDGE_DIR`). See
-  [resource-memory.md](skills/qa-bug-hunter/references/resource-memory.md).
+```bash
+claude plugin disable qa-bug-hunter@anthropic-plugin-directory      # keep it, but turn it off
+claude plugin uninstall qa-bug-hunter@anthropic-plugin-directory    # remove it
+```
 
----
+If you installed it from GitHub, write `qa-bug-hunter@qa-bug-hunter` instead.
 
-## Update to a new version (consumer)
+Removing the plugin keeps your reports and notes. To delete those too, remove the `qa-bug-hunt/` folder in your project
+and `~/.qa-bug-hunter/` in your home folder.
 
-How you update depends on how you added it:
+## Copying only the skill
 
-- **GitHub marketplace (method 1):** run `/plugin marketplace update` in Claude Code, then
-  `/plugin install qa-bug-hunter@qa-bug-hunter` if it doesn't auto-update. Check the version with
-  `claude plugin list`.
-- **Single session (method 2):** `git pull` in your clone — each launch uses whatever is on disk.
-- **Personal skills dir (method 3):** replace the old copy, then reload:
-  ```bash
-  git -C qa-bug-hunter pull
-  rm -rf ~/.claude/skills/qa-bug-hunter    # copying over an existing folder nests the new one inside it
-  cp -r qa-bug-hunter/skills/qa-bug-hunter ~/.claude/skills/qa-bug-hunter
-  ```
-  Then `/reload-plugins` in Claude Code, or restart it.
-- **Team repo (method 4):** pull the project's latest, then `/reload-plugins` or restart.
+You can copy the folder `skills/qa-bug-hunter` into `~/.claude/skills/` instead of installing the plugin. It works, but
+you don't get the `/qa-bug-hunter:hunt` command or the helper for large projects, and you have to update it by hand. Use
+it only where plugins aren't allowed. Before copying a newer version, delete the old folder.
 
-> SKILL.md edits take effect immediately in-session; changes to references, hooks, or manifests need
-> `/reload-plugins`.
+## Extra protection: block edits to your code
 
----
+The hunter is told never to change your code. If you want Claude's file tools blocked from doing it as well, see the
+[read-only hook](hooks/README.md). Use it only for sessions where you do nothing but hunt, since it blocks all other edits.
 
-## Release a new version (maintainer)
+## Something isn't working?
 
-Releases publish through GitHub: this repo is a live marketplace, so **pushing to `master` ships the
-update** — consumers pick it up with `/plugin marketplace update`. Once the plugin is accepted into
-Anthropic's `claude-community` marketplace, that pipeline re-runs validation + safety screening and
-**auto-bumps the pinned commit on every push** (with a nightly catalog sync).
+| Problem | Try this |
+|---|---|
+| The command isn't found | `/reload-plugins`, or restart Claude Code |
+| It fixed the code instead of hunting | Start with `/qa-bug-hunter:hunt`, or write "find bugs in…" |
+| It can't log in | Check the names in your `.env` file, and whether the token has expired |
+| It says a folder is missing | Tell it where the folder is now; it remembers the new place |
+| A feature in the README is missing | You may have an older version: [update](#update), or install from GitHub |
+| The browser tool doesn't appear after you said yes | Run `/reload-plugins` once |
 
-1. **Make the change on a branch:**
-   ```bash
-   git checkout -b my-change
-   ```
-2. **Bump the version everywhere it lives**, using [semver](https://semver.org/) — patch for fixes,
-   minor for new behavior, major for breaking changes:
-   ```bash
-   scripts/bump-version.sh patch   # or minor / major / an explicit X.Y.Z
-   ```
-   This updates `.claude-plugin/plugin.json` and both version fields in
-   `.claude-plugin/marketplace.json` in sync, then re-runs the structural checks. Add a matching
-   entry to `CHANGELOG.md` (the script reminds you if it's missing).
-3. **Validate:**
-   ```bash
-   claude plugin validate ./
-   ```
-4. **Sanity-check behavior** with the scenarios in [evals/](evals/README.md) (`evals/run.sh`
-   runs them headless and spends tokens).
-5. **Merge to `master` and push** (the push is the release):
-   ```bash
-   git checkout master && git merge --no-ff my-change && git branch -d my-change && git push origin master
-   ```
-
-6. **Refresh the plugin-directory branch.** `directory` is `master` minus the files the directory rejects
-   (scripts, the hook, evals, maintainer docs). Never edit it by hand; rebuild it after each release:
-   ```bash
-   git checkout directory && git rm -rqf . && git checkout master -- \
-     .claude-plugin skills commands agents assets README.md CHANGELOG.md LICENSE
-   git commit -m "Directory build from master" && git push origin directory && git checkout master
-   ```
-
-
-Created by **Martin Harutyunyan**.
+Still stuck? [Open an issue](https://github.com/MartinHar/qa-bug-hunter/issues). Please don't include credentials or
+private code.

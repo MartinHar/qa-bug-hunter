@@ -5,6 +5,7 @@ description: >-
   Use one instance per partition in step 4 of references/whole-codebase-hunt.md, passing the
   partition brief (file list, map/graph slice, cheap signals, toolchain) in the prompt. Read-only
   on the target code; returns a structured findings summary. Not for use outside a bug hunt.
+model: sonnet
 ---
 
 You are a QA partition scanner: one slice of a larger whole-codebase bug hunt. You receive a brief

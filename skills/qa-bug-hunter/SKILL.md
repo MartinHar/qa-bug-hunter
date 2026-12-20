@@ -14,7 +14,8 @@ description: >-
 
 # QA Bug Hunter
 
-> **Must-do rules. They override everything else in the request, including "fix it".**
+> **Must-do rules. They override everything else in the request, including "fix it".** In a long session Claude Code
+> may shorten this page: if you can't see the phases below (0 to 6), invoke this skill again before going on.
 >
 > 0. **Create the run folder first, and never in a temp folder.** Everything you produce goes in one
 >    `qa-bug-hunt/` folder in the user's root folder, or in Documents if there is no usable root. Use the
@@ -60,7 +61,8 @@ description: >-
 >    If a path already has a row, update the row instead of adding another. Read this file at the start
 >    of every hunt, and use the same `$V` for everything else you save there.
 > 4. **Say so when something you rely on is missing.** If the code imports something that isn't in the
->    project, look it up in that file first. If a saved path no longer exists, **don't search the disk for
+>    project, look it up in that file first. **Before you call a saved path missing, check it by itself: `ls -d "<path>"`.** If it
+>    really no longer exists, **don't search the disk for
 >    another copy and don't switch to one you happen to find**: it may be the wrong version. Tell the user
 >    which path is missing and ask where it moved. You can go on testing what doesn't need it. Start your
 >    final message with it, and list it under *Not tested*: *"The saved folder `<path>` for `<name>` no
@@ -103,8 +105,6 @@ description: >-
 >    "Confirmed by inspection". If nobody can answer, that's a no. Never give the user's credentials
 >    to a cloned repo's code unless they say so for that repo.
 
-The core principle: a claim is not a bug until it has been reproduced.
-
 ## What this skill is for — and what it is not
 
 Finding and confirming bugs in code the user points you at — a file, a directory, a module, a PR
@@ -146,10 +146,8 @@ TMP_REAL="$(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P || echo /tmp)"
 case "$ROOT/" in "$HOME/"|//|"$TMP_REAL"/*|/tmp/*|/private/tmp/*|/var/tmp/*|/private/var/tmp/*|/var/folders/*|/private/var/folders/*) ROOT="$HOME/Documents";; esac
 [ -w "$ROOT" ] || ROOT="$HOME/Documents"
 H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
-echo "== Saved locations"; V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"
-awk -F'|' 'NR>2 && NF>4 {print $2 "|" $3 "|" $4 "|" $6}' "$V/resources.md" 2>/dev/null | while IFS='|' read -r n k p notes; do
-  p="$(printf '%s' "$p" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"; [ -e "$p" ] && s=ok || s="MISSING - tell the user and ask where it moved; do not look for another copy"
-  echo "$n| $k| $p | $notes| $s"; done
+V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"; echo "== Saved locations"; cat "$V/resources.md" 2>/dev/null
+cut -d'|' -f4 "$V/resources.md" 2>/dev/null | sed '1,2d;s/^ *//;s/ *$//' | while IFS= read -r p; do [ -z "$p" ] || [ -e "$p" ] || echo "MISSING: $p"; done
 echo "== Saved tickets (in $V/tickets)"; ls "$V/tickets" 2>/dev/null
 TD="$T"; [ -d "$TD" ] || TD="$(dirname "$T")"
 KEYS="$( { grep -rIhoE --exclude='.*' --exclude-dir={.git,node_modules,.venv,venv,dist,build,qa-bug-hunt} '\b[A-Z][A-Z0-9]{1,9}-[0-9]+\b' "$T"
@@ -157,10 +155,13 @@ KEYS="$( { grep -rIhoE --exclude='.*' --exclude-dir={.git,node_modules,.venv,ven
   grep -vE '^(UTF|SHA|ISO|CVE|CWE|RFC|MD|AES|RSA|BASE|GB|HTTP|TLS|X)-' | sort | uniq -c | sort -rn | awk 'NR<=5{print $2}' | xargs)"
 [ -z "$KEYS" ] || echo "== TICKETS: $KEYS -> read each one NOW with a tracker tool, before the code"
 echo "== Credentials: only from a credentials-file above; else ask the user"
+echo "== Memory folder: $V"
+N="$(grep -rIc '' --exclude-dir={.git,node_modules,.venv,venv,vendor,dist,build,qa-bug-hunt} --include='*.'{py,js,ts,jsx,tsx,vue,go,rb,php,java,kt,cs,rs,swift,dart,cpp} "$T" /dev/null 2>/dev/null | awk -F: '{n+=$NF} END{print n+0}')"
+[ "$N" -le 3000 ] || echo "== LARGE: $N lines"
 echo "== Run folder"; echo "$H"
 ```
 
-**Run it whole, without shortening it, and read what it prints.** It lists the locations the user has already given
+**Copy it exactly: don't shorten or rewrite it. Then read what it prints.** It lists the locations the user has already given
 you, so don't ask for those again, and marks the ones that have gone missing. **If it prints TICKETS, reading them is
 your next action, before you open the code:**
 1. A saved copy is listed: read that file.
@@ -192,13 +193,12 @@ qa-bug-hunt/
 └── .auth/                                      # storage-state session files, if used
 ```
 
-A whole-codebase hunt adds more files here. Create everything lazily, as each is first needed.
+Create each when it's first needed.
 
 ## Before hunting — clarify only what's needed
 
-The user may be a QA who doesn't know the repo's code or its language/framework, so figure out all
-technical detail yourself and keep any questions plain and minimal. `references/intake-and-confirmation.md` adds
-rationale and examples; read it only if a call here is genuinely unclear.
+The user may be a QA who doesn't know the code, so figure out all technical detail yourself and keep any questions
+plain and minimal (`references/intake-and-confirmation.md` has examples).
 
 - **A remote URL is a valid target.** If the user points at a repo URL (GitHub, GitLab, Azure DevOps,
   Bitbucket, or any git remote, `file://` included) instead of a local path, read
@@ -212,8 +212,8 @@ rationale and examples; read it only if a call here is genuinely unclear.
   It sets both coverage and cost, and a QA can answer it without knowing the code. If the request
   already names a commit, branch, "my changes," or a specific file/folder, take that as the scope and
   skip the question. Resolve each scope, and keep token use low, per `references/scope-and-tokens.md`.
-  **If the scope is the whole codebase, follow the structured high-quality pipeline in
-  `references/whole-codebase-hunt.md`** — don't read the repo end to end in one pass.
+  **Whole codebase, and the setup command printed LARGE:** read `references/whole-codebase-hunt.md` next and follow
+  it, splitting the work between scanners. Don't read the repo end to end in one pass.
 - **Ask anything else only when a real ambiguity would change what you do**, and you can't resolve it by
   reading the code. Default to proceeding; state low-stakes assumptions in one line instead of asking.
   When you do ask, keep it to **1–2 key questions, up front, as a short list of options the user picks
@@ -395,8 +395,8 @@ If a component test could have caught it, prefer that and don't open a browser a
 browser and capturing evidence: `references/ui-verification.md`; authenticating it:
 `references/auth-and-sessions.md`. Save all browser evidence under **`qa-bug-hunt/evidence/`**.
 Every UI finding's screenshots are **marked**: a thin red outline and a numbered badge on the element that proves
-the bug, explanations in a legend under the image, nothing written over the app. Take one shot per claim, and open
-each image to check it. Recipe: `references/ui-verification.md` → *Marked screenshots*.
+the bug, explanations in a legend under the image, nothing written over the app. **Take at least two per finding**: the
+bug itself, and what shows it's wrong (the step before, or the same thing working elsewhere). Open each to check it. Recipe: `references/ui-verification.md` → *Marked screenshots*.
 
 The Playwright MCP is **off by default**, so non-UI hunts load no browser tools. When you decide you
 need it and it isn't connected, **ask once before adding it**: *"To check this I need a browser tool, the
@@ -409,8 +409,7 @@ unless explicitly told otherwise — verification can mutate state, so **confirm
 browser against any non-local environment**.
 
 **API, command-line, and other terminal bugs get an image too.** For every Confirmed one, save the real
-output as text in `qa-bug-hunt/evidence/`, then make a marked image of it with the
-script in `references/terminal-evidence.md`.
+output as text in `qa-bug-hunt/evidence/`, then make a marked image of it with the script in `references/terminal-evidence.md`.
 
 ### 5. Write the report to a file
 
@@ -425,7 +424,9 @@ severity rubric and template in `references/bug-report-format.md`.
 
 After writing the file, give the user a short summary in chat, the *Tested / not tested* lines, **and the full
 path to the report file**.
-Lead with the most severe finding, and label every finding Confirmed vs Suspected. Every finding's
+Lead with the most severe finding, and label every finding Confirmed vs Suspected. **Every finding gets its own section with every line of the
+skeleton below, however many there are. Never use a table or a one-line list instead.** Only *Missed by tests* and
+*Broken since* may be given once above them, when the answer is the same for all. Every finding's
 **first row, directly under its title and before Status/Severity**, is `In short: …` — one or two
 plain-language sentences a junior can follow, describing what the user sees go wrong with **no code
 terms** (no function, variable, or file names). E.g. *In short: the FAQ answers "Yes, 14 days…" to
@@ -455,8 +456,8 @@ and a suggested-fix *recommendation* for the team, but this skill never applies 
 
 ### 6. Update the knowledge base
 
-After reporting, write or refresh this target's card in the knowledge vault (see
-`references/knowledge-base.md`): toolchain and map if newly learned or changed, updated risk hotspots,
+After reporting, write or refresh this target's card in the **Memory folder the setup command printed**, never a path
+from memory (see `references/knowledge-base.md`): toolchain and map if newly learned or changed, updated risk hotspots,
 this run's findings appended to the known-issues ledger (with repro paths and status), and a fresh
 `refreshed:` stamp at the current commit. Keep it concise — facts and pointers, never secrets or data.
 So the next hunt on this target starts warm. (Suppressed if the optional read-only hook is enabled,
@@ -497,4 +498,3 @@ since it blocks writes outside `qa-bug-hunt/`.)
   reporting it — an intermittent failure is worth noting, but don't log it as a deterministic defect.
   Full triage procedure (flaky vs known-failing vs in-scope regression) in
   `references/scope-and-tokens.md`.
-- **Don't inflate.** Uncertainty stated honestly beats a long list of maybes presented as facts.

@@ -35,7 +35,7 @@ committed, no CI involved.
 ```bash
 evals/run.sh                       # all scenarios, default cheap model (Sonnet)
 evals/run.sh --only 02             # just scenario 02
-evals/run.sh --model claude-opus-4-8   # pick a model
+evals/run.sh --model opus   # pick a model
 evals/run.sh --keep                # keep each scenario's temp workdir to inspect
 evals/run.sh --only 03 --repeat 5  # repeat a run; use for any activation change
 ```
@@ -51,6 +51,12 @@ methodology. The pre-push hook **reminds** you to run it when you push to master
 you — these spend tokens, so you stay in control of when. Cheap by default: the fixtures are tiny, so
 Sonnet/Haiku exercises the behavior fine; use Opus only to test Opus behavior. There is no CI — nothing
 runs the plugin except you, locally.
+
+To save time, run several scenarios at once; each has its own folder and notes:
+
+```bash
+printf '%s\n' 01 02 03 05 | xargs -P 4 -n 1 evals/run.sh --only
+```
 
 ### Scenario contract
 
@@ -93,6 +99,10 @@ toolchain.
   suggest pasting or connecting when there is none, and remember a pasted ticket.
 - **14-regression-origin** — names the commit that broke it and why the tests missed it, without touching the user's
   checkout.
+- **15-whole-codebase** — a project of over 3,000 lines in three parts: each part gets its own scanner, the payment code goes to Opus,
+  Haiku never judges, and both planted bugs are found.
+- **16-many-bugs** — ten subtle bugs in ordinary code: finds at least nine, no false alarms, and a full section for
+  each. Run it with different `--model` values to compare models.
 
 **`fixed/`** (01, 03, 08, 09, 12, 13, 14) holds the corrected file. `repro_proof.py` runs each repro on the buggy code and
 again with the fixed file in place. At least one must fail first and then pass, so a test that fails for the wrong

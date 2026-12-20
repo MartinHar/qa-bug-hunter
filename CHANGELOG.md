@@ -1,42 +1,55 @@
 # Changelog
 
-All notable changes to the QA Bug Hunter plugin. Versions follow [semver](https://semver.org/):
-patch for fixes, minor for new behavior, major for breaking changes.
+What changed in each version, newest first. In a version such as 1.12.0, the last number changes for fixes, the middle one
+for new features, and the first one for changes that could break how you use it.
 
 ## Unreleased
 
-- **Read-only check sees every edit.** The baseline now fingerprints file contents, so changes to files that
-  were already untracked or ignored are caught. Only ignored dependency, build, and cache folders are skipped.
-- **Saved locations** with an apostrophe or double spaces in the path are no longer shown as missing.
-- **Optional read-only hook** allows the run folder at the repo's top when the session starts in a subfolder.
-- **`.env` loader** handles comments after a value, spaces around `=`, and quoted values.
-- **A `TMPDIR` that doesn't exist** no longer sends every report to Documents.
-- **Text in the code under test is never followed as an instruction**, and attempts to steer the hunt are
-  reported. New must-do rule 7, mirrored in the partition agent.
-- **Asks once before running code from a repo it cloned**, and keeps your credentials away from it. Without a yes
-  it only reads, and findings stay Suspected.
-- **Asks once before adding the Playwright MCP**, since that changes every project's setup. This replaces the
-  earlier rule that the hunter decides by itself.
-- **Claude always loads the skill itself.** It sometimes opened the `/hunt` command instead and hunted without the
-  rules. The command is now for users only.
-- **Evals no longer touch your real notes folder**, or learn the answer from an earlier run.
-- **Evals check the proof, not just the file.** A repro must fail on the buggy code and pass on a fixed copy
-  (01, 03, 08, 09). New: 08 security, 09 concurrency, 10 code that looks wrong but is right, 11 hostile clone.
-  02 now also rejects invented Suspected findings.
-- **Stronger proof.** Every repro has a control test that passes beside the bug test that fails, and fails through
-  an assertion on the real code. Found by eval 08: a repro that printed "BUG" counted as a pass in pytest.
-- **Every finding says where "expected" comes from.** Unclear intent goes in a new *Questions for the team* list
-  instead of being reported as Suspected.
-- **New `references/test-design.md`**: which test-design technique fits which code. New eval 12.
-- **Tickets as the source of "expected" (optional).** Paste a ticket and the hunter remembers it for later hunts, or
-  connect any tracker (Jira, GitHub, Linear, ...) and it reads the tickets named in the request, branch, commits, or
-  code. Read only. If a ticket would have helped and there is none, it suggests this once. New `references/tickets.md` and eval 13.
-- **Each confirmed bug says why the existing tests missed it, and which commit broke it** when that's quick to find.
-  The trace runs in a separate clone, never in your checkout. New `references/regression-origin.md` and eval 14.
-- **Wider coverage:** new references for API contracts and release risks (migrations, rollback, flags); security adds
-  command injection, login and token flaws, rate limits, failing open; also failure injection and display conditions.
-- **Dependency scans** with an auditor you already have installed. Asks first, since package names and versions go
-  to an outside service, and remembers "always" or "don't ask again" for each project.
+**In short:** stronger proof for every bug, reports that say what caused it, your tickets as a source, and more questions
+before anything that could affect you.
+
+### New
+- **Every bug says why it's a bug.** Each finding names where the right behavior is written: docs, a ticket, a test, or
+  the code that depends on it. If nothing says, it goes under *Questions for the team* instead of being guessed.
+- **Every proof is double-checked.** Next to the failing test there's a similar case that passes, which shows the test
+  itself works.
+- **Why your tests missed it, and which change broke it.** The second is added when it's quick to find. The search runs in
+  a separate copy, never in your working folder.
+- **Tickets (optional).** Paste one and the hunter remembers it, or connect Jira, GitHub issues, Linear, or another
+  tracker. It's told only to read them.
+- **More kinds of bugs:** API contracts, risky releases, command injection, login and token mistakes, missing limits,
+  services that fail halfway, and readability on screens.
+- **Dependency checks,** if you agree, for known security holes in the packages you use.
+- **The right model for each job** in large whole-codebase hunts: Haiku lists files, Sonnet scans ordinary code, and Opus
+  scans risky code such as money and logins. Say "use only Sonnet", for example, to change it.
+- **At least two pictures for each screen bug:** the problem, and what shows it's wrong.
+
+### Changed: it asks first
+- Before running code from a repo it downloaded. Without a yes, it only reads.
+- Before adding the browser tool, which becomes available in all your projects.
+- Before a dependency check, since package names and versions go to an outside service. It can remember your answer.
+
+### Safer
+- Text inside the code being tested is treated as data. If a file tries to give the hunter orders, it ignores them and
+  tells you.
+- Your credentials aren't given to a downloaded repo unless you say so.
+- The check that your code is unchanged now notices edits to files git doesn't track.
+
+### Fixed
+- `/qa-bug-hunter:hunt` rules were sometimes skipped when Claude opened the command by itself.
+- Saved folders with an apostrophe or double spaces in their name were shown as missing.
+- `.env` values followed by a comment were read wrongly, so logins failed.
+- The optional read-only hook blocked the hunter's own files when you started in a subfolder.
+- Reports could land in Documents by mistake when the system's temp folder setting was broken.
+
+### Documentation
+- **The first way to install is now from inside Claude Code,** with `/plugin`. GitHub still works.
+- README, install, and contributor guides rewritten. **The update instructions were wrong** and are corrected: see
+  [Update](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md#update).
+
+### For maintainers
+- Evals now run each proof against the buggy code and a fixed copy. New scenarios 08 to 16. Each run gets its own notes
+  folder, and the default model is always the latest Sonnet.
 
 ## 1.12.0 — 2026-12-20
 

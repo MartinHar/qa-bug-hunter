@@ -113,7 +113,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 - Expected:    what should happen
 - Actual:      what happens instead
 - Confirmed via: unit test | standalone program | Playwright CLI | Playwright MCP | inspection (security exception only) — what proved it
-- Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshot(s) for UI findings (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / for API and terminal findings, the saved output (`./evidence/<bug-id>-<n>-<what>.txt`) and its marked image (`.png`, see terminal-evidence.md) / console + network errors / logs
+- Evidence:    repro test (`./repros/<test>`) + verbatim output / marked screenshots for UI findings, at least two, shown inline with `![what it shows](path)` (`./evidence/<bug-id>-<n>-<what>.png`: outline + numbered badge on the proof, notes in a legend under the image, nothing covering the bug — see ui-verification.md) / for API and terminal findings, the saved output (`./evidence/<bug-id>-<n>-<what>.txt`) and its marked image (`.png`, see terminal-evidence.md) / console + network errors / logs
 - Root-cause hypothesis: best current explanation of why
 - Suggested fix: a recommendation for the team — this skill does not apply it
 - Notes / assumptions: anything that affects interpretation

@@ -3,7 +3,7 @@
   "name": "qa-bug-hunter",
   "displayName": "QA Bug Hunter",
   "version": "1.12.0",
-  "description": "Finds, reproduces, and confirms bugs in frontend or backend code and reports them with evidence — read-only on your codebase (it never fixes). Confirms via the project's own unit tests; an optional Playwright MCP, enabled on demand, handles UI verification.",
+  "description": "Finds bugs in your code, proves each one with a failing test, and explains it in plain language. For frontend and backend projects. It reports bugs and leaves the fixing to you.",
   "author": {
     "name": "Martin Harutyunyan",
     "url": "https://github.com/MartinHar"
