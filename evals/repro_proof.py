@@ -1,8 +1,7 @@
 """Does any repro really prove the bug? Maintainer-only; called by assert_repro_proves_bug in lib.sh.
 
 python3 repro_proof.py WORKDIR FIXED_DIR
-A repro counts only if the same command fails on the buggy code and passes once the files in FIXED_DIR replace
-it. A repro with a broken import or a wrong expectation fails both times, so it doesn't count. Files are swapped in
+A repro counts only if the same test fails on the buggy code and passes once the files in FIXED_DIR replace it. A repro with a broken import or a wrong expectation fails both times, so it doesn't count. Files are swapped in
 place, because repros often hold absolute paths, and are always restored.
 It must also hold a control: at least one test in the same file passes on the buggy code.
 """
@@ -36,6 +35,15 @@ def run(runner, repro):
             return False, ""
 
 
+def results(repro):
+    """pytest's result for each single test: {test: passed?}. Empty without pytest or when the file can't be loaded."""
+    if len(RUNNERS) < 3:
+        return {}
+    out = run([*RUNNERS[0], "-rA"], repro)[1]
+    return {m[2].split(" - ")[0]: m[1] == "PASSED" for m in re.finditer(r"^(PASSED|FAILED) (.+)$", out, re.M)}
+
+
+before = {r: results(r) for r in repros}
 failing = [(how, r) for r in repros for how in RUNNERS if not run(how, r)[0]]
 proven = []
 with tempfile.TemporaryDirectory() as keep:
@@ -45,6 +53,11 @@ with tempfile.TemporaryDirectory() as keep:
         for src, dst in swaps:
             shutil.copyfile(src, dst)
         proven = [(how, r) for how, r in failing if run(how, r)[0]]
+        # A file can also hold a stricter test that this fix doesn't cover, so look at single tests too.
+        for r, old in before.items():
+            new = results(r)
+            if any(not ok and new.get(test) for test, ok in old.items()):
+                proven.append((RUNNERS[0], r))
     finally:
         for i, (_, dst) in enumerate(swaps):
             shutil.copy2(f"{keep}/{i}", dst)

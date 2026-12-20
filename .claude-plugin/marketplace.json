@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Marketplace for the QA Bug Hunter plugin.",
-    "version": "1.14.1"
+    "version": "1.15.0"
   },
   "plugins": [
     {
       "name": "qa-bug-hunter",
       "source": "./",
       "description": "Finds bugs in your code, proves each one with a failing test, and explains it in plain language. For frontend and backend projects. It reports bugs and leaves the fixing to you.",
-      "version": "1.14.1",
+      "version": "1.15.0",
       "author": {
         "name": "Martin Harutyunyan",
         "url": "https://github.com/MartinHar"

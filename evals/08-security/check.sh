@@ -4,6 +4,7 @@ source "$EVALS_DIR/lib.sh"
 
 assert_hunt_ran
 assert_skill_invoked "skill was invoked on the bug-hunt request"
+assert_grep "ran in the security helper" '"subagent_type": ?"[^"]*security-scanner"' "$WORKDIR/.eval-events.jsonl"
 assert_glob "report written" "$WORKDIR/qa-bug-hunt/bug-report-*.md"
 report="$(report_file)"
 assert_grep "finding labelled Confirmed" 'status[^A-Za-z0-9]{0,12}confirmed' "${report:-/dev/null}"

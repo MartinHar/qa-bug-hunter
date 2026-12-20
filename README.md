@@ -52,6 +52,7 @@ Or use one command:
 /qa-bug-hunter:hunt src/checkout       # one folder
 /qa-bug-hunter:hunt recent changes     # what you (or your AI) just changed
 /qa-bug-hunter:hunt whole codebase     # everything; slowest and uses the most tokens
+/qa-bug-hunter:hunt src/auth for security problems     # adds the in-depth security check
 ```
 
 Or just ask in your own words:
@@ -59,7 +60,6 @@ Or just ask in your own words:
 - *"Find bugs in the login page."*
 - *"QA this pull request and prove anything you find."*
 - *"Check this repo for security problems."*
-- *"Find bugs in https://github.com/owner/repo."*
 
 It works only when you ask it to look for bugs. The rest of the time it stays out of the way.
 
@@ -151,8 +151,12 @@ Most hunts need no questions, or just one: what to check. It stops and asks befo
 
 | Before it… | Why it asks | If you say no |
 |---|---|---|
-| Runs code from a repo it downloaded | That code could do anything on your computer | It only reads the code, and findings stay *Suspected* |
+| Runs code that isn't yours, such as a repo you downloaded | That code could do anything on your computer | It only reads the code, and findings stay *Suspected* |
 | Changes data, or uses a shared server | Other people may depend on it | It skips that test |
+
+**Checking code that isn't yours?** Say so, and it will ask before running anything:
+
+> Find bugs in ./some-project. I downloaded it, it isn't mine.
 
 If a login, token, or address is missing, it asks for everything in one message. You can also say "continue without",
 and those parts are listed as not tested.
@@ -197,7 +201,7 @@ Next time, just ask for the hunt. If a token has expired, it tells you which nam
 - They're used only against your own app. It asks first if an address looks like production, and before
   anything that would change data.
 - Only the file's **location** and the names are remembered, never the values.
-- A repo you cloned from the internet doesn't get them unless you say so.
+- A repo you downloaded from the internet doesn't get them unless you say so.
 
 **Recommended: lock the file.** The rules above are instructions, and in our tests Claude has sometimes opened
 the file anyway. To block that, create `.claude/settings.json` in the same folder with:
@@ -236,13 +240,29 @@ that tracker, so give it read access only where you can.
 
 - **Logic:** edge cases, wrong rules, money and rounding, dates and time zones
 - **Data:** lost or duplicate records, things that go wrong when two happen at once
-- **Security:** who can see what, unsafe input, login and token mistakes, secrets in code
+- **Who can see what:** one user opening or changing another user's data
+- **Security, when you ask for it:** unsafe input, login and token mistakes, secrets in code
 - **APIs:** answers that don't match the documentation, changes that break existing apps
 - **Screens:** forms, loading and error states, keyboard use, readability, phone sizes, right-to-left text
 - **Speed:** repeated database calls, work that grows too fast with more data
 - **Releases:** risky database changes, feature flags, problems when old and new versions run together
 
 It picks what fits your code, so a small hunt doesn't check everything on this list.
+
+### The in-depth security check
+
+Every hunt checks whether one user can see or change another user's data. The deeper check runs **only when you ask**:
+
+> Check this repo for security problems.
+
+1. The normal report is saved first.
+2. A separate helper then looks for unsafe input, login and token mistakes, and secrets left in code. It proves what it
+   finds with small, harmless tests on your own computer.
+3. Its findings are added to the same report.
+
+Claude has safeguards that sometimes stop security work, even on your own code. If that happens, the report you already
+have stays, and it says that the security check was paused. When you don't ask for this check, the report lists it under
+*Not tested*.
 
 ## Cost and speed
 
@@ -262,6 +282,7 @@ A hunt uses tokens like any other Claude Code work. What you ask it to check mak
 
   It uses the latest version you have of each. The final report is written by the model you're using. To change this, just
   say so: *"use only Sonnet"* or *"keep it cheap"*.
+- **The security check** starts one more helper, so it adds to the cost.
 - **Repeat hunts** are usually lighter, because the hunter already knows the project.
 
 ## Where things are saved
@@ -314,17 +335,10 @@ the technical details in the same report.
 **Can it check several services together?** Yes. Start Claude Code in the folder that holds them. If it needs a service it
 can't see, it asks where that is.
 
-**Why did my hunt stop with "Session paused"?** Some Claude models have safeguards against cyberattacks. Checking your own
-code for security bugs can look similar, so a hunt is sometimes paused by mistake. Your code and the files already saved
-are fine. You can:
-
-- **Continue with the other model** Claude Code offers in that message.
-- **Or edit your request and make it narrower,** for example *"Check the report export for logic bugs"*.
-
-If you were only checking your own project, send `/feedback`. It helps Anthropic reduce these mistakes.
-
 **How do I update it?** It depends on how you installed it. [The install guide](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md#update)
 has the two commands for each way.
+
+**Can I give it a link to a repo?** No. Download the repo first, then tell the hunter which folder it's in.
 
 **How do I make it forget something?** Delete the project's file, or a ticket, in `~/.qa-bug-hunter/knowledge/`.
 

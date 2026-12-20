@@ -9,7 +9,7 @@ Only when all of these hold; otherwise write *Broken since: not traced* and the 
 - a git checkout with history (not a shallow clone);
 - the repro runs in seconds, in one file, and reads its target from `QA_TARGET` (`repro-execution.md`);
 - old versions run without installing anything;
-- for a repo cloned from a URL, the user has agreed to running its code.
+- for code that isn't the user's own, they have agreed to running it.
 
 ## How
 

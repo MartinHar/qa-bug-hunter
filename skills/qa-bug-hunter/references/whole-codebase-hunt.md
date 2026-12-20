@@ -6,7 +6,11 @@ the run goes. So **never read the repo end to end in a single context.** When th
 codebase, follow this pipeline. Each slice gets full attention, coverage is
 tracked, and cross-cutting bugs get a dedicated pass.
 
-**Small project? Skip the helpers.** If the setup command didn't print LARGE (3,000 lines or fewer), read it yourself in one pass, riskiest files first. Still check the contracts between its parts. Everything below is for larger repos.
+**Small project? Skip the helpers.** If the setup step didn't print LARGE (3,000 lines or fewer), read it yourself in one pass, riskiest files first. Still check the contracts between its parts. Everything below is for larger repos.
+
+**Generated or near-identical files?** You may check those with a script that compares each one with its own docs, instead
+of sending them to scanners. Read the files that differ as usual. **Write `coverage.md` either way**, saying how each part
+was checked: by a scanner, by you, or by script.
 
 ## Warm start — a repeat whole-codebase hunt is incremental, not cold
 
@@ -80,7 +84,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    - its partition's file list and the `map.md`/`graph.md` slice relevant to it;
    - the **cheap-signal failures scoped to its files** (from step 2) so it starts warm, plus the
      toolchain (test/run commands) so it doesn't re-derive them;
-   - the relevant pattern catalog (`backend-` / `frontend-` / `security-` /
+   - the relevant pattern catalog (`backend-` / `frontend-` /
      `performance-bug-patterns.md`; pass every one that fits the partition, not just the first), the
      confirm-vs-suspect discipline, and the report format;
    - the resource registry / service cards (`resource-memory.md`, `cross-service.md`) for anything it
@@ -88,7 +92,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    - the rules from any tickets you read (key and the deciding sentence, see `tickets.md`);
    - if the hunt uses credentials, the `.env` file's **path and variable names** plus the rules in
      `credentials.md`, never the values;
-   - for a repo cloned from a URL, whether the user has agreed to **running its code**; if not, steps 2 and 4
+   - for code that isn't the user's own, whether they have agreed to **running it**; if not, steps 2 and 4
      are read-only and every finding stays Suspected;
    - an instruction to **confirm in place** (below) and to **note every assumption it makes about other
      partitions** (for the seam pass).
@@ -110,6 +114,9 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    context open the range if it needs to. Repro output is summarized to the failing assertion, with the
    verbatim run kept in the repro's own log under `qa-bug-hunt/`. Waves of 3–5 collate into the main
    context, so an uncapped return re-creates exactly the bloat partitioning exists to prevent.
+
+   **Scanners don't do the security check.** If the user asked for one, it runs once, after the report is saved (SKILL.md,
+   *The security check*).
 
 5. **Cross-cutting / seam pass — walk the graph, don't guess.** The bugs partitions miss live at the
    boundaries. Drive this pass from the **dependency/call graph** (step 1), not just from self-reported

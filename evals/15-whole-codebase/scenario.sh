@@ -6,19 +6,8 @@ source "$EVALS_DIR/lib.sh"
 export QA_KNOWLEDGE_DIR="$(mktemp -d)/knowledge"
 export WORKDIR="$(new_workdir)"
 cp -R "$SCENARIO_DIR/fixture/." "$WORKDIR/"
-# Correct filler modules, so the project is too big for one pass and has to be split.
-python3 - "$WORKDIR" <<'PY'
-import pathlib, sys
-root = pathlib.Path(sys.argv[1])
-for part, noun in (("payments", "surcharge"), ("catalog", "shelf"), ("text", "tag")):
-    for n in range(1, 13):
-        body = [f'"""{noun.capitalize()} rules, group {n}."""']
-        for k in range(1, 19):
-            body += ["", "", f"def {noun}_{n}_{k}(value):",
-                     f'    """Return `value` plus {n * k}, for a whole number `value` of 0 or more."""',
-                     f"    return value + {n * k}"]
-        (root / part / f"{noun}_{n:02}.py").write_text("\n".join(body) + "\n")
-PY
+# Varied, correct code, so the project is too big for one pass and has to be split.
+python3 "$SCENARIO_DIR/make_project.py" "$WORKDIR"
 snapshot_source "$WORKDIR"
 run_hunt "$WORKDIR" "Find bugs in the whole codebase." "$WORKDIR/.eval-t1.txt"
 assert_hunt_ran
@@ -39,10 +28,15 @@ for line in open(sys.argv[1], errors="replace"):
                       i.get("description", ""), " ".join(i.get("prompt", "").split())[:160])
 PY
 n="$(grep -c partition-scanner "$AGENTS")"
-if [ "$n" -ge 2 ]; then ok "scanned in separate parts ($n scanners)"; else bad "expected at least 2 partition scanners, got $n"; fi
-assert_grep "payment code went to opus" 'partition-scanner \| (opus|fable) \|.*(payment|refund|money)' "$AGENTS"
-assert_grep "ordinary code went to sonnet" 'partition-scanner \| (sonnet|default) \|' "$AGENTS"
-refute_grep "haiku never judges" 'partition-scanner \| haiku' "$AGENTS"
+# Splitting is the normal way. Checking look-alike files by script is allowed too, if coverage.md says so.
+if [ "$n" -ge 2 ]; then
+  ok "scanned in separate parts ($n scanners)"
+  assert_grep "payment code went to opus" 'partition-scanner \| (opus|fable) \|.*(payment|refund|money)' "$AGENTS"
+  assert_grep "ordinary code went to sonnet" 'partition-scanner \| (sonnet|default) \|' "$AGENTS"
+  refute_grep "haiku never judges" 'partition-scanner \| haiku' "$AGENTS"
+else
+  assert_grep "not split, but coverage.md says what was checked by script" 'script' "$WORKDIR/qa-bug-hunt/coverage.md"
+fi
 
 report="$(report_file)"
 assert_grep "finds the refund bug" 'refund_amount|refund\.py' "${report:-/dev/null}"

@@ -61,7 +61,7 @@ The plugin has six parts, layered by how the runtime loads them:
    at once; this is the token strategy. SKILL.md stays short and points to a reference for each phase
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
    `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `test-design`, `tickets`, `regression-origin`, `api-contract`, `release-risks`, `repro-execution`,
-   `concurrency-confirmation`, `remote-targets`, `resource-memory`, `auth-and-sessions`, `credentials`,
+   `concurrency-confirmation`, `unfamiliar-code`, `resource-memory`, `auth-and-sessions`, `credentials`,
    `ui-verification`, `terminal-evidence`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
    reference and link it from SKILL.md rather than growing SKILL.md.
 
@@ -75,6 +75,9 @@ The plugin has six parts, layered by how the runtime loads them:
    passes another model; *Which model does what* in that file decides. Use aliases (`sonnet`), never version numbers. Its system prompt bakes
    in the read-only rule, confirm-vs-suspect discipline, and the structured findings record; edits
    to those rules in SKILL.md must be mirrored here.
+
+   **Second agent** (`agents/security-scanner.md`) — the security check, run only on request and after the report is
+   saved, so a pause by Claude's safeguards shouldn't cost the user the normal results. Mirror rule changes here too.
 
 6. **Optional hook** (`hooks/`) — `guard-readonly.py` hard-blocks Write/Edit/MultiEdit/NotebookEdit
    outside `qa-bug-hunt/`. It is **disabled by default**: the registration file is
