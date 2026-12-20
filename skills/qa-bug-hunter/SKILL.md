@@ -35,6 +35,12 @@ description: >-
 >    - Tested: <a few words per area, and how: unit test, live API, browser>
 >    - Not tested: <a few words per area, and why: no token, out of scope, not reached>
 >    ```
+>
+>    **Finding no bugs is a good result. Never stretch to find one.** It's a bug only if someone using or
+>    calling the code gets a wrong result. If a comment can be read two ways, take the reading that fits its
+>    own examples, the callers, and the tests. Wording, style, and naming are not bugs, and a test that only
+>    proves your own strict reading of a sentence proves nothing. Mention such things in one line under
+>    *Notes*, with no status or severity, or leave them out.
 > 3. **Save every outside path the user gives you, before you start reading code.** If they say where
 >    shared models, a library, another service, or a `.env` file lives, run this with your own values. Keep
 >    the first line exactly as it is: the user may have set `QA_KNOWLEDGE_DIR` to a custom folder.

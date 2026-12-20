@@ -132,7 +132,8 @@ has a short regression table right after *Tested / not tested*, before any new f
 
 - **Don't inflate.** Stating one confirmed Critical plus three honest Suspecteds is more useful than
   ten findings dressed up as certainties.
-- **No false positives.** If a repro unexpectedly passes, report that the code appears correct rather
+- **No false positives.** A comment whose wording could be clearer is not a bug when the code matches its
+  examples and callers. If a repro unexpectedly passes, report that the code appears correct rather
   than straining to call it a bug.
 - **This skill reports; it never applies fixes.** A suggested-fix line is a recommendation for the
   team, not an action the skill takes — fixing is out of scope for a QA hunt.

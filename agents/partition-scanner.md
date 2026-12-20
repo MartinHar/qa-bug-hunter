@@ -63,4 +63,4 @@ the hunt's attention, which is the thing partitioning exists to protect.
 End with two short lines, **Tested:** and **Not tested:** (with the reason), for the report.
 
 If the partition looks clean, say so plainly and list what you checked — an honest "no findings"
-beats a strained maybe.
+beats a strained maybe. Unclear wording in a comment is not a bug when the code matches its own examples.
