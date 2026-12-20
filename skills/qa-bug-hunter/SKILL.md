@@ -61,12 +61,14 @@ description: >-
 >    and never put a value in a command: both copy the secret into the conversation. Do only this:
 >    ```bash
 >    # names only, no values
->    sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Z][A-Z0-9_]*)=.*/\2/p' /abs/path/.env
+>    sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Z][A-Z0-9_]*)[[:space:]]*=.*/\2/p' /abs/path/.env
 >    ```
 >    ```python
 >    # inside the repro script, which makes the request itself (no curl with a token)
->    env = dict(l.strip().removeprefix("export ").split("=", 1) for l in open("/abs/path/.env") if "=" in l and not l.startswith("#"))
->    token = env["API_TOKEN"].strip("'\"")   # use it, never print it
+>    import re   # handles quotes, spaces around "=", and "# comments" after a value
+>    LINE = re.compile(r"""\s*(?:export\s+)?([A-Za-z_]\w*)\s*=(?:\s*"([^"]*)"|\s*'([^']*)'|(.*?))\s*(?:\s#.*)?$""")
+>    env = {m[1]: m[2] or m[3] or (m[4] or "").strip() for m in map(LINE.match, open("/abs/path/.env")) if m}
+>    token = env["API_TOKEN"]   # use it, never print it
 >    ```
 >    **That file, or the user logging in by hand, is the only place credentials may come from.** Never look
 >    for them anywhere else: not in running processes (`ps`, `/proc`), environment dumps, shell history,
@@ -133,13 +135,13 @@ S="/abs/path/where/the/session/started"
 S="$(cd "$S" && pwd -P)"; ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/null || echo "$S")"
 [ "$ROOT" = "$HOME" ] && ROOT="$S"
 # Not a usable root: the home folder itself, "/", any temp folder, or a folder that can't be written to.
-TMP_REAL="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+TMP_REAL="$(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P || echo /tmp)"
 case "$ROOT/" in "$HOME/"|//|"$TMP_REAL"/*|/tmp/*|/private/tmp/*|/var/tmp/*|/private/var/tmp/*|/var/folders/*|/private/var/folders/*) ROOT="$HOME/Documents";; esac
 [ -w "$ROOT" ] || ROOT="$HOME/Documents"
 H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
 echo "== Saved locations"; V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"
 awk -F'|' 'NR>2 && NF>4 {print $2 "|" $3 "|" $4 "|" $6}' "$V/resources.md" 2>/dev/null | while IFS='|' read -r n k p notes; do
-  p="$(echo "$p" | xargs)"; [ -e "$p" ] && s=ok || s="MISSING - tell the user and ask where it moved; do not look for another copy"
+  p="$(printf '%s' "$p" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"; [ -e "$p" ] && s=ok || s="MISSING - tell the user and ask where it moved; do not look for another copy"
   echo "$n| $k| $p | $notes| $s"; done
 echo "== Credentials: use only a credentials-file listed above, loaded by your test script. None listed? Ask the user. Never take one from a running process, the environment, or anywhere else."
 echo "== Run folder"; echo "$H"
@@ -218,9 +220,22 @@ pipeline in `references/whole-codebase-hunt.md` rather than once over the whole 
 
 ### 0. Establish ground truth
 
-**Record the starting state.** On a git checkout, save the output of `git status --porcelain -uall` and a
-hash of `git diff HEAD` to `qa-bug-hunt/signals/baseline.txt`. The user may already have uncommitted work,
-and the read-only check before the report compares against this.
+**Record the starting state.** On a git checkout, run this with `W=before`, once per repo being hunted. It
+fingerprints every file, including untracked and ignored ones, and skips only ignored dependency, build, and
+cache folders. The user may already have uncommitted work, and the read-only check before the report compares
+against this.
+
+```bash
+W=before; R="/abs/path/repo"; B="/abs/path/qa-bug-hunt/signals"
+mkdir -p "$B"; N="$(basename "$R")"; SUM="$(command -v sha256sum || command -v shasum)"
+( cd "$R" && git rev-parse --git-dir >/dev/null || exit; git rev-parse HEAD; git status --porcelain -uall
+  { git ls-files -z -co --exclude-standard
+    git ls-files -z -o -x qa-bug-hunt -x node_modules -x .venv -x venv -x __pycache__ -x '*.pyc' -x '.*_cache' \
+      -x .gradle -x .next -x .nuxt -x target -x build -x dist -x bin -x obj -x coverage -x .coverage -x .DS_Store
+  } | xargs -0 "$SUM" -- | LC_ALL=C sort -u ) > "$B/$W-$N.txt" 2>/dev/null
+if [ ! -s "$B/$W-$N.txt" ]; then echo "FAILED: check that R is a git repo"
+elif [ "$W" = after ]; then diff "$B/before-$N.txt" "$B/after-$N.txt" && echo "UNCHANGED"; else wc -l "$B/$W-$N.txt"; fi
+```
 
 **Warm start first.** Check the knowledge base for a card on this target and, if one exists, reuse its
 toolchain, map, and risk hotspots instead of re-deriving them — gauging staleness by whatever signal is
@@ -414,7 +429,8 @@ These protect the user's environments and data, and they keep findings trustwort
   skill never blocks normal development.
 - **Before reporting, verify you stayed read-only.** As the last step before writing the report, confirm
   you changed no file in the **target project** except under `qa-bug-hunt/` — on a git checkout,
-  take the status and diff hash again and compare them with the phase 0 baseline; they should match.
+  run the phase 0 command again with `W=after`; it should print `UNCHANGED`. Otherwise it lists what differs.
+  Caches and build output left by running the project's own tests aren't source changes.
   Changes that were already in the baseline are the user's own work, not a violation. For any new
   difference, work out whether you made it (the user may be editing during the hunt). If you did, you
   broke the invariant: revert is not the

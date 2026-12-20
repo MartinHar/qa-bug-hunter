@@ -16,6 +16,24 @@ a sandbox.
 import sys
 import json
 import os
+import subprocess
+
+
+def project_root(start: str) -> str:
+    """The folder the skill puts qa-bug-hunt/ in: the repo's top folder, or `start` outside a repo.
+
+    Mirrors the setup command in SKILL.md ("The working folder"), including its home-folder exception.
+    """
+    try:
+        top = subprocess.run(
+            ["git", "-C", start, "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        top = ""
+    if not top or os.path.realpath(top) == os.path.realpath(os.path.expanduser("~")):
+        return start
+    return top
 
 
 def main() -> int:
@@ -29,7 +47,7 @@ def main() -> int:
     cwd = data.get("cwd") or os.getcwd()
     # The event's cwd follows every `cd`, so anchor the allowed folder on the project root. Relative
     # tool paths still resolve against cwd.
-    root = os.environ.get("CLAUDE_PROJECT_DIR") or cwd
+    root = project_root(os.environ.get("CLAUDE_PROJECT_DIR") or cwd)
 
     # Paths this tool would write to.
     candidates = []

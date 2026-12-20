@@ -3,6 +3,15 @@
 All notable changes to the QA Bug Hunter plugin. Versions follow [semver](https://semver.org/):
 patch for fixes, minor for new behavior, major for breaking changes.
 
+## Unreleased
+
+- **Read-only check sees every edit.** The baseline now fingerprints file contents, so changes to files that
+  were already untracked or ignored are caught. Only ignored dependency, build, and cache folders are skipped.
+- **Saved locations** with an apostrophe or double spaces in the path are no longer shown as missing.
+- **Optional read-only hook** allows the run folder at the repo's top when the session starts in a subfolder.
+- **`.env` loader** handles comments after a value, spaces around `=`, and quoted values.
+- **A `TMPDIR` that doesn't exist** no longer sends every report to Documents.
+
 ## 1.12.0 — 2026-12-20
 
 - **Test credentials from your `.env` file.** Keep API tokens, logins, and database addresses in one file
