@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".claude-plugin/icon.png" alt="QA Bug Hunter icon: a retro pixel bug" width="160">
+  <img src=".claude-plugin/icon.png" alt="QA Bug Hunter icon: a pixel-art beetle" width="160">
 </p>
 
 <h1 align="center">QA Bug Hunter</h1>
@@ -431,6 +431,8 @@ Claude: [reads utils/, runs the type-checker + existing tests, flags a suspiciou
 ```
 
 ## Privacy and support
+
+QA Bug Hunter is an independent project. It isn't made, sponsored, or endorsed by Anthropic.
 
 The plugin has no server and collects nothing: no analytics, and nothing is sent to its author. Claude Code
 processes your code as it does in any session, and tests talk only to the apps you point them at. Reports
