@@ -21,7 +21,7 @@ A markdown table, one row per resource:
 | datamodels | data-models | /Users/me/repos/datamodels | 2026-06-06 | shared Pydantic models used by all services |
 | billing-svc | service | /Users/me/repos/billing | 2026-06-06 | upstream the orders API calls |
 
-- **kind** is one of `data-models | shared-lib | service | other`.
+- **kind** is one of `data-models | shared-lib | service | credentials-file | other`.
 - **path** is an absolute local path.
 - **last-verified** is the date the path was last confirmed to exist (`date +%Y-%m-%d`).
 
@@ -62,4 +62,6 @@ The hook is off by default.
 ## Team sharing
 
 Because the registry is just a markdown file under `$QA_KNOWLEDGE_DIR`, a team can share one by setting
-that env var to a shared/in-repo path. Keep only paths and non-sensitive notes in it — never secrets.
+that env var to a shared/in-repo path. Keep only paths and non-sensitive notes in it — never secrets. A `credentials-file`
+row holds only the file's location and the names in it (see `credentials.md`); leave those rows out of a
+shared registry, since each person has their own file.

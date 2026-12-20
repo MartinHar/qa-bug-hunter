@@ -82,6 +82,8 @@ warm start, never a verdict — every reported finding is still freshly reproduc
      confirm-vs-suspect discipline, and the report format;
    - the resource registry / service cards (`resource-memory.md`, `cross-service.md`) for anything it
      depends on across a boundary;
+   - if the hunt uses credentials, the `.env` file's **path and variable names** plus the rules in
+     `credentials.md`, never the values;
    - an instruction to **confirm in place** (below) and to **note every assumption it makes about other
      partitions** (for the seam pass).
 

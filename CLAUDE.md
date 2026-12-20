@@ -59,7 +59,7 @@ The plugin has six parts, layered by how the runtime loads them:
    at once; this is the token strategy. SKILL.md stays short and points to a reference for each phase
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
    `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `repro-execution`,
-   `concurrency-confirmation`, `remote-targets`, `resource-memory`, `auth-and-sessions`,
+   `concurrency-confirmation`, `remote-targets`, `resource-memory`, `auth-and-sessions`, `credentials`,
    `ui-verification`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
    reference and link it from SKILL.md rather than growing SKILL.md.
 
@@ -86,7 +86,7 @@ The plugin has six parts, layered by how the runtime loads them:
   repeat hunt start "warm." None of this lives in this repo at rest.
 - **Browser verification** is an *optional* Playwright MCP, off by default, enabled on demand
   (user scope, storage capability) only when a UI bug can't
-  be confirmed at the unit level. `npx playwright open --save-storage` captures a session
+  be confirmed at the unit level. `playwright open --save-storage` captures a session
   for repeatable runs. The skill ships no scripts: the plugin directory rejects them, so helpers are
   described in prose and written during the hunt.
 

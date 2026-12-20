@@ -5,13 +5,15 @@ This answers "how does the browser get past login?" when verifying UI bugs with 
 
 ## The principle (also the cleanest engineering choice)
 
-Claude never types passwords and never creates accounts. The human authenticates once, or a
-pre-captured session/token is supplied. Credentials never appear in the repo, in a test, or in the
+Claude never sees or types passwords and never creates accounts. The human authenticates once, or a test
+script logs in with values from the user's `.env` file (`credentials.md`). Credentials never appear in the repo, in a test, or in the
 chat. This isn't only a safety rule — it's also the most robust pattern, because it decouples "being
 logged in" from "knowing the password," exactly like a `storageState` fixture in a normal Playwright
 suite. Always verify against a **local or staging** environment; a logged-in browser can mutate data.
 
-There are three ways to get an authenticated browser, in rough order of how often you'll want them.
+If the user keeps a `.env` file with a test login, use that first: `credentials.md` explains how a script
+logs in and saves the session as a storage-state file (Option B). Otherwise there are three ways to get an
+authenticated browser, in rough order of how often you'll want them.
 
 ## Option A — Persistent profile (default; best for interactive hunting)
 
@@ -48,7 +50,7 @@ Two ways to produce the file:
    closing the browser writes the state file. Create `qa-bug-hunt/.auth/` first, then run this wherever
    Playwright is installed:
    ```bash
-   npx playwright open --save-storage=qa-bug-hunt/.auth/state.json http://localhost:3000
+   playwright open --save-storage=qa-bug-hunt/.auth/state.json http://localhost:3000
    ```
 
 Then point the MCP at it by adding these two arguments to its existing configuration:
@@ -67,20 +69,15 @@ the MCP — capture it once, use it either way.
 
 ## Option C — Token / header auth (APIs and token-based SPAs)
 
-For backend/API bugs, "auth" usually means a bearer token or API key — there's no browser involved.
-When a hunt needs one, **never ask the user to paste it into chat.** Have them put it in an environment
-variable (or the OS keychain) and have repro scripts
-read it from the environment, e.g.:
+For backend/API bugs, "auth" usually means a bearer token or API key, with no browser involved. The token
+lives in the user's `.env` file and the repro loads it by name. Never ask the user to paste it into chat:
 
-> To reproduce this against staging I need a bearer token for the orders API. Don't paste it here —
-> export it in your shell as `ORDERS_TOKEN=...` (a short-lived/staging token is ideal) and I'll read it
-> from the environment.
+> To reproduce this against staging I need a token for the orders API. Please add it to your `.env` file
+> as `ORDERS_TOKEN` (a short-lived staging token is ideal) and tell me where that file is.
 
-A token must **never** be written to disk by the skill (a card, the report, evidence, a committed file,
-or the registry) and must never appear in chat. For SPAs that read a token from
-`localStorage`/`sessionStorage`, seed it with the MCP's `--init-script` reading from that environment
-variable rather than hardcoding it. Tokens are scrubbed from saved evidence and the report (see
-`ui-verification.md` and `bug-report-format.md`).
+For SPAs that keep a token in `localStorage`/`sessionStorage`, have a Playwright script put it there from
+the loaded value and save the session. The rules for using, protecting, and scrubbing values are in
+`credentials.md`.
 
 Use this when: testing APIs directly, or a token-based client where a full interactive login is
 overkill.

@@ -50,7 +50,7 @@ of the tree.
    the tools can't see.
    **Never read raw tool output into context.** A full `tsc`, `eslint`, or test-suite dump on a real
    repo is thousands of tokens of mostly-noise. Redirect it to a file under `qa-bug-hunt/signals/`
-   (`npx tsc --noEmit > qa-bug-hunt/signals/tsc.txt 2>&1`), then read only a **digest**: total count
+   (`tsc --noEmit > qa-bug-hunt/signals/tsc.txt 2>&1`), then read only a **digest**: total count
    plus the top offenders by file
    (`cut -d'(' -f1 qa-bug-hunt/signals/tsc.txt | sort | uniq -c | sort -rn | head -20`, or the runner's
    own summary line). Open the full text only in ranges, for the specific files you're about to hunt.

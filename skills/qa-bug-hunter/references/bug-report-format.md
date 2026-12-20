@@ -83,7 +83,7 @@ cookie, or `Authorization` header in a curl/HTTP step becomes `***`.
 - Environment: local | staging; relevant versions/flags; identity used (for authz bugs)
 - Preconditions: what must be true to hit it (data, state, role)
 - Steps to reproduce (REQUIRED — exact, numbered, runnable by a third party with no extra context):
-    1. <exact command or click, e.g. `npx playwright test ./repros/login.spec.ts`>
+    1. <exact command or click, e.g. `playwright test ./repros/login.spec.ts`>
     2. ...
 - Manual reproduction (REQUIRED — how a human reproduces it by hand, or why they can't). Mark which:
     `(walked by hand)` actually executed this run · `(derived from code path, not hand-executed)` inferred from a reachable surface, bug confirmed by unit test · `Not manually reproducible — <reason>`

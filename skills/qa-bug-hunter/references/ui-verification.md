@@ -6,7 +6,7 @@ The browser is a **fallback**, used only after concluding no unit/component test
 ## CLI first (default)
 
 Write a Playwright **CLI** test as the repro: `@playwright/test`, run headless with
-`npx playwright test`, file kept in `qa-bug-hunt/repros/` (e.g. `qa-bug-hunt/repros/<slug>.spec.ts`).
+the Playwright `test` command, file kept in `qa-bug-hunt/repros/` (e.g. `qa-bug-hunt/repros/<slug>.spec.ts`).
 This is deterministic, reusable, cheap, and doubles as a regression test.
 
 - Detect whether the project already has `@playwright/test` (check `package.json` / `node_modules`). If

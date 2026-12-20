@@ -16,15 +16,17 @@ description: >-
 
 > **Must-do rules. They override everything else in the request, including "fix it".**
 >
-> 1. **Never edit the project's files.** Write only under `qa-bug-hunt/`. If the user said "find the bug
+> 1. **Never edit the project's files.** In the project, write only under `qa-bug-hunt/`. If the user said "find the bug
 >    **and fix it**", do the hunt, put the fix in the report as a recommendation, and tell them: *"I
 >    confirmed and reported the bug. Applying the fix is out of scope for a hunt, so your code is
->    unchanged."* An obvious one-line fix is not an exception.
+>    unchanged."* An obvious one-line fix is not an exception. **Then stop.** Don't start on the fix as a
+>    second step: the report completes the whole request, including the "fix it" part. The user can ask
+>    for the fix in a new message.
 > 2. **Prove it, then write the report.** An explanation in chat is not a result. Every hunt that finds a
 >    bug ends with a failing repro in `qa-bug-hunt/repros/` and a `qa-bug-hunt/bug-report-*.md`.
 > 3. **Save every outside path the user gives you, before you start reading code.** If they say where
 >    shared models, a library, or another service live, add a row to
->    `${QA_KNOWLEDGE_DIR:-~/.qa-bug-hunter/knowledge}/resources.md` (create it if missing):
+>    `${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}/resources.md` (create it if missing):
 >    ```
 >    | name | kind | path | last-verified | notes |
 >    |------|------|------|---------------|-------|
@@ -33,6 +35,10 @@ description: >-
 > 4. **When the code imports something that isn't in the project, read that file first.** If the saved path
 >    no longer exists, say so and ask where it moved (or whether to continue without it). Never work around
 >    it silently.
+> 5. **Use credentials without seeing them.** If the hunt needs an API token, a login, or a database, use
+>    the `.env` file the user points to, and save its **location** as in rule 3 (kind `credentials-file`).
+>    Never open or print that file: programs you run load it themselves. Read `references/credentials.md`
+>    before the first use.
 
 A disciplined process for finding defects, **proving** they are real, and reporting them so a team
 can act. The core principle: a claim is not a bug until it has been reproduced. Everything here
@@ -238,7 +244,7 @@ mismatches, focus and keyboard behavior, client-state races, expired-session han
 end-to-end flows. For these, escalate in cost order — **cheapest tool that can prove it wins**:
 
 1. **Playwright CLI first.** Write a real Playwright test (`@playwright/test`, run headless with
-   `npx playwright test`) as the repro, in `qa-bug-hunt/repros/`. It's deterministic, reusable, and
+   the Playwright `test` command) as the repro, in `qa-bug-hunt/repros/`. It's deterministic, reusable, and
    cheap — the same "smallest failing test" discipline as phase 3, just at the browser level.
 2. **Playwright MCP only when the CLI isn't enough** — a login you can't script, live DOM exploration,
    or watching an unknown failure happen to work out the repro. **This is your call, not the user's:**
@@ -328,9 +334,10 @@ These protect the user's environments and data, and they keep findings trustwort
   broke the invariant: revert is not the
   remedy — say so plainly in the chat and do not ship a report whose "not applied" claim contradicts the
   working tree.
-- **Never type passwords or create accounts, and never put secrets in tests, the repo, or chat.** The
-  human authenticates, or supplies a token via an environment variable / the OS keychain — never pasted
-  into chat. A token is used for the run only, is **never written to disk** (tests, cards, report,
+- **Never see or type passwords, never create accounts, and never put secrets in tests, the repo, or
+  chat.** The human logs in by hand, or keeps test credentials in a `.env` file that your test programs
+  load (`references/credentials.md`) — never pasted into chat. A value is used for the run only, goes only
+  to the user's own app under test, and is **never written to disk** by you (tests, cards, report,
   evidence, registry), and is scrubbed from saved evidence and the report. See
   `references/auth-and-sessions.md`.
 - **Verify against local/staging, not production**, unless explicitly told. Prefer read-only

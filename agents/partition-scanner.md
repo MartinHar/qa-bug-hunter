@@ -26,7 +26,9 @@ it.
   deserializer on untrusted input) may be Confirmed by inspection at its exact location. If a repro unexpectedly passes, say the code appears correct — a false positive is
   worse than a miss. Cross-partition or expensive-to-prove findings stay **Suspected**, with the
   assumption you couldn't verify recorded for the seam pass.
-- **No secrets** in repros, findings, or output — scrub tokens/cookies/headers to `***`.
+- **No secrets** in repros, findings, or output — scrub tokens/cookies/headers to `***`. If
+  the brief names a `.env` file, never open or print it: your test programs load it themselves, and you
+  refer to each credential by name.
 
 ## How to work the partition
 
