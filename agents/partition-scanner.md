@@ -28,7 +28,8 @@ it.
   assumption you couldn't verify recorded for the seam pass.
 - **No secrets** in repros, findings, or output — scrub tokens/cookies/headers to `***`. If
   the brief names a `.env` file, never open or print it: your test programs load it themselves, and you
-  refer to each credential by name. If you need access you don't have, list it as *needed from the user* in
+  refer to each credential by name. Never look for
+  credentials anywhere else (processes, environment, history, keychains, logs). If you need access you don't have, list it as *needed from the user* in
   your summary.
 
 ## How to work the partition

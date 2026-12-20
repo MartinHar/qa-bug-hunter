@@ -104,6 +104,8 @@ Next time, just ask for the hunt. If a token has expired, it tells you which nam
 
 **What happens with your credentials**
 - The tests it runs load the values straight from the file. Claude works with the **names** only.
+- It's told to take credentials only from that file, or from you logging in, and never to look for them
+  elsewhere on your computer.
 - They're used only against your own app. It asks first if an address looks like production, and before
   anything that would change data.
 - Only the file's **location** and the names are remembered, never the values.
@@ -119,7 +121,8 @@ the file anyway. To block that, create `.claude/settings.json` in the same folde
 }
 ```
 
-Claude's file tools then refuse to open it, while the test programs can still use it.
+Claude's file tools then refuse to open it, while the test programs can still use it. It protects the file, but
+it isn't a complete barrier: a program Claude runs could still print a value. That's why test accounts matter.
 
 **Stay safe:** use test accounts on local or staging, a read-only database user, and short-lived tokens.
 Don't put production credentials in this file. If the folder is itself a git repo, add `.env` to its `.gitignore`.

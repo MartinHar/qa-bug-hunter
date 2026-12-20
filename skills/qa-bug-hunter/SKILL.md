@@ -62,6 +62,12 @@ description: >-
 >    env = dict(l.strip().removeprefix("export ").split("=", 1) for l in open("/abs/path/.env") if "=" in l and not l.startswith("#"))
 >    token = env["API_TOKEN"].strip("'\"")   # use it, never print it
 >    ```
+>    **That file, or the user logging in by hand, is the only place credentials may come from.** Never look
+>    for them anywhere else: not in running processes (`ps`, `/proc`), environment dumps, shell history,
+>    keychains, browser profiles, logs, other config files, or the source code. Finding one that way is a
+>    security violation even if it works. If you don't have the file, check the saved locations (rule 3),
+>    then ask (rule 6).
+>
 >    Save the file's **location** as in rule 3 (kind `credentials-file`), and read
 >    `references/credentials.md` before the first use.
 > 6. **Ask for what you're missing.** Before testing, work out what the hunt needs from the user: a token,

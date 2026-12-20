@@ -7,6 +7,12 @@ page covers how to find that file, use it, and keep its values private.
 **The one rule: use the values, never see them.** Programs you run may read the file. Its contents must
 never enter the conversation, a command line, or any file you write.
 
+**And only from the place the user chose.** Credentials come from that file, or from the user logging in by
+hand. Never collect them from anywhere else, such as a running process, the environment, shell history, a
+keychain, a browser profile, logs, or source code, even when it would be easy and the user clearly wants the
+test to work. If you come across a secret by accident, don't use it. If it's in the code, report it as a
+finding with the value hidden.
+
 ## The usual setup
 
 ```
