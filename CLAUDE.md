@@ -76,6 +76,9 @@ The plugin has six parts, layered by how the runtime loads them:
    in the read-only rule, confirm-vs-suspect discipline, and the structured findings record; edits
    to those rules in SKILL.md must be mirrored here.
 
+   **Second agent** (`agents/security-scanner.md`) — the security check, run only on request and after the report is
+   saved, so a pause by Claude's safeguards stops the helper and not the hunt. Mirror rule changes here too.
+
 6. **Optional hook** (`hooks/`) — `guard-readonly.py` hard-blocks Write/Edit/MultiEdit/NotebookEdit
    outside `qa-bug-hunt/`. It is **disabled by default**: the registration file is
    `hooks/hooks.json.disabled` and is only active when renamed to `hooks.json`. It is deliberately off

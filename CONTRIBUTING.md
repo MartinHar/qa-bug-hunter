@@ -34,6 +34,8 @@ A false alarm is treated as worse than a missed bug.
 - **`agents/partition-scanner.md`:** the helper for whole-codebase hunts. Repeat any rule change from SKILL.md here. Its
   `model:` is the default; which model does what is decided in `references/whole-codebase-hunt.md`. Use short names such
   as `sonnet`, which always mean the latest version.
+- **`agents/security-scanner.md`:** the helper for security checks. It's separate on purpose: Claude's safeguards can stop
+  this kind of work, and then only the helper stops, not the whole hunt. Never add wording meant to get around them.
 - **`hooks/`:** an optional hard block on file edits. It's off by default because it would block all edits in the
   session. See [hooks/README.md](hooks/README.md).
 
@@ -88,6 +90,7 @@ qa-bug-hunter/
 ├── assets/                        # images for the README
 ├── commands/hunt.md               # /qa-bug-hunter:hunt — deterministic entry point
 ├── agents/partition-scanner.md    # subagent type for whole-codebase deep scans
+├── agents/security-scanner.md     # subagent type for security checks, only on request
 ├── hooks/                         # OPTIONAL read-only guard — OFF by default
 │   ├── hooks.json.disabled        # rename to hooks.json to enable (see hooks/README.md)
 │   ├── guard-readonly.py          # denies writes outside qa-bug-hunt/ (only when enabled)

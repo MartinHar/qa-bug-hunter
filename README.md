@@ -236,13 +236,17 @@ that tracker, so give it read access only where you can.
 
 - **Logic:** edge cases, wrong rules, money and rounding, dates and time zones
 - **Data:** lost or duplicate records, things that go wrong when two happen at once
-- **Security:** who can see what, unsafe input, login and token mistakes, secrets in code
+- **Who can see what:** one user opening or changing another user's data
+- **Security, when you ask for it:** unsafe input, login and token mistakes, secrets in code
 - **APIs:** answers that don't match the documentation, changes that break existing apps
 - **Screens:** forms, loading and error states, keyboard use, readability, phone sizes, right-to-left text
 - **Speed:** repeated database calls, work that grows too fast with more data
 - **Releases:** risky database changes, feature flags, problems when old and new versions run together
 
 It picks what fits your code, so a small hunt doesn't check everything on this list.
+
+**In-depth security is a separate check.** Every hunt looks at who can see or change what. For the rest, ask: *"Check this
+repo for security problems"*. It runs after the normal report is saved, in a helper of its own.
 
 ## Cost and speed
 
@@ -313,15 +317,6 @@ the technical details in the same report.
 
 **Can it check several services together?** Yes. Start Claude Code in the folder that holds them. If it needs a service it
 can't see, it asks where that is.
-
-**Why did my hunt stop with "Session paused"?** Some Claude models have safeguards against cyberattacks. Checking your own
-code for security bugs can look similar, so a hunt is sometimes paused by mistake. Your code and the files already saved
-are fine. You can:
-
-- **Continue with the other model** Claude Code offers in that message.
-- **Or edit your request and make it narrower,** for example *"Check the report export for logic bugs"*.
-
-If you were only checking your own project, send `/feedback`. It helps Anthropic reduce these mistakes.
 
 **How do I update it?** It depends on how you installed it. [The install guide](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md#update)
 has the two commands for each way.

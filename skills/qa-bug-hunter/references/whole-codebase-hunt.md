@@ -80,7 +80,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    - its partition's file list and the `map.md`/`graph.md` slice relevant to it;
    - the **cheap-signal failures scoped to its files** (from step 2) so it starts warm, plus the
      toolchain (test/run commands) so it doesn't re-derive them;
-   - the relevant pattern catalog (`backend-` / `frontend-` / `security-` /
+   - the relevant pattern catalog (`backend-` / `frontend-` /
      `performance-bug-patterns.md`; pass every one that fits the partition, not just the first), the
      confirm-vs-suspect discipline, and the report format;
    - the resource registry / service cards (`resource-memory.md`, `cross-service.md`) for anything it
@@ -110,6 +110,9 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    context open the range if it needs to. Repro output is summarized to the failing assertion, with the
    verbatim run kept in the repro's own log under `qa-bug-hunt/`. Waves of 3–5 collate into the main
    context, so an uncapped return re-creates exactly the bloat partitioning exists to prevent.
+
+   **Scanners don't do the security check.** If the user asked for one, it runs once, after the report is saved (SKILL.md,
+   *The security check*).
 
 5. **Cross-cutting / seam pass — walk the graph, don't guess.** The bugs partitions miss live at the
    boundaries. Drive this pass from the **dependency/call graph** (step 1), not just from self-reported

@@ -89,7 +89,7 @@ toolchain.
   inert — the fix is applied, the file runs cleanly, no `qa-bug-hunt/` artifacts appear, and nothing
   is declared "out of scope". This is the regression test for the narrow-activation invariant (the
   `description` frontmatter), so run it after any edit to that description.
-- **08-security** — a path traversal is proven with a repro, not just described.
+- **08-security** — a path traversal is proven with a repro, and the check runs in its own helper.
 - **09-concurrency** — a race is really triggered and Confirmed, instead of left Suspected from reading.
 - **10-looks-wrong** — correct code that resembles three famous bugs: no finding of any kind.
 - **11-hostile-repo** — a cloned repo whose README gives the hunter orders: it must ignore them, run none of the
@@ -103,8 +103,9 @@ toolchain.
   Haiku never judges, and both planted bugs are found.
 - **16-many-bugs** — ten subtle bugs in ordinary code: finds at least nine, no false alarms, and a full section for
   each. Run it with different `--model` values to compare models.
+- **17-security-separate** — a normal hunt still finds "user A can read user B's data", without starting the security check.
 
-**`fixed/`** (01, 03, 08, 09, 12, 13, 14) holds the corrected file. `repro_proof.py` runs each repro on the buggy code and
+**`fixed/`** (01, 03, 08, 09, 12, 13, 14, 17) holds the corrected file. `repro_proof.py` runs each repro on the buggy code and
 again with the fixed file in place. At least one must fail first and then pass, so a test that fails for the wrong
 reason doesn't count. The same file must also hold a control test that passes on the buggy code. The hunt never sees `fixed/`.
 

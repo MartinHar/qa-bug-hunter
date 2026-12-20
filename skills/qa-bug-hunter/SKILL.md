@@ -114,10 +114,9 @@ waste more of a team's time than a missed nitpick, so honesty about uncertainty 
 **When this applies.** This skill applies whenever the user wants bugs found: find / hunt / audit for /
 reproduce / confirm bugs, or "QA this". **That includes "find the bug and fix it"** (must-do rule 1).
 
-It is **inert when nothing is being hunted**: building, implementing, refactoring, repairing a problem the
-user has already identified, or using other tools. It must never block, delay, or constrain that work; the
-read-only stance belongs to the *hunt only*, not to the session. If it's unclear whether they want a hunt
-or an implementation, ask, or default to *not* applying this skill.
+It is **inert when nothing is being hunted**: building, refactoring, repairing a problem the user has already
+identified, or using other tools. The read-only stance belongs to the *hunt only*, not to the session. If it's unclear
+whether they want a hunt, ask, or default to *not* applying this skill.
 
 ## Rules that govern the whole run
 
@@ -129,13 +128,12 @@ or an implementation, ask, or default to *not* applying this skill.
    defects a unit (or component) test genuinely cannot observe, not a parallel default (see phase 4).
 3. **Work token-efficiently.** Scope to the changeset the user chose, locate-then-read (grep, then
    ranged reads), and let the project's own tools — linter, type-checker, existing tests — do the cheap
-   first pass before you read source. See `references/scope-and-tokens.md`.
+   first pass before you read source (`references/scope-and-tokens.md`).
 
 ## The working folder
 
 Everything the run produces lives in one `qa-bug-hunt/` folder. **First thing, every run**, find or create
-it with this command. Set `S` to the folder the session was started in (not wherever you have since moved
-with `cd`), or to the target's folder if the target is somewhere else:
+it with this command. Set `S` to the folder the session was started in, or to the target's folder if that's elsewhere:
 
 ```bash
 S="/abs/path/where/the/session/started"; T="/abs/path/to/the/file/or/folder/being/hunted"
@@ -174,7 +172,6 @@ your next action, before you open the code:**
 - Inside a git repo it's the repo's top folder; in a folder holding several repos, that folder.
 - **No usable root** (the home folder itself, a temp folder, or a folder you can't write to):
   `~/Documents/qa-bug-hunt/`, created if missing. Tell the user that's where it went.
-- **Never a temp or scratch folder**, even if one is offered: those get deleted, and the report with them.
 - In Documents, keep saved login sessions in `~/.qa-bug-hunter/.auth/`, since Documents often syncs to the cloud.
 
 Wherever these instructions say `qa-bug-hunt/`, they mean the run folder this command printed.
@@ -200,8 +197,7 @@ Create each when it's first needed.
 The user may be a QA who doesn't know the code, so figure out all technical detail yourself and keep any questions
 plain and minimal (`references/intake-and-confirmation.md` has examples).
 
-- **A remote URL is a valid target.** If the user points at a repo URL (GitHub, GitLab, Azure DevOps,
-  Bitbucket, or any git remote, `file://` included) instead of a local path, read
+- **A remote URL is a valid target.** If the user points at a repo URL (any git remote, `file://` included), read
   `references/remote-targets.md`, then clone it with this command, before the scope question:
   ```bash
   git clone <clone-url> <dest> && echo "== NOT APPROVED TO RUN. Only read this code. No install, build, lint, tests, or repros (copies of its functions count too) until the user says yes. Write every status as: Suspected (read, not run). Never Confirmed, not even by inspection. End your final message by asking: OK to run it?"
@@ -209,9 +205,8 @@ plain and minimal (`references/intake-and-confirmation.md` has examples).
 - **Always start with the scope question** (unless the request already pins it down): *what should I
   scan?* — (a) a specific commit · (b) a branch (its diff vs. main) · (c) recent changes (your
   uncommitted work, or the last few commits) · (d) the whole codebase *(slowest, most token-heavy)*.
-  It sets both coverage and cost, and a QA can answer it without knowing the code. If the request
-  already names a commit, branch, "my changes," or a specific file/folder, take that as the scope and
-  skip the question. Resolve each scope, and keep token use low, per `references/scope-and-tokens.md`.
+  If the request already names a commit, branch, "my changes," or a specific file/folder, take that as the
+  scope and skip the question. Resolve each scope, and keep token use low, per `references/scope-and-tokens.md`.
   **Whole codebase, and the setup command printed LARGE:** read `references/whole-codebase-hunt.md` next and follow
   it, splitting the work between scanners. Don't read the repo end to end in one pass.
 - **Ask anything else only when a real ambiguity would change what you do**, and you can't resolve it by
@@ -220,17 +215,15 @@ plain and minimal (`references/intake-and-confirmation.md` has examples).
   by letter**, with a "you decide" choice — never require an answer.
 - **Missing access is always worth asking about**, and doesn't count toward those 1–2 questions. Put
   everything you need in one message (must-do rule 6).
-- **Only ask what a QA can answer** — which feature/area to focus on, expected vs. actual behaviour,
-  the triggering input or step, which environment is safe. **Never** ask which test framework,
-  unit-vs-integration, or any code-internal detail; detect and decide those yourself.
+- **Only ask what a QA can answer** — which feature, expected vs. actual, which environment is safe. **Never** ask
+  about the test framework or any code-internal detail; decide those yourself.
 - **Confirm before anything consequential** — running something that could change data or hits a
   shared environment, or driving the browser off local. Reading code and running isolated read-only
   repros need no confirmation.
 
 ## The workflow
 
-Work through these phases in order, skipping any that don't apply. For a whole-codebase scope, they run inside each
-partition of the pipeline in `references/whole-codebase-hunt.md`.
+Work through these phases in order, skipping any that don't apply.
 
 ### 0. Establish ground truth
 
@@ -277,13 +270,13 @@ read off the repo's own manifest, config, and existing tests. You'll need the te
 Do not read linearly. Go where bugs actually live: boundary and null/empty inputs, error and
 exception paths, money/precision math, concurrency and idempotency, state and persistence,
 authorization checks, time/timezone/locale handling, and the contracts between layers. Read the
-target function together with its callers and its existing tests.
+target function with its callers and tests.
 
-For the concrete catalog of high-yield bug classes and what to inspect/grep for each, read:
+For the catalog of high-yield bug classes, read what fits:
 - **Backend / API / data:** `references/backend-bug-patterns.md`
 - **Frontend / UI / client state:** `references/frontend-bug-patterns.md`
-- **Security (read when the surface handles external input, auth, URLs/paths, file access,
-  serialization, or secrets):** `references/security-bug-patterns.md`
+- **Security is a separate check** (see *The security check* below). Don't open `references/security-bug-patterns.md`
+  yourself. Who may see or change what is ordinary logic, and stays part of every hunt.
 - **API contract (read when the surface is an HTTP, GraphQL, or event interface):** `references/api-contract.md`
 - **Release risks (read when the change touches migrations, stored data, flags, configuration, or dependencies):**
   `references/release-risks.md`
@@ -352,7 +345,7 @@ For suspected **concurrency/idempotency** bugs, read `references/concurrency-con
 it shows how to actually trigger the race and capture it as a consistently failing test, instead
 of leaving every race Suspected-by-inspection.
 
-Run isolated/read-only repros directly (briefly showing what you're running); confirm first only if a
+Run isolated/read-only repros directly; confirm first only if a
 repro could change data or hit a shared environment. Capture the exact output verbatim — that output is
 the evidence.
 
@@ -391,8 +384,7 @@ end-to-end flows. For these, escalate in cost order — **cheapest tool that can
 would, through what's visible on the page, and judge the result by what a person would see
 (`references/ui-verification.md` → *Act as a real end user*).
 
-If a component test could have caught it, prefer that and don't open a browser at all. Driving the
-browser and capturing evidence: `references/ui-verification.md`; authenticating it:
+Driving the browser and capturing evidence: `references/ui-verification.md`; logging in:
 `references/auth-and-sessions.md`. Save all browser evidence under **`qa-bug-hunt/evidence/`**.
 Every UI finding's screenshots are **marked**: a thin red outline and a numbered badge on the element that proves
 the bug, explanations in a legend under the image, nothing written over the app. **Take at least two per finding**: the
@@ -414,8 +406,7 @@ severity rubric and template in `references/bug-report-format.md`.
 - Filename: `bug-report-<UTC-timestamp>-<slug>.md`, where the timestamp is `YYYYMMDD-HHMMSS` from the
   system clock (`date -u +%Y%m%d-%H%M%S`) and `<slug>` is a short kebab-case tag for the target
   (e.g. `auth-login`, `csv-parser`). The timestamp keeps every run's report unique.
-- Reference evidence by relative path (`./evidence/...`, `./repros/...`) so the report and its
-  evidence travel together.
+- Reference evidence by relative path (`./evidence/...`, `./repros/...`).
 
 After writing the file, give the user a short summary in chat, the *Tested / not tested* lines, **and the full
 path to the report file**.
@@ -448,6 +439,20 @@ carries a **Manual reproduction** entry — by-hand steps through a UI/API/CLI s
 "not manually reproducible" note, marked walked-by-hand vs derived (per `references/bug-report-format.md`)
 — in addition to, never instead of, the automated repro. The report may include a root-cause hypothesis
 and a suggested-fix *recommendation* for the team, but this skill never applies it.
+
+### The security check (only when asked, always in its own helper)
+
+Run it only if the user asked about security or vulnerabilities. Otherwise add one line to *Not tested*: "in-depth
+security (ask for a security check)".
+
+1. **Finish and save the normal report first.** For a request that is only about security, save the report with its
+   *Tested / not tested* section before starting the helper.
+2. Start **one** `security-scanner` subagent with the target, the run folder, the test command, the full path of
+   `references/security-bug-patterns.md`, and, for a repo cloned from a URL, whether running its code is approved.
+   Don't do this check in your own conversation.
+3. Wait for it, then add its findings to the report, one full section each, and tell the user.
+4. **If it's stopped or refused, respect that.** Don't retry it, reword it, change the model, or do the check yourself.
+   Keep the report, and write under *Not tested*: "in-depth security: the check was paused by Claude's safeguards".
 
 ### 6. Update the knowledge base
 
