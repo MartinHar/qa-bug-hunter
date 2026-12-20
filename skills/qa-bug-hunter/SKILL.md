@@ -18,7 +18,7 @@ description: >-
 >
 > 0. **Create the run folder first, and never in a temp folder.** Everything you produce goes in one
 >    `qa-bug-hunt/` folder in the user's root folder, or in Documents if there is no usable root. Use the
->    command in *The working folder* below, and give the user the full path of the report at the end.
+>    command in *The working folder* below, which also prints the locations saved on earlier hunts, and give the user the full path of the report at the end.
 > 1. **Never edit the project's files.** In the project, write only under `qa-bug-hunt/`. If the user said "find the bug
 >    **and fix it**", do the hunt, put the fix in the report as a recommendation, and tell them: *"I
 >    confirmed and reported the bug. Applying the fix is out of scope for a hunt, so your code is
@@ -130,8 +130,17 @@ S="$(cd "$S" && pwd -P)"; ROOT="$(git -C "$S" rev-parse --show-toplevel 2>/dev/n
 TMP_REAL="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
 case "$ROOT/" in "$HOME/"|//|"$TMP_REAL"/*|/tmp/*|/private/tmp/*|/var/tmp/*|/private/var/tmp/*|/var/folders/*|/private/var/folders/*) ROOT="$HOME/Documents";; esac
 [ -w "$ROOT" ] || ROOT="$HOME/Documents"
-H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"; echo "$H"
+H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.gitignore"
+echo "== Saved locations"; V="${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}"
+awk -F'|' 'NR>2 && NF>4 {print $2 "|" $3 "|" $4 "|" $6}' "$V/resources.md" 2>/dev/null | while IFS='|' read -r n k p notes; do
+  p="$(echo "$p" | xargs)"; [ -e "$p" ] && s=ok || s="MISSING - tell the user and ask where it moved; do not look for another copy"
+  echo "$n| $k| $p | $notes| $s"; done
+echo "== Credentials: use only a credentials-file listed above, loaded by your test script. None listed? Ask the user. Never take one from a running process, the environment, or anywhere else."
+echo "== Run folder"; echo "$H"
 ```
+
+**Read what it prints before going on.** It lists the locations the user has already given you, so don't ask
+for those again, and it marks the ones that have gone missing.
 
 - **Inside a git repo:** the repo's top folder. **A folder holding several repos:** that folder.
 - **No usable root** (the home folder itself, a temp folder, or a folder you can't write to):
@@ -141,7 +150,7 @@ H="$ROOT/qa-bug-hunt"; mkdir -p "$H"; [ -f "$H/.gitignore" ] || echo '*' > "$H/.
 - In Documents, keep saved login sessions in `~/.qa-bug-hunter/.auth/` instead of `qa-bug-hunt/.auth/`,
   because Documents is often synced to the cloud.
 
-Wherever these instructions say `qa-bug-hunt/`, they mean the folder this command printed.
+Wherever these instructions say `qa-bug-hunt/`, they mean the run folder this command printed.
 
 The `.gitignore` containing `*` makes the **entire folder self-ignore** regardless of the repo's root
 `.gitignore`, so nothing the plugin writes (reports, repros, evidence, **sessions/auth**) can ever be
