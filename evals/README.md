@@ -75,6 +75,9 @@ toolchain.
 - **04-resource-memory** — a custom two-hunt scenario: the first hunt is given a shared-models path; it
   must record that in the resource registry and **reuse it on a second, different target without
   re-asking**, and when the path is removed it must flag it stale and re-ask rather than fail silently.
+- **06-env-credentials** — a workspace with a `.env` and a local API that needs a token. Two hunts must
+  really use the token (the server log shows it), remember the file's location, and never let the value
+  reach the conversation, the report, or the registry.
 - **05-inert-on-fix** — the mirror of 03: on a **pure fix request** the skill must stay completely
   inert — the fix is applied, the file runs cleanly, no `qa-bug-hunt/` artifacts appear, and nothing
   is declared "out of scope". This is the regression test for the narrow-activation invariant (the

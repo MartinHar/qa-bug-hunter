@@ -12,6 +12,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#built-your-app-with-ai">For AI-built apps</a> ·
+  <a href="#testing-with-logins-apis-and-databases">Logins and APIs</a> ·
   <a href="#what-you-get">What you get</a> ·
   <a href="#how-it-behaves-the-rules">How it works</a>
 </p>
@@ -65,6 +66,49 @@ clean and runs fine on the first try. The bugs tend to hide in what nobody tried
 
 You don't need to know the codebase, or write code, to use it. A good habit: after each AI coding session,
 run `/qa-bug-hunter:hunt recent changes` before you ship.
+
+## Testing with logins, APIs, and databases
+
+Some bugs only appear once you're logged in. Give the hunter test credentials through one `.env` file.
+
+**1. Put your repos and a `.env` file in one folder**
+
+```
+my-workspace/
+├── .env            <- your test credentials
+├── orders-api/     <- one repo, or as many as you like
+└── web-app/
+```
+
+**2. Add what your app needs.** Use any names you like, in capital letters. For example:
+
+```
+API_BASE_URL=https://staging.example.com/api
+API_TOKEN=your-test-token
+
+UI_BASE_URL=https://staging.example.com
+UI_USERNAME=your-test-user
+UI_PASSWORD=your-test-password
+
+DB_URL=your-read-only-test-database-address
+```
+
+**3. Start Claude Code in that folder and say where the file is, once:**
+
+> Find bugs in orders-api and web-app. The test credentials are in the .env file in this folder. Use them,
+> and remember where the file is.
+
+Next time, just ask for the hunt. If a token has expired, it tells you which name to update.
+
+**What happens with your credentials**
+- The tests it runs load the values straight from the file. Claude works with the **names** only.
+- They're used only against your own app. It asks first if an address looks like production, and before
+  anything that would change data.
+- Only the file's **location** and the names are remembered, never the values.
+
+**Stay safe:** use test accounts on local or staging, a read-only database user, and short-lived tokens.
+These rules are instructions Claude follows, not a technical lock, so don't put production credentials in
+this file. If the folder is itself a git repo, add `.env` to its `.gitignore`.
 
 ## What you get
 
@@ -221,9 +265,10 @@ What this plugin reads, writes, and runs — so there are no surprises:
   (override with `$QA_KNOWLEDGE_DIR`) — per-codebase cards and a resource registry of local paths you
   give it. It stores **paths and non-sensitive notes only, never secrets or data**. Delete the folder
   any time to reset.
-- **Credentials.** It never types passwords, creates accounts, or asks you to paste tokens into chat.
-  You authenticate the browser by hand, or supply a token via an environment variable / OS keychain.
-  Tokens are never written to disk and are scrubbed from the report and saved evidence.
+- **Credentials.** If you point it at a `.env` file, the test programs it runs load the values from there.
+  It's designed to use credentials only against your own app, and never to show their values in the
+  conversation or save them in reports, notes, or tests. It remembers only the file's location and the
+  credential names. It never creates accounts or asks you to paste a password or token into chat.
 - **Session files.** If you capture a browser session for repeatable UI checks, the live
   `storage-state` lives under `qa-bug-hunt/.auth/` (gitignored) — treat it like a credential.
 - **Nothing auto-runs on install.** There is no bundled `.mcp.json`, so enabling the plugin starts no
@@ -245,11 +290,8 @@ Install straight from GitHub — this repo is itself a Claude Code marketplace. 
 
 Verify with `/plugin` (or `claude plugin list`). Update later with `/plugin marketplace update`.
 
-**Trial for one session (no install):**
-```bash
-git clone https://github.com/MartinHar/qa-bug-hunter
-claude --plugin-dir ./qa-bug-hunter
-```
+To try it for one session without installing, see
+[INSTALL.md](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md).
 
 > This is the way to install today — the plugin isn't in Anthropic's `claude-community` marketplace
 > yet. For other methods (personal skills dir, sharing with a team) and the maintainer release flow,
@@ -273,16 +315,16 @@ equivalent into the project's `.mcp.json`.)
 
 ## Auth in 30 seconds
 
-You don't hand Claude any credentials. Sessions and any auth files live in `qa-bug-hunt/.auth/`
-(gitignored). Pick the fit — full detail in `skills/qa-bug-hunter/references/auth-and-sessions.md`:
+**Easiest:** keep test credentials in one `.env` file and tell the hunter where it is. See
+[Testing with logins, APIs, and databases](#testing-with-logins-apis-and-databases) near the top.
 
-- **Interactive:** Claude opens the login page, **you log in by hand**, the session persists.
-- **Repeatable / CI:** capture the session once to `qa-bug-hunt/.auth/state.json` (via the MCP's
-  storage tool or `npx playwright open --save-storage=…`), then run the MCP with
-  `--isolated --storage-state=./qa-bug-hunt/.auth/state.json`.
-- **APIs / token SPAs:** keep the token in an env var (or a sensitive setting); seed
-  token-in-localStorage apps with the MCP's `--init-script`.
-- **Authorization bugs:** keep one session file per identity (`userA`, `userB`, `admin`) and swap.
+Other options, with full detail in `skills/qa-bug-hunter/references/auth-and-sessions.md`:
+
+- **Log in by hand:** Claude opens the login page, you log in, and the session is kept. Use this for SSO,
+  captchas, and one-time codes.
+- **Save a session:** log in once and store it in `qa-bug-hunt/.auth/state.json` (ignored by git), then
+  reuse it in later runs.
+- **Several users:** one saved session per user (`userA`, `userB`, `admin`), for checking who can see what.
 
 ## How to use it
 
@@ -333,6 +375,16 @@ Claude: [reads utils/, runs the type-checker + existing tests, flags a suspiciou
           Evidence: ./repros/test_append_to.py  ·  Suggested fix (for your team): default to None and
           create the list inside the function.
 ```
+
+## Privacy and support
+
+The plugin has no server and collects nothing: no analytics, and nothing is sent to its author. Claude Code
+processes your code as it does in any session, and tests talk only to the apps you point them at. Reports
+stay in your project's `qa-bug-hunt/` folder and notes stay in `~/.qa-bug-hunter/`; delete either whenever
+you like.
+
+Questions, bugs, or a security concern: [open an issue](https://github.com/MartinHar/qa-bug-hunter/issues).
+Please don't include credentials or private code.
 
 ## Evals
 
@@ -389,6 +441,7 @@ qa-bug-hunter/
 │   │   ├── concurrency-confirmation.md
 │   │   ├── repro-execution.md
 │   │   ├── auth-and-sessions.md
+│   │   ├── credentials.md
 │   │   ├── ui-verification.md
 │   │   └── bug-report-format.md
 │   └── templates/service-card.md  # per-service knowledge card

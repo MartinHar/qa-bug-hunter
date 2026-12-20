@@ -3,7 +3,15 @@
 All notable changes to the QA Bug Hunter plugin. Versions follow [semver](https://semver.org/):
 patch for fixes, minor for new behavior, major for breaking changes.
 
-## 1.11.1 — 2026-12-20
+## 1.12.0 — 2026-12-20
+
+- **Test credentials from your `.env` file.** Keep API tokens, logins, and database addresses in one file
+  beside your repos and tell the hunter where it is, once. It remembers the location, its test programs
+  load the values, and the values are kept out of the conversation, reports, and notes. Rules in the new
+  `references/credentials.md`; usage in the README; guarded by the new eval 06.
+- **Workspaces with several repos.** Started in a folder of repos, the hunt keeps one `qa-bug-hunt/` there.
+- **Must-do rules now open SKILL.md**, and "find the bug and fix it" is plainly a hunt rather than an
+  exception. The hunt ends with the report and doesn't go on to apply the fix.
 
 Fixes from a bug hunt on this repo, plus changes for the plugin directory, which rejects bundled scripts.
 
@@ -11,7 +19,7 @@ Fixes from a bug hunt on this repo, plus changes for the plugin directory, which
   `references/ui-verification.md`. It also fixes three defects in the old helper: boxes left on empty space
   after a scroll, marks hidden behind modal dialogs, and crashes with some page setups.
   `save-auth-state.mjs`, which failed when run as documented, is replaced by
-  `npx playwright open --save-storage`.
+  `playwright open --save-storage`.
 - **Install commands link to each tool's official instructions.** The Playwright MCP is added at user
   scope, so setup really is once per machine.
 - **Read-only check compares against a baseline** taken at the start of the hunt, so the user's own
