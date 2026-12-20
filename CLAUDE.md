@@ -61,7 +61,7 @@ The plugin has six parts, layered by how the runtime loads them:
    at once; this is the token strategy. SKILL.md stays short and points to a reference for each phase
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
    `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `test-design`, `tickets`, `regression-origin`, `api-contract`, `release-risks`, `repro-execution`,
-   `concurrency-confirmation`, `remote-targets`, `resource-memory`, `auth-and-sessions`, `credentials`,
+   `concurrency-confirmation`, `unfamiliar-code`, `resource-memory`, `auth-and-sessions`, `credentials`,
    `ui-verification`, `terminal-evidence`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
    reference and link it from SKILL.md rather than growing SKILL.md.
 

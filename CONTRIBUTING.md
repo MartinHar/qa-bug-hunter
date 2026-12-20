@@ -110,7 +110,7 @@ qa-bug-hunter/
 │   │   ├── api-contract.md
 │   │   ├── regression-origin.md
 │   │   ├── release-risks.md
-│   │   ├── remote-targets.md
+│   │   ├── unfamiliar-code.md
 │   │   ├── test-design.md
 │   │   ├── tickets.md
 │   │   ├── whole-codebase-hunt.md

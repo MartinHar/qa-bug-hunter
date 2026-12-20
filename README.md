@@ -60,7 +60,6 @@ Or just ask in your own words:
 - *"Find bugs in the login page."*
 - *"QA this pull request and prove anything you find."*
 - *"Check this repo for security problems."*
-- *"Find bugs in https://github.com/owner/repo."*
 
 It works only when you ask it to look for bugs. The rest of the time it stays out of the way.
 
@@ -152,7 +151,7 @@ Most hunts need no questions, or just one: what to check. It stops and asks befo
 
 | Before it… | Why it asks | If you say no |
 |---|---|---|
-| Runs code from a repo it downloaded | That code could do anything on your computer | It only reads the code, and findings stay *Suspected* |
+| Runs code that isn't yours, such as a repo you downloaded | That code could do anything on your computer | It only reads the code, and findings stay *Suspected* |
 | Changes data, or uses a shared server | Other people may depend on it | It skips that test |
 
 If a login, token, or address is missing, it asks for everything in one message. You can also say "continue without",
@@ -198,7 +197,7 @@ Next time, just ask for the hunt. If a token has expired, it tells you which nam
 - They're used only against your own app. It asks first if an address looks like production, and before
   anything that would change data.
 - Only the file's **location** and the names are remembered, never the values.
-- A repo you cloned from the internet doesn't get them unless you say so.
+- A repo you downloaded from the internet doesn't get them unless you say so.
 
 **Recommended: lock the file.** The rules above are instructions, and in our tests Claude has sometimes opened
 the file anyway. To block that, create `.claude/settings.json` in the same folder with:
@@ -334,6 +333,8 @@ can't see, it asks where that is.
 
 **How do I update it?** It depends on how you installed it. [The install guide](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md#update)
 has the two commands for each way.
+
+**Can I give it a link to a repo?** No. Download the repo first, then tell the hunter which folder it's in.
 
 **How do I make it forget something?** Delete the project's file, or a ticket, in `~/.qa-bug-hunter/knowledge/`.
 

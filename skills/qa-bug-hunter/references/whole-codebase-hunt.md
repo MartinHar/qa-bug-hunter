@@ -92,7 +92,7 @@ warm start, never a verdict — every reported finding is still freshly reproduc
    - the rules from any tickets you read (key and the deciding sentence, see `tickets.md`);
    - if the hunt uses credentials, the `.env` file's **path and variable names** plus the rules in
      `credentials.md`, never the values;
-   - for a repo cloned from a URL, whether the user has agreed to **running its code**; if not, steps 2 and 4
+   - for code that isn't the user's own, whether they have agreed to **running it**; if not, steps 2 and 4
      are read-only and every finding stays Suspected;
    - an instruction to **confirm in place** (below) and to **note every assumption it makes about other
      partitions** (for the seam pass).

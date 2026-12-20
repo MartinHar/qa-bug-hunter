@@ -11,6 +11,8 @@ Newest first.
 - **Normal hunts no longer look for** unsafe input or login-token mistakes by themselves. They still check whether one user
   can see or change another user's data.
 - **Large projects** are split between helpers more reliably.
+- **It no longer downloads repos.** Give it a folder on your computer instead of a link. It still asks before running code
+  that isn't yours.
 - **Fixed:** reports saved in the wrong folder, saved tickets and folders being overlooked, and findings that lost a line
   when there were many bugs at once.
 
@@ -25,7 +27,7 @@ Newest first.
 - **Tickets (optional):** paste one and the hunter remembers it, or let it read from a tracker you've already connected.
 - **More kinds of bugs:** APIs, risky releases, services that fail halfway, and readability on screens.
 - **The right model for each job** in large hunts, and at least two pictures for each screen bug.
-- **Safer:** it asks before running code from a repo it downloaded, ignores orders hidden in the code it tests, and never
+- **Safer:** it asks before running downloaded code, ignores orders hidden in the code it tests, and never
   adds a browser tool by itself.
 - **Fixed:** logins failing when a `.env` value had a comment after it, and folders with unusual names shown as missing.
 
