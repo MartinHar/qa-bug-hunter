@@ -121,6 +121,7 @@ The hunter is told never to change your code. If you want Claude's file tools bl
 | The command isn't found | `/reload-plugins`, or restart Claude Code |
 | It fixed the code instead of hunting | Start with `/qa-bug-hunter:hunt`, or write "find bugs in…" |
 | It can't log in | Check the names in your `.env` file, and whether the token has expired |
+| You have a link to a repo | Download the repo first, then give the hunter the folder. If the code isn't yours, say so |
 | It says a folder is missing | Tell it where the folder is now; it remembers the new place |
 | The report says in-depth security wasn't tested | That check runs only when you ask. Write "check this for security problems" |
 | The security check was paused | Claude's safeguards stopped it. The rest of your report is still valid. See [the security check](README.md#the-in-depth-security-check) |

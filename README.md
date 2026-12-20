@@ -154,6 +154,10 @@ Most hunts need no questions, or just one: what to check. It stops and asks befo
 | Runs code that isn't yours, such as a repo you downloaded | That code could do anything on your computer | It only reads the code, and findings stay *Suspected* |
 | Changes data, or uses a shared server | Other people may depend on it | It skips that test |
 
+**Checking code that isn't yours?** Say so, and it will ask before running anything:
+
+> Find bugs in ./some-project. I downloaded it, it isn't mine.
+
 If a login, token, or address is missing, it asks for everything in one message. You can also say "continue without",
 and those parts are listed as not tested.
 
