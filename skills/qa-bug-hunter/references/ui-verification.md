@@ -24,9 +24,8 @@ watching an unknown failure to form the repro. Look through your tools for one t
 without asking. When you've reproduced the bug interactively, codify it back into a CLI test where feasible. Either way
 evidence goes under **`qa-bug-hunt/evidence/`**.
 
-**Never add one yourself,** and don't tell the user how to configure one. If none is connected, the finding stays
-Suspected. Tell the user once that the official **Playwright** plugin in Claude Code's plugin browser (`/plugin`,
-Discover) would let you check it (wording in SKILL.md phase 4). Installing it is their choice.
+**Never add one yourself,** and don't tell the user to install or configure one. If none is connected, the finding stays
+Suspected, and goes under *Not tested*: "needs a browser tool, none is connected".
 
 ## Flow
 

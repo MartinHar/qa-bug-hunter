@@ -49,8 +49,6 @@ will happen, then wait for a "yes":
 - **Driving the browser** against a non-local environment (see `ui-verification.md`).
 - **Running code from a repo you cloned from a URL** — once per hunt, before installing, building, linting, or
   testing it (see `remote-targets.md`).
-- **A dependency scan** — unless the user saved an answer for this project, since it sends package names and versions to an outside service (see
-  `security-bug-patterns.md`).
 
 (There is no "apply a fix" checkpoint — this skill never modifies code.)
 
