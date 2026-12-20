@@ -87,8 +87,8 @@ the first use, check the address. If it looks like production, or you can't tell
 - **API (JWT, API key).** The repro reads the token by name and sends it to that API. On a `401`, say
   which name looks expired or missing and ask the user to update the file.
 - **UI login.** Write a Playwright script that fills the login form from the loaded values and saves the
-  session under `qa-bug-hunt/.auth/`. Both the Playwright tests and the MCP then start from that session.
-  Don't type the password through the MCP: that would put it in the conversation. Turn off traces, video,
+  session under `qa-bug-hunt/.auth/`. The Playwright tests then start from that session.
+  Don't type the password through a browser tool: that would put it in the conversation. Turn off traces, video,
   and network capture during login. For SSO, a captcha, or a one-time code, the user logs in by hand
   (`auth-and-sessions.md`).
 - **Database.** Read only: run `SELECT`s, in a read-only transaction where the database supports it.

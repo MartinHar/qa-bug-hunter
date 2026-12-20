@@ -13,8 +13,8 @@ before anything that could affect you.
   the code that depends on it. If nothing says, it goes under *Questions for the team* instead of being guessed.
 - **Every proof is double-checked.** Next to the failing test there's a similar case that passes, which shows the test
   itself works.
-- **Why your tests missed it, and which change broke it.** The second is added when it's quick to find. The search runs in
-  a separate copy, never in your working folder.
+- **Why your tests missed it, and which change broke it.** The second is added when it's quick to find. The search uses
+  copies of old versions, never your working folder.
 - **Tickets (optional).** Paste one and the hunter remembers it, or connect Jira, GitHub issues, Linear, or another
   tracker. It's told only to read them.
 - **More kinds of bugs:** API contracts, risky releases, command injection, login and token mistakes, missing limits,
@@ -26,10 +26,11 @@ before anything that could affect you.
 
 ### Changed: it asks first
 - Before running code from a repo it downloaded. Without a yes, it only reads.
-- Before adding the browser tool, which becomes available in all your projects.
 - Before a dependency check, since package names and versions go to an outside service. It can remember your answer.
 
 ### Safer
+- The hunter no longer adds a browser tool by itself. It uses one you already have, or tells you which official plugin
+  to install.
 - Text inside the code being tested is treated as data. If a file tries to give the hunter orders, it ignores them and
   tells you.
 - Your credentials aren't given to a downloaded repo unless you say so.

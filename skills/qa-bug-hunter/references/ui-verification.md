@@ -12,30 +12,21 @@ This is deterministic, reusable, cheap, and doubles as a regression test.
 - Detect whether the project already has `@playwright/test` (check `package.json` / `node_modules`). If
   not, keep it out of their project: set it up inside `qa-bug-hunt/`, following the official guide
   (https://playwright.dev/docs/intro). Installing it at the project root would edit their manifest and lockfile.
-- Authenticate via the **same storage-state file** the MCP would use (`qa-bug-hunt/.auth/state.json`,
-  see `auth-and-sessions.md`) — `test.use({ storageState: '...' })`. CLI and MCP share it.
+- Authenticate with a saved session (`qa-bug-hunt/.auth/state.json`, see `auth-and-sessions.md`):
+  `test.use({ storageState: '...' })`.
 - Drive the exact precondition and steps from your hypothesis; assert on the broken state; on failure,
   capture a **marked** screenshot to `qa-bug-hunt/evidence/` (see *Marked screenshots*).
 
-## MCP only when the CLI isn't enough
+## An interactive browser only when the CLI isn't enough
 
-Escalate to the Playwright MCP for what the CLI can't do blind: a login you can't script, live DOM
-exploration, or watching an unknown failure to form the repro. If it's connected, use it without asking. It is
-**off by default**, so it usually isn't connected the first time you need it. When that happens, **ask the
-user once before adding it** (wording in SKILL.md phase 4), because it changes their setup for every project.
-If they say no, or nobody can answer, don't add it: the finding stays Suspected. On a yes, follow
-its official instructions (https://github.com/microsoft/playwright-mcp). Two settings matter:
+Use an interactive browser tool for what the CLI can't do blind: a login you can't script, live DOM exploration, or
+watching an unknown failure to form the repro. Look through your tools for one that is **already connected**, and use it
+without asking. When you've reproduced the bug interactively, codify it back into a CLI test where feasible. Either way
+evidence goes under **`qa-bug-hunt/evidence/`**.
 
-- add it at **user scope** — the default scope covers only the current project, so setup would repeat in
-  every repo;
-- turn on the **storage** capability, which saving a login session needs.
-
-Then tell the user you've added the browser and that it connects after a reload (`/reload-plugins` or
-restart), and continue once it's live. This is a **one-time setup per machine** — after the first time
-the MCP stays connected, and later hunts use it with no setup and no questions.
-(For a team, add the equivalent to the project's `.mcp.json` with `-s project`.) When you've reproduced
-it interactively, codify it back into a CLI test where feasible. Either way evidence goes under
-**`qa-bug-hunt/evidence/`**.
+**Never add one yourself,** and don't tell the user how to configure one. If none is connected, the finding stays
+Suspected. Tell the user once that the official **Playwright** plugin in Claude Code's plugin browser (`/plugin`,
+Discover) would let you check it (wording in SKILL.md phase 4). Installing it is their choice.
 
 ## Flow
 

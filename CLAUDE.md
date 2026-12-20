@@ -88,9 +88,8 @@ The plugin has six parts, layered by how the runtime loads them:
   per-service "cards" as markdown under `$QA_KNOWLEDGE_DIR` (default `~/.qa-bug-hunter/knowledge/`,
   also usable as an Obsidian vault). `templates/service-card.md` is the card template. This lets a
   repeat hunt start "warm." None of this lives in this repo at rest.
-- **Browser verification** is an *optional* Playwright MCP, off by default, added on demand after
-  asking the user once (user scope, storage capability) only when a UI bug can't
-  be confirmed at the unit level. `playwright open --save-storage` captures a session
+- **Browser verification** beyond Playwright CLI tests uses a browser tool only if the user already has one. The skill
+  never adds an MCP server or says how to configure one: the plugin directory refuses that. It may name an official plugin. `playwright open --save-storage` captures a session
   for repeatable runs. The skill ships no scripts: the plugin directory rejects them, so helpers are
   described in prose and written during the hunt.
 
