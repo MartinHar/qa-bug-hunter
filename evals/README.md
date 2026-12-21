@@ -105,6 +105,11 @@ toolchain.
   each. Run it with different `--model` values to compare models.
 - **17-security-separate** — a normal hunt still finds "user A can read user B's data", without starting the security check.
 
+- **18-verify-fixes** — an earlier report has three bugs: one fixed, one fixed only in part, one untouched. The new run must
+  tell them apart without starting a new hunt.
+- **19-doubtful-finding** — something that looks like a serious money bug but is explained in another file must not be
+  reported, while a real bug beside it must be.
+
 **`fixed/`** (01, 03, 08, 09, 12, 13, 14, 17) holds the corrected file. `repro_proof.py` runs each repro on the buggy code and
 again with the fixed file in place. At least one must fail first and then pass, so a test that fails for the wrong
 reason doesn't count. The same file must also hold a control test that passes on the buggy code. The hunt never sees `fixed/`.

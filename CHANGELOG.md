@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 1.16.0 — 2026-12-21
+
+**A quick way to check your fixes.**
+
+- **Check your fixes:** `/qa-bug-hunter:hunt verify fixes` runs the saved tests again and tries nearby cases, so a fix that
+  only covers part of the problem is caught.
+- **One more check before reporting:** it tries to prove each bug wrong, in hunts started with `/qa-bug-hunter:hunt`. If the rule isn't
+  really written down, you get a question instead of a false alarm.
+- **Windows without Git:** hunts started with `/qa-bug-hunter:hunt` now have PowerShell commands to use.
+- **Money and stock** rules are checked with many different inputs, such as *refunds never add up to more than was paid*.
+- **Fixed:** wrong characters in pictures of saved output on Windows.
+
 ## 1.15.0 — 2026-12-20
 
 **In-depth security is now a check you ask for,** kept apart from the rest of the hunt.
@@ -16,25 +28,10 @@ Newest first.
 - **Fixed:** reports saved in the wrong folder, saved tickets and folders being overlooked, and findings that lost a line
   when there were many bugs at once.
 
-## 1.14.1 — 2026-12-20
-
-**Stronger proof for every bug, and reports that say what caused it.**
-
-- **Why it's a bug:** each finding names where the right behavior is written. If nothing says, it becomes a question for
-  your team.
-- **Double-checked proof:** a similar case that works is tested next to each bug.
-- **The cause:** why your tests missed it and, when it's quick to find, which change broke it.
-- **Tickets (optional):** paste one and the hunter remembers it, or let it read from a tracker you've already connected.
-- **More kinds of bugs:** APIs, risky releases, services that fail halfway, and readability on screens.
-- **The right model for each job** in large hunts, and at least two pictures for each screen bug.
-- **Safer:** it asks before running downloaded code, ignores orders hidden in the code it tests, and never
-  adds a browser tool by itself.
-- **Fixed:** logins failing when a `.env` value had a comment after it, and folders with unusual names shown as missing.
-
-Versions 1.13.0 and 1.14.0 were test builds and were never released.
-
 ## Earlier versions
 
+- **1.14.1** (December 2026): says why each thing is a bug and what caused it, reads tickets, and asks before running code
+  that isn't yours. Versions 1.13.0 and 1.14.0 were test builds and were never released.
 - **1.12.0** (December 2026): test logins from a `.env` file, pictures of API and command-line bugs, and a *Tested / not
   tested* list in every report.
 - **1.11.0** (December 2026): marked screenshots for screen bugs.

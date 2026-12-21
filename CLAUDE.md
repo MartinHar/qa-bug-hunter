@@ -62,12 +62,13 @@ The plugin has six parts, layered by how the runtime loads them:
    (`scope-and-tokens`, `whole-codebase-hunt`, `cross-service`, `knowledge-base`,
    `backend-`/`frontend-`/`security-`/`performance-bug-patterns`, `test-design`, `tickets`, `regression-origin`, `api-contract`, `release-risks`, `repro-execution`,
    `concurrency-confirmation`, `unfamiliar-code`, `resource-memory`, `auth-and-sessions`, `credentials`,
-   `ui-verification`, `terminal-evidence`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
+   `ui-verification`, `terminal-evidence`, `windows`, `bug-report-format`, `intake-and-confirmation`). When adding depth, put it in a
    reference and link it from SKILL.md rather than growing SKILL.md.
 
 4. **Command** (`commands/hunt.md`) — `/qa-bug-hunter:hunt [target]`, a deterministic entry point
-   that invokes the skill and treats its argument as the scope answer. It adds no behavior of its
-   own — keep it a thin pointer to the skill so the two never drift. `disable-model-invocation` keeps Claude from
+   that invokes the skill and treats its argument as the scope answer. Keep it a thin pointer to the
+   skill so the two never drift. Exceptions, there because SKILL.md was frozen for 1.16.0: the "try to disprove" questions, the
+   Windows pointer, and "verify fixes". `disable-model-invocation` keeps Claude from
    opening the command by itself instead of the skill.
 
 5. **Agent** (`agents/partition-scanner.md`) — the subagent type the whole-codebase pipeline's

@@ -41,10 +41,10 @@ while IFS= read -r r; do
 done < <(grep -oE 'references/[A-Za-z0-9_-]+\.md' "$SKILL" | sort -u)
 [ "$nrefs" -gt 0 ] || bad "SKILL.md links no references — unexpected"
 
-echo "▶ every reference file is linked from SKILL.md (no orphans)"
+echo "▶ every reference file is linked from SKILL.md or a command (no orphans)"
 for f in "$REFDIR"/*.md; do
   base="references/$(basename "$f")"
-  if grep -qF "$base" "$SKILL"; then ok "$(basename "$f") linked"; else bad "$(basename "$f") is an orphan (not linked from SKILL.md)"; fi
+  if grep -qF "$base" "$SKILL" "$ROOT"/commands/*.md; then ok "$(basename "$f") linked"; else bad "$(basename "$f") is an orphan (not linked from SKILL.md or a command)"; fi
 done
 
 echo "▶ eval scenarios are fully wired"

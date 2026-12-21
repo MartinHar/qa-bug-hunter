@@ -11,8 +11,10 @@ For people who want to understand or edit the plugin. If you only want to use it
 5. **Prove it** with the smallest failing test, plus a control test that passes. A browser is used only when a test can't
    show the bug.
 6. **Find the cause:** why the tests missed it and, when that's quick, which commit broke it.
-7. **Report.** If the user asked for a security check, it runs now, in its own helper, and its findings are added.
-8. **Remember:** save what was learned for next time.
+7. **Try to disprove each finding** with three questions. They're in `commands/hunt.md`, because Claude rarely opens
+   `references/bug-report-format.md`. A hunt asked for in plain words doesn't get them until SKILL.md has them.
+8. **Report.** If the user asked for a security check, it runs now, in its own helper, and its findings are added.
+9. **Remember:** save what was learned for next time.
 
 A **whole-codebase** hunt of a project over about 3,000 lines is split into parts, and each part goes to its own helper, so
 attention doesn't fade. The setup step counts the lines and prints `LARGE`. Haiku may list files, Sonnet scans ordinary code, and Opus scans risky code. The main session then
@@ -38,6 +40,9 @@ A false alarm is treated as worse than a missed bug.
 - **`agents/security-scanner.md`:** the helper for security checks. It's separate on purpose: Claude's safeguards can stop
   this kind of work, and the saved report should survive that. How Claude Code treats the main session in that case isn't
   documented. Never add wording meant to get around the safeguards, and never retry a check they stopped.
+- **`references/windows.md`:** the PowerShell version of every shell command in SKILL.md. When you change a command there,
+  change it here too. Only `/qa-bug-hunter:hunt` and `knowledge-base.md` point to it, so a hunt asked for in plain words may miss
+  it until SKILL.md has a line about it.
 - **`hooks/`:** an optional hard block on file edits. It's off by default because it would block all edits in the
   session. See [hooks/README.md](hooks/README.md).
 
@@ -114,6 +119,7 @@ qa-bug-hunter/
 │   │   ├── test-design.md
 │   │   ├── tickets.md
 │   │   ├── whole-codebase-hunt.md
+│   │   ├── windows.md
 │   │   ├── cross-service.md
 │   │   ├── knowledge-base.md
 │   │   ├── resource-memory.md
