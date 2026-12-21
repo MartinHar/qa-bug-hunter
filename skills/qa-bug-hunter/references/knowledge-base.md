@@ -12,6 +12,8 @@ tool maintains (see `templates/service-card.md`).
 > (`references/resource-memory.md`), which any target's hunt consults first. Cards may reference a
 > registry resource by name.
 
+**No Bash tool (Windows without Git for Windows)?** Use the PowerShell versions in `references/windows.md`.
+
 **Always resolve the folder in the shell** as `${QA_KNOWLEDGE_DIR:-$HOME/.qa-bug-hunter/knowledge}`. Don't
 write the default path out by hand: that ignores a custom folder the user has set.
 
@@ -28,7 +30,7 @@ Cache the slow-changing, expensive-to-derive facts:
 - **Known issues** — prior findings (Confirmed and Suspected) with severity, location, a
   **fingerprint** — `file path · symbol (function/component) · root-cause one-liner`, no line
   numbers so it survives drift — the path to their repro in `qa-bug-hunt/repros/`, and current
-  status (`open` / `fixed` / `regressed` / `suspected`).
+  status (`open` / `partly fixed` / `fixed` / `regressed` / `suspected`).
 - **Stamp & fingerprints** — a `refreshed:` date; the commit if the target is a git checkout (`n/a`
   otherwise); and a couple of cheap, **git-independent** fingerprints: a hash of the dependency
   manifest/lockfile (package.json + lock, poetry.lock, go.mod, *.csproj, etc.) and the size/mtime (or a
@@ -94,6 +96,32 @@ On a repeat hunt the card's known-issues list is a checklist, not just a memory:
 
 This turns the knowledge base into accumulating QA value — institutional memory of what's been found and
 whether it's been fixed — not just a token saver.
+
+## Verify fixes only
+
+For a request such as "verify fixes" or "did my fix work?". It's a small hunt over bugs you already reported: do the
+setup, the phase 0 baseline, the report, and the card update as usual, and skip looking for anything else.
+
+1. **Find the earlier findings:** the card's known issues, or without a card the newest `qa-bug-hunt/bug-report-*.md`.
+   If the user names one bug, take only that one. If there are none, say so and offer a normal hunt.
+2. **Run each saved repro again**, the bug test and its control. If the fix moved or renamed something, change a **copy** of
+   the repro, never what it asserts. If it's gone, rewrite it (above).
+3. **Bug test passes: read the fix, then try one or two nearby cases** that break the same rule another way, such as the
+   other side of the limit, another caller, or empty instead of zero. A fix often covers only the reported example. Save
+   them in `qa-bug-hunt/repros/verify_<bug>`, with a control. Only cases the same source covers count.
+4. **Give each bug one result:**
+
+| What happened | Result in the table |
+|---|---|
+| Bug test, control, and nearby cases pass | **fixed** |
+| Bug test passes, a nearby case fails | **partly fixed**: name the case |
+| Bug test still fails | **still open** (or **regressed**, if it was fixed before) |
+| The control fails, or the fix broke something nearby that worked | **new problem**: also write it up as a finding |
+| It couldn't be run | **not re-checked**, with the reason |
+
+Name the report `bug-report-<UTC-timestamp>-verify-fixes.md`. It opens with *Tested / not tested*, then the *Regression
+check* table with every bug in it. Only a partly fixed bug or a new problem gets a full section. In chat, give one line per
+bug in plain words. You still never change the code, even when a fix is one character short.
 
 ## Update at the end of the run
 

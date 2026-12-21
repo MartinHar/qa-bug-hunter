@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "qa-bug-hunter",
   "displayName": "QA Bug Hunter",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "description": "Finds bugs in your code, proves each one with a failing test, and explains it in plain language. For frontend and backend projects. It reports bugs and leaves the fixing to you.",
   "author": {
     "name": "Martin Harutyunyan",
@@ -10,6 +10,9 @@
   },
   "homepage": "https://github.com/MartinHar/qa-bug-hunter",
   "repository": "https://github.com/MartinHar/qa-bug-hunter",
-  "keywords": ["qa", "testing", "bug-hunting", "playwright", "code-review", "quality-assurance", "security"],
+  "documentationUrl": "https://github.com/MartinHar/qa-bug-hunter#readme",
+  "supportUrl": "https://github.com/MartinHar/qa-bug-hunter/issues",
+  "privacyPolicyUrl": "https://github.com/MartinHar/qa-bug-hunter#privacy",
+  "keywords": ["qa", "testing", "bug-hunting", "find-bugs", "bug-report", "unit-testing", "e2e-testing", "regression", "playwright", "code-review", "quality-assurance", "security", "frontend", "backend"],
   "license": "MIT"
 }

@@ -13,6 +13,25 @@ sets up; never a temp folder):
   `./evidence/<file>` for screenshots/traces — so the report and its evidence stay together.
 - After writing it, summarize in chat and give the user the **full** file path.
 
+## First, try to disprove each finding
+
+A failing test shows what the code does. It can't show that you read the rule correctly. So before you write a finding
+down, try to prove it wrong. This takes a moment and needs no new hunt:
+
+1. **Does the source really say it?** Find the exact words. If you had to add a step ("so it should also..."), you
+   inferred it.
+2. **Does anything rely on the current behavior?** Look at the callers, the tests, and the examples.
+3. **Could it be on purpose?** Look for the function's name and topic in comments, docs, and decision notes
+   (one `grep` over the project).
+
+| What you found | What to do |
+|---|---|
+| The rule is written clearly, or it's a crash on valid input, lost data, or a security hole | Keep it. No more checks |
+| Something shows the behavior is right | Drop it |
+| You inferred the rule | Make it a *question for the team*, however serious it looks |
+
+Never drop a finding because it's awkward to explain, and don't describe this step in the report.
+
 ## Structure
 
 Report each finding with this structure. Lead with the most severe finding, group related ones, and
@@ -136,7 +155,7 @@ has a short regression table right after *Tested / not tested*, before any new f
 
 | Prior finding (fingerprint) | Severity | Repro | Result |
 |---|---|---|---|
-| `<file · symbol · root cause>` | High | `./repros/<file>` | fixed / still open / **regressed** |
+| `<file · symbol · root cause>` | High | `./repros/<file>` | fixed / partly fixed / still open / **regressed** / new problem |
 
 - **regressed** (previously fixed, failing again) indicates a broken fix — order it above
   same-severity open bugs and call it out in the chat summary.
