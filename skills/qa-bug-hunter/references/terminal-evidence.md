@@ -38,7 +38,7 @@ import html, pathlib, shutil, subprocess, sys, tempfile
 
 src, title, span, note = pathlib.Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3], sys.argv[4]
 first, last = (int(n) for n in span.split("-"))          # lines to outline, counted from 1
-lines = src.read_text().splitlines()
+lines = src.read_text(encoding="utf-8", errors="replace").splitlines()
 esc = lambda part: html.escape("\n".join(part)) or " "
 page = f"""<meta charset="utf-8"><style>
 body{{margin:0;background:#fff;font:16px/1.4 Arial}} h1{{margin:0;padding:12px 18px;background:#b00000;color:#fff;font-size:18px}}

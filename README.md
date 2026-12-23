@@ -53,6 +53,7 @@ Or use one command:
 /qa-bug-hunter:hunt recent changes     # what you (or your AI) just changed
 /qa-bug-hunter:hunt whole codebase     # everything; slowest and uses the most tokens
 /qa-bug-hunter:hunt src/auth for security problems     # adds the in-depth security check
+/qa-bug-hunter:hunt verify fixes       # after you fix bugs: did it work?
 ```
 
 Or just ask in your own words:
@@ -105,6 +106,9 @@ A finding looks like this (example, shortened):
 | **Suspected** | It looks wrong, but couldn't be proven yet. The report says why | Check it, or give the hunter what it's missing |
 | **Question for the team** | Nothing says what the right behavior is | Decide, then tell the hunter or write it down |
 
+When you start with `/qa-bug-hunter:hunt`, the hunter also tries to prove itself wrong before it reports a bug: is the rule
+really written down, and could the behavior be on purpose? If it's still in doubt, you get a question instead of a bug.
+
 A few security problems, such as a password saved in the code, are Confirmed just by finding them.
 
 ### What was tested, and what wasn't
@@ -114,6 +118,18 @@ Every report opens with a few short lines, so you know how far to trust it. You 
 > - **Tested:** login form (browser), order totals (unit tests), orders API with a token (live)
 > - **Not tested:** refunds (no test account), admin pages (no admin login)
 > - **Tickets:** SHOP-142 (read)
+
+### Check your fixes
+
+After you or Claude fix the reported bugs, run:
+
+```
+/qa-bug-hunter:hunt verify fixes
+```
+
+It runs the saved tests again, reads the fix, and tries a nearby case or two, because a fix often covers only the example in
+the report. For each bug you learn whether it's **fixed**, **partly fixed**, **still open**, or whether the fix caused a
+**new problem**. It's much smaller than a new hunt, and it needs the `qa-bug-hunt/` folder from the earlier one.
 
 ### Pictures of the bug
 
@@ -337,6 +353,10 @@ can't see, it asks where that is.
 
 **How do I update it?** It depends on how you installed it. [The install guide](https://github.com/MartinHar/qa-bug-hunter/blob/master/INSTALL.md#update)
 has the two commands for each way.
+
+**Does it work on Windows and Linux?** It's made for Mac, Linux, and Windows. On Windows, we recommend installing
+[Git for Windows](https://git-scm.com/downloads/win). Without it, start hunts with `/qa-bug-hunter:hunt`, so that the hunter
+uses its PowerShell commands. That part is new and hasn't been tried on many computers yet.
 
 **Can I give it a link to a repo?** No. Download the repo first, then tell the hunter which folder it's in.
 

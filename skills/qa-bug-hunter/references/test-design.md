@@ -9,7 +9,7 @@ the ones the code seems least likely to handle. Use one or two techniques per ta
 | Two or more conditions that combine | Decision table | one row per combination, above all where two special rules meet |
 | Statuses, steps, a workflow | State transitions | every allowed move, every **forbidden** move, the same move twice, a move after the end |
 | Many independent options | Pairwise | each pair of values together at least once, not every combination |
-| Parsing, encoding, math, sorting | Properties | something that must hold for any input (below) |
+| Money, stock, parsing, encoding, math, sorting | Properties | something that must hold for any input (below) |
 | No way to know the right answer | Metamorphic | change the input in a known way and compare the two results |
 | An old and a new version | Differential | same input to both; explain every difference |
 
@@ -29,6 +29,9 @@ after closing. Check that a refused move changes nothing.
 - **Round trip:** `decode(encode(x)) == x`.
 - **Conservation:** parts add up to the whole; nothing is lost or added.
 - **Order and repetition:** sorting twice equals sorting once; input order doesn't matter when it shouldn't.
+- **Money and stock:** refunds never add up to more than was paid; a discount never makes a total negative; split amounts
+  add up to the whole, to the cent; stock never goes below zero. Use one only when the docs, a caller, or a test shows the
+  project wants it: some shops allow back-orders.
 - **Known change:** adding a filter never returns more rows; doubling every price doubles the total.
 
 Use a property-testing library only if the project already has one. Otherwise loop over a few hundred generated
