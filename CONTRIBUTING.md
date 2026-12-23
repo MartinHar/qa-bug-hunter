@@ -11,8 +11,7 @@ For people who want to understand or edit the plugin. If you only want to use it
 5. **Prove it** with the smallest failing test, plus a control test that passes. A browser is used only when a test can't
    show the bug.
 6. **Find the cause:** why the tests missed it and, when that's quick, which commit broke it.
-7. **Try to disprove each finding** with three questions. They're in `commands/hunt.md`, because Claude rarely opens
-   `references/bug-report-format.md`. A hunt asked for in plain words doesn't get them until SKILL.md has them.
+7. **Try to disprove each finding** with three questions.
 8. **Report.** If the user asked for a security check, it runs now, in its own helper, and its findings are added.
 9. **Remember:** save what was learned for next time.
 
@@ -37,24 +36,14 @@ A false alarm is treated as worse than a missed bug.
 - **`agents/partition-scanner.md`:** the helper for whole-codebase hunts. Repeat any rule change from SKILL.md here. Its
   `model:` is the default; which model does what is decided in `references/whole-codebase-hunt.md`. Use short names such
   as `sonnet`, which always mean the latest version.
-- **`agents/security-scanner.md`:** the helper for security checks. It's separate on purpose: Claude's safeguards can stop
-  this kind of work, and the saved report should survive that. How Claude Code treats the main session in that case isn't
-  documented. Never add wording meant to get around the safeguards, and never retry a check they stopped.
+- **`agents/security-scanner.md`:** the helper for security checks. Never add wording meant to get around Claude's
+  safeguards.
 - **`references/windows.md`:** the PowerShell version of every shell command in SKILL.md. When you change a command there,
-  change it here too. Only `/qa-bug-hunter:hunt` and `knowledge-base.md` point to it, so a hunt asked for in plain words may miss
-  it until SKILL.md has a line about it.
+  change it here too.
 - **`hooks/`:** an optional hard block on file edits. It's off by default because it would block all edits in the
   session. See [hooks/README.md](hooks/README.md).
 
 Two rules must survive every change: it runs **only when asked to find bugs**, and it **never edits the user's code**.
-
-**What we learned the hard way**
-- Instructions in the middle of a long text are often skipped. If something must happen, put it in a command, a numbered
-  step, or a line the report has to contain, and check it with an eval.
-- Claude tends to rewrite long commands, and makes mistakes doing it. Keep them short, and keep printed messages short.
-- A hunt can be stopped at any time. Save the report before starting anything risky or long.
-- Test data must look real. Claude rightly took shortcuts on a sample project made of near-identical files.
-- Read the report behind a failed eval before blaming the skill. Sometimes the eval is wrong.
 
 ## Testing a change
 
@@ -65,36 +54,7 @@ evals/run.sh --only 01             # one real hunt; uses tokens
 
 See [evals/README.md](evals/README.md) for the scenarios.
 
-## Releasing a new version
-
-**Pushing to `master` is the release:** this repo is the marketplace people install from.
-
-1. Work on a branch.
-2. Set the version: `scripts/bump-version.sh patch` for fixes, `minor` for new behavior, `major` for breaking changes. It
-   updates every file that holds the version.
-3. Add the version to `CHANGELOG.md` in a few plain lines for users: what's new, changed, and fixed. Move versions older
-   than the last two to one line each. Technical details belong in the commit messages.
-4. Run `claude plugin validate ./`. One warning, about `CLAUDE.md`, is expected.
-5. Run the evals: `evals/run.sh`.
-6. Merge and push:
-   ```bash
-   git checkout master && git merge --no-ff my-change && git branch -d my-change && git push origin master
-   ```
-7. Rebuild the `directory` branch. It holds only what Anthropic's plugin directory accepts, so never edit it by hand, merge
-   it, or delete it: the listing follows it. **Don't push to it while an appeal is open,** since a new version may close the
-   appeal:
-   ```bash
-   git checkout directory && git rm -rqf . && git checkout master -- \
-     .claude-plugin skills commands agents assets README.md CHANGELOG.md LICENSE
-   git commit -m "Directory build from master" && git push origin directory && git checkout master
-   ```
-8. Check that the directory picked it up: `claude plugin marketplace update anthropic-plugin-directory`, then
-   `claude plugin list --available --json`. If it still shows an old version, look at the listing at
-   claude.ai/directory/manage: which branch it follows, whether auto-publish is on, and whether a review is waiting.
-
 ## Layout
-
-The full GitHub repo. The `directory` branch leaves out `hooks/`, `evals/`, `scripts/`, and the maintainer guides.
 
 ```
 qa-bug-hunter/
